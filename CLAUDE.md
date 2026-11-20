@@ -17,6 +17,7 @@ WhatsApp). Español de Perú, soles con IGV incluido.
 ## Comandos
 - `npm install` · `docker compose up -d` (Postgres de pruebas) · `npm run dev`
 - `npm run check` (tipos, lint y pruebas) · `npm run test:e2e`
+- `npm run trazabilidad` (regenera `docs/requisitos/TRAZABILIDAD.md` tras cada feature o mantenimiento)
 - `npm run db:migrate` · `npm run db:seed` · despliegue: `npx wrangler deploy` (ver DESPLIEGUE.md)
 
 ## Convenciones
