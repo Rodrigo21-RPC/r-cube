@@ -66,3 +66,13 @@
   líneas, el encabezado de la tienda a 320 px, la barra de orden del catálogo, las tablas del comprobante y
   del pedido del panel, y los nombres con palabras muy largas. `e2e/responsivo.spec.ts` comprueba que ninguna
   pantalla se desplace de lado.
+
+## Mantenimiento
+
+Cambios que no alteran el alcance, según la vía de mantenimiento de la constitución 1.1.0.
+
+| Fecha | Commit o rama | Corrige | Cambio |
+|---|---|---|---|
+| 2026-11-16 | `b64d8c8` | HU-59, SC-007 | La línea del carrito pasa el precio y el tacho a otra fila en pantallas angostas. Entró a `main` antes de existir esta vía; queda regularizado aquí |
+| 2026-11-16 | `b279e93` | RNF-02, SC-007 | Revisión visual de la tienda y del panel en todos los tamaños. Entró a `main` antes de existir esta vía; queda regularizado aquí |
+| 2026-11-20 | `mantenimiento/constitucion-1.1.0` | Gobierno, VI, RNF-04 | Constitución 1.1.0 (vía de mantenimiento, verificación de los RNF medibles, PostgreSQL gestionado), listas de requisitos por dominio en cada feature y matriz de trazabilidad en `docs/requisitos/TRAZABILIDAD.md` |
