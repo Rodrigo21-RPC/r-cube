@@ -9,7 +9,7 @@ WhatsApp). Español de Perú, soles con IGV incluido.
   React Hook Form + Zod, Zustand (carrito del visitante). Tema claro y oscuro con variables CSS.
 - API: Hono sobre Cloudflare Workers; cliente web tipado con los tipos de `src/shared/types.ts`. Un solo Worker sirve la web
   (static assets) y la API; `@cloudflare/vite-plugin` en desarrollo.
-- Datos: PostgreSQL en Supabase, driver postgres.js, Drizzle ORM + drizzle-kit (migraciones), Hyperdrive.
+- Datos: PostgreSQL gestionado (Supabase o Neon), driver postgres.js, Drizzle ORM + drizzle-kit (migraciones), Hyperdrive.
 - Auth: Better Auth con roles `cliente` y `administrador`. Fotos subidas: Cloudflare R2.
 - Pruebas: Vitest (`@cloudflare/vitest-plugin` para la API) y Playwright, contra Postgres
   en Docker. Calidad: ESLint, Prettier, CI en GitHub Actions (Node 24 LTS).
@@ -17,6 +17,7 @@ WhatsApp). Español de Perú, soles con IGV incluido.
 ## Comandos
 - `npm install` · `docker compose up -d` (Postgres de pruebas) · `npm run dev`
 - `npm run check` (tipos, lint y pruebas) · `npm run test:e2e`
+- `npm run trazabilidad` (regenera `docs/requisitos/TRAZABILIDAD.md` tras cada feature o mantenimiento)
 - `npm run db:migrate` · `npm run db:seed` · despliegue: `npx wrangler deploy` (ver DESPLIEGUE.md)
 
 ## Convenciones
