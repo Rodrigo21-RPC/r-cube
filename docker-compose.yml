@@ -1,4 +1,4 @@
-# Postgres local para desarrollo y pruebas. Nunca se usa en producción (Supabase).
+# Postgres local para desarrollo y pruebas. Nunca se usa en producción (Neon).
 services:
   db:
     image: postgres:16
