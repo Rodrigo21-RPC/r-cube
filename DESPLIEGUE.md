@@ -100,7 +100,25 @@ pedidos impagos con más de 24 horas (RN-12).
 Cuentas de demostración: `admin@rcube.pe` (administrador) y `mateo@demo.pe`, `lucia@demo.pe`,
 `diego@demo.pe`, `valeria@demo.pe`, `andres@demo.pe` (clientes), con las contraseñas de `.env`.
 
-## 5. Notas
+## 5. Producción actual
+
+| Pieza | Valor |
+|---|---|
+| Enlace público | https://r-cube-store.pages.dev |
+| Worker | `r-cube` (web y API), con `workers_dev` y `preview_urls` apagados |
+| Base de datos | PostgreSQL en Neon (São Paulo) a través de Hyperdrive `r-cube-db`, caché desactivada |
+| Configuración | `wrangler.production.jsonc`; `wrangler.jsonc` queda para el desarrollo local y las pruebas |
+| Fotos | Archivos estáticos del Worker; sin R2, por lo que la subida de fotos desde el panel no está activa |
+| Puente | Proyecto de Pages `r-cube-store` (`infra/pages-proxy/`) que reenvía cada petición al Worker por el service binding `R_CUBE` |
+
+`npm run deploy` compila con `vite build --mode cloudflare`, que toma `wrangler.production.jsonc`, y publica el
+Worker. El proxy de Pages solo se vuelve a publicar si cambia `infra/pages-proxy/site/_worker.js`:
+
+```
+npx wrangler pages deploy infra/pages-proxy/site --project-name r-cube-store --branch main
+```
+
+## 6. Notas
 
 - **Límite de CPU del plan gratuito.** El plan gratuito de Workers permite 10 ms de CPU por petición.
   El hash de contraseñas usa PBKDF2 nativo de WebCrypto para mantenerse bajo ese límite. Si el

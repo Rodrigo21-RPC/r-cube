@@ -6,8 +6,13 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 
 const alias = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), cloudflare()],
+// `--mode cloudflare` (npm run deploy) compila con la configuración de producción.
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    tailwindcss(),
+    cloudflare(mode === "cloudflare" ? { configPath: "./wrangler.production.jsonc" } : {}),
+  ],
   resolve: {
     alias: {
       "@shared": alias("./src/shared"),
@@ -16,4 +21,4 @@ export default defineConfig({
       "@web": alias("./src/web"),
     },
   },
-});
+}));

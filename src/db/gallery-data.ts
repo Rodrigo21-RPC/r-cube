@@ -42,10 +42,12 @@ export const GALLERY: Record<string, GalleryEntry> = {
     ],
     photos: [
       { url: "/img/productos/galeria/iphone-15-pro-256-gb-1.webp", alt: "iPhone 15 Pro en titanio negro, visto por detrás y de frente", origin: "externa", source: "File:IPhone 15 pro.png", credit: { author: "Ka Kit Pang", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:IPhone_15_pro.png", title: "IPhone 15 pro.png" } },
+      { url: "/img/productos/galeria/iphone-15-pro-256-gb-2.webp", alt: "iPhone 15 Pro y iPhone 15 Pro Max en titanio negro y natural, vistos por detrás", origin: "externa", source: "File:IPhone 15 Pro & iPhone 15 Pro Max.jpg", credit: { author: "IPHONE 15", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:IPhone_15_Pro_%26_iPhone_15_Pro_Max.jpg", title: "IPhone 15 Pro & iPhone 15 Pro Max.jpg" } },
+      { url: "/img/productos/galeria/iphone-15-pro-256-gb-3.webp", alt: "Cuatro iPhone 15 Pro en titanio negro y natural, vistos de frente y por detrás", origin: "externa", source: "File:Apple iPhone 15 Pro.jpg", credit: { author: "IPHONE 15", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Apple_iPhone_15_Pro.jpg", title: "Apple iPhone 15 Pro.jpg" } },
       // tarjetas (las genera scripts/fotos/tarjetas.ts)
-      { url: "/img/productos/galeria/iphone-15-pro-256-gb-2.webp", alt: "Tarjeta de características de iPhone 15 Pro 256 GB: Pantalla 6,1 pulgadas, Almacenamiento 256 GB, Cámara 48 MP, Batería Hasta 23 h de video", origin: "tarjeta", card: "caracteristicas" },
-      { url: "/img/productos/galeria/iphone-15-pro-256-gb-3.webp", alt: "Tarjeta de destacados de iPhone 15 Pro 256 GB: Diseño en titanio, chip A17 Pro y cámara de 48 MP para fotos que se ven increíbles. Diseño en titanio, Chip A17 Pro, Cámara principal de 48 MP, Zoom óptico de 3x, Hasta 23 h de video.", origin: "tarjeta", card: "destacados" },
-      { url: "/img/productos/galeria/iphone-15-pro-256-gb-4.webp", alt: "Tarjeta de compra segura de iPhone 15 Pro 256 GB: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+      { url: "/img/productos/galeria/iphone-15-pro-256-gb-4.webp", alt: "Tarjeta de características de iPhone 15 Pro 256 GB: Pantalla 6,1 pulgadas, Almacenamiento 256 GB, Cámara 48 MP, Batería Hasta 23 h de video", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/iphone-15-pro-256-gb-5.webp", alt: "Tarjeta de destacados de iPhone 15 Pro 256 GB: Diseño en titanio, chip A17 Pro y cámara de 48 MP para fotos que se ven increíbles. Diseño en titanio, Chip A17 Pro, Cámara principal de 48 MP, Zoom óptico de 3x, Hasta 23 h de video.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/iphone-15-pro-256-gb-6.webp", alt: "Tarjeta de compra segura de iPhone 15 Pro 256 GB: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
     ],
   },
   "iphone-13-pro-128-gb": {
@@ -97,10 +99,11 @@ export const GALLERY: Record<string, GalleryEntry> = {
     photos: [
       { url: "/img/productos/galeria/samsung-galaxy-s23-256-gb-1.webp", alt: "Samsung Galaxy S23 color crema visto por detrás", origin: "externa", source: "File:Galaxy s23.jpg", credit: { author: "Questions and", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Galaxy_s23.jpg", title: "Galaxy s23.jpg" } },
       { url: "/img/productos/galeria/samsung-galaxy-s23-256-gb-2.webp", alt: "Familia Galaxy S23: S23, S23 Ultra y S23+ vistos por detrás", origin: "externa", source: "File:Samsung Galaxy S23 Series Marketing Material.jpg", credit: { author: "Unknown authorUnknown author", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S23_Series_Marketing_Material.jpg", title: "Samsung Galaxy S23 Series Marketing Material.jpg" } },
+      { url: "/img/productos/galeria/samsung-galaxy-s23-256-gb-3.webp", alt: "Tres teléfonos de la serie Samsung Galaxy S23 vistos por detrás, en verde, lavanda y crema", origin: "externa", source: "File:Back of the Samsung Galaxy S23.jpg", credit: { author: "Hajoon0102", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Back_of_the_Samsung_Galaxy_S23.jpg", title: "Back of the Samsung Galaxy S23.jpg" } },
       // tarjetas (las genera scripts/fotos/tarjetas.ts)
-      { url: "/img/productos/galeria/samsung-galaxy-s23-256-gb-3.webp", alt: "Tarjeta de características de Samsung Galaxy S23 256 GB: Pantalla 6,1 pulgadas, RAM 8 GB, Almacenamiento 256 GB", origin: "tarjeta", card: "caracteristicas" },
-      { url: "/img/productos/galeria/samsung-galaxy-s23-256-gb-4.webp", alt: "Tarjeta de destacados de Samsung Galaxy S23 256 GB: Snapdragon 8 Gen 2 y cámara de 50 MP: tus noches también salen nítidas. Snapdragon 8 Gen 2, Cámara de 50 MP con modo noche, Pantalla Dynamic AMOLED 2X de 6,1 pulgadas, 8 GB de RAM, 256 GB de almacenamiento.", origin: "tarjeta", card: "destacados" },
-      { url: "/img/productos/galeria/samsung-galaxy-s23-256-gb-5.webp", alt: "Tarjeta de compra segura de Samsung Galaxy S23 256 GB: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+      { url: "/img/productos/galeria/samsung-galaxy-s23-256-gb-4.webp", alt: "Tarjeta de características de Samsung Galaxy S23 256 GB: Pantalla 6,1 pulgadas, RAM 8 GB, Almacenamiento 256 GB", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/samsung-galaxy-s23-256-gb-5.webp", alt: "Tarjeta de destacados de Samsung Galaxy S23 256 GB: Snapdragon 8 Gen 2 y cámara de 50 MP: tus noches también salen nítidas. Snapdragon 8 Gen 2, Cámara de 50 MP con modo noche, Pantalla Dynamic AMOLED 2X de 6,1 pulgadas, 8 GB de RAM, 256 GB de almacenamiento.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/samsung-galaxy-s23-256-gb-6.webp", alt: "Tarjeta de compra segura de Samsung Galaxy S23 256 GB: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
     ],
   },
   "samsung-galaxy-s22-ultra-256-gb": {
@@ -134,10 +137,11 @@ export const GALLERY: Record<string, GalleryEntry> = {
     photos: [
       { url: "/img/productos/galeria/xiaomi-redmi-note-12-128-gb-1.webp", alt: "Xiaomi Redmi Note 12 en color celeste, visto por detrás", origin: "externa", source: "File:Redmi Note 12 back.jpg", credit: { author: "Maksdroider", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Redmi_Note_12_back.jpg", title: "Redmi Note 12 back.jpg" } },
       { url: "/img/productos/galeria/xiaomi-redmi-note-12-128-gb-2.webp", alt: "Xiaomi Redmi Note 12 visto de frente con la pantalla de información", origin: "externa", source: "File:Redmi Note 12 front.jpg", credit: { author: "Maksdroider", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Redmi_Note_12_front.jpg", title: "Redmi Note 12 front.jpg" } },
+      { url: "/img/productos/galeria/xiaomi-redmi-note-12-128-gb-3.webp", alt: "Redmi Note 12 en gris visto por detrás", origin: "externa", source: "File:Bagian belakang redmi note 12 Gray.jpg", credit: { author: "MobilGalantsuper1999PS", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Bagian_belakang_redmi_note_12_Gray.jpg", title: "Bagian belakang redmi note 12 Gray.jpg" } },
       // tarjetas (las genera scripts/fotos/tarjetas.ts)
-      { url: "/img/productos/galeria/xiaomi-redmi-note-12-128-gb-3.webp", alt: "Tarjeta de características de Xiaomi Redmi Note 12 128 GB: Pantalla 6,67 pulgadas, RAM 6 GB, Batería 5000 mAh", origin: "tarjeta", card: "caracteristicas" },
-      { url: "/img/productos/galeria/xiaomi-redmi-note-12-128-gb-4.webp", alt: "Tarjeta de destacados de Xiaomi Redmi Note 12 128 GB: Pantalla AMOLED de 120 Hz y carga rápida: rendimiento para todo el día. Pantalla AMOLED de 120 Hz, Carga rápida de 33 W, Batería de 5000 mAh, Pantalla de 6,67 pulgadas, 6 GB de RAM.", origin: "tarjeta", card: "destacados" },
-      { url: "/img/productos/galeria/xiaomi-redmi-note-12-128-gb-5.webp", alt: "Tarjeta de compra segura de Xiaomi Redmi Note 12 128 GB: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+      { url: "/img/productos/galeria/xiaomi-redmi-note-12-128-gb-4.webp", alt: "Tarjeta de características de Xiaomi Redmi Note 12 128 GB: Pantalla 6,67 pulgadas, RAM 6 GB, Batería 5000 mAh", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/xiaomi-redmi-note-12-128-gb-5.webp", alt: "Tarjeta de destacados de Xiaomi Redmi Note 12 128 GB: Pantalla AMOLED de 120 Hz y carga rápida: rendimiento para todo el día. Pantalla AMOLED de 120 Hz, Carga rápida de 33 W, Batería de 5000 mAh, Pantalla de 6,67 pulgadas, 6 GB de RAM.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/xiaomi-redmi-note-12-128-gb-6.webp", alt: "Tarjeta de compra segura de Xiaomi Redmi Note 12 128 GB: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
     ],
   },
   "xiaomi-13t-pro-512-gb": {
@@ -152,10 +156,11 @@ export const GALLERY: Record<string, GalleryEntry> = {
     photos: [
       { url: "/img/productos/galeria/xiaomi-13t-pro-512-gb-1.webp", alt: "Parte trasera del Xiaomi 13T Pro con el módulo de cámara Leica", origin: "externa", source: "File:Shibuya-Tokyo---2024-08-28 064.jpg", credit: { author: "RuinDig/Yuki Uchida", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Shibuya-Tokyo---2024-08-28_064.jpg", title: "Shibuya-Tokyo---2024-08-28 064.jpg" } },
       { url: "/img/productos/galeria/xiaomi-13t-pro-512-gb-2.webp", alt: "Dos Xiaomi 13T Pro de frente con pantalla de presentación", origin: "externa", source: "File:Xiaomi 13T Series sample.jpg", credit: { author: "Myrat", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Xiaomi_13T_Series_sample.jpg", title: "Xiaomi 13T Series sample.jpg" } },
+      { url: "/img/productos/galeria/xiaomi-13t-pro-512-gb-3.webp", alt: "Panel luminoso de la serie Xiaomi 13T con el teléfono en azul visto por detrás", origin: "externa", source: "File:Xiaomi 13T Series lightbox.jpg", credit: { author: "Myrat", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Xiaomi_13T_Series_lightbox.jpg", title: "Xiaomi 13T Series lightbox.jpg" } },
       // tarjetas (las genera scripts/fotos/tarjetas.ts)
-      { url: "/img/productos/galeria/xiaomi-13t-pro-512-gb-3.webp", alt: "Tarjeta de características de Xiaomi 13T Pro 512 GB: Pantalla 6,67 pulgadas, RAM 12 GB, Almacenamiento 512 GB", origin: "tarjeta", card: "caracteristicas" },
-      { url: "/img/productos/galeria/xiaomi-13t-pro-512-gb-4.webp", alt: "Tarjeta de destacados de Xiaomi 13T Pro 512 GB: Óptica Leica y carga de 120 W para fotos de nivel profesional. Óptica Leica, Carga de 120 W, Procesador Dimensity 9200+, 512 GB de almacenamiento, 12 GB de RAM.", origin: "tarjeta", card: "destacados" },
-      { url: "/img/productos/galeria/xiaomi-13t-pro-512-gb-5.webp", alt: "Tarjeta de compra segura de Xiaomi 13T Pro 512 GB: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+      { url: "/img/productos/galeria/xiaomi-13t-pro-512-gb-4.webp", alt: "Tarjeta de características de Xiaomi 13T Pro 512 GB: Pantalla 6,67 pulgadas, RAM 12 GB, Almacenamiento 512 GB", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/xiaomi-13t-pro-512-gb-5.webp", alt: "Tarjeta de destacados de Xiaomi 13T Pro 512 GB: Óptica Leica y carga de 120 W para fotos de nivel profesional. Óptica Leica, Carga de 120 W, Procesador Dimensity 9200+, 512 GB de almacenamiento, 12 GB de RAM.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/xiaomi-13t-pro-512-gb-6.webp", alt: "Tarjeta de compra segura de Xiaomi 13T Pro 512 GB: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
     ],
   },
   "motorola-edge-60-pro": {
@@ -312,10 +317,11 @@ export const GALLERY: Record<string, GalleryEntry> = {
     photos: [
       { url: "/img/productos/galeria/dell-xps-13-1.webp", alt: "Dell XPS 13 abierto con la pantalla encendida (generación anterior)", origin: "externa", source: "File:Dell XPS 13 (2018).png", credit: { author: "AnVuong1222004", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Dell_XPS_13_(2018).png", title: "Dell XPS 13 (2018).png" } },
       { url: "/img/productos/galeria/dell-xps-13-2.webp", alt: "Dell XPS 13 visto desde arriba con su teclado y panel táctil", origin: "externa", source: "File:Dell XPS 13 9350.jpg", credit: { author: "Green-Curtain", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Dell_XPS_13_9350.jpg", title: "Dell XPS 13 9350.jpg" } },
+      { url: "/img/productos/galeria/dell-xps-13-3.webp", alt: "Dell XPS 13 y XPS 15 abiertos sobre una mesa blanca", origin: "externa", source: "File:DELL XPS 13 and 15 (37080596413).jpg", credit: { author: "Tinh tế Photo", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:DELL_XPS_13_and_15_(37080596413).jpg", title: "DELL XPS 13 and 15 (37080596413).jpg" } },
       // tarjetas (las genera scripts/fotos/tarjetas.ts)
-      { url: "/img/productos/galeria/dell-xps-13-3.webp", alt: "Tarjeta de características de Dell XPS 13: Pantalla 13,4 pulgadas, RAM 16 GB, SSD 512 GB", origin: "tarjeta", card: "caracteristicas" },
-      { url: "/img/productos/galeria/dell-xps-13-4.webp", alt: "Tarjeta de destacados de Dell XPS 13: Ultraportátil de aluminio con pantalla InfinityEdge para llevarla a todas partes. Pantalla InfinityEdge de 13,4 pulgadas, Construcción en aluminio, 16 GB de RAM, SSD de 512 GB.", origin: "tarjeta", card: "destacados" },
-      { url: "/img/productos/galeria/dell-xps-13-5.webp", alt: "Tarjeta de compra segura de Dell XPS 13: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+      { url: "/img/productos/galeria/dell-xps-13-4.webp", alt: "Tarjeta de características de Dell XPS 13: Pantalla 13,4 pulgadas, RAM 16 GB, SSD 512 GB", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/dell-xps-13-5.webp", alt: "Tarjeta de destacados de Dell XPS 13: Ultraportátil de aluminio con pantalla InfinityEdge para llevarla a todas partes. Pantalla InfinityEdge de 13,4 pulgadas, Construcción en aluminio, 16 GB de RAM, SSD de 512 GB.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/dell-xps-13-6.webp", alt: "Tarjeta de compra segura de Dell XPS 13: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
     ],
   },
   "dell-inspiron-15": {
@@ -327,11 +333,12 @@ export const GALLERY: Record<string, GalleryEntry> = {
       "SSD de 512 GB",
     ],
     photos: [
-      { url: "/img/productos/galeria/dell-inspiron-15-1.webp", alt: "Dell Inspiron 15 de la serie 3000 visto desde arriba, con teclado numérico", origin: "externa", source: "File:Dell Inspiron 15 3000 (3505) Keyboard.jpg", credit: { author: "ADecentPlayer", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Dell_Inspiron_15_3000_(3505)_Keyboard.jpg", title: "Dell Inspiron 15 3000 (3505) Keyboard.jpg" } },
+      { url: "/img/productos/galeria/dell-inspiron-15-1.webp", alt: "Dell Inspiron 15 7000 abierto, en uso al aire libre", origin: "externa", source: "File:Dell Inspiron 15 7000 (7559) (1).jpg", credit: { author: "NOAA National Severe Storms Laboratory", license: "Public domain", url: "https://commons.wikimedia.org/wiki/File:Dell_Inspiron_15_7000_(7559)_(1).jpg", title: "Dell Inspiron 15 7000 (7559) (1).jpg" } },
+      { url: "/img/productos/galeria/dell-inspiron-15-2.webp", alt: "Dell Inspiron 15 de la serie 3000 visto desde arriba, con teclado numérico", origin: "externa", source: "File:Dell Inspiron 15 3000 (3505) Keyboard.jpg", credit: { author: "ADecentPlayer", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Dell_Inspiron_15_3000_(3505)_Keyboard.jpg", title: "Dell Inspiron 15 3000 (3505) Keyboard.jpg" } },
       // tarjetas (las genera scripts/fotos/tarjetas.ts)
-      { url: "/img/productos/galeria/dell-inspiron-15-2.webp", alt: "Tarjeta de características de Dell Inspiron 15: Pantalla 15,6 pulgadas, RAM 8 GB, SSD 512 GB", origin: "tarjeta", card: "caracteristicas" },
-      { url: "/img/productos/galeria/dell-inspiron-15-3.webp", alt: "Tarjeta de destacados de Dell Inspiron 15: Confiable para estudiar y trabajar, con teclado numérico incluido. Teclado numérico, Pantalla de 15,6 pulgadas, 8 GB de RAM, SSD de 512 GB.", origin: "tarjeta", card: "destacados" },
-      { url: "/img/productos/galeria/dell-inspiron-15-4.webp", alt: "Tarjeta de compra segura de Dell Inspiron 15: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+      { url: "/img/productos/galeria/dell-inspiron-15-3.webp", alt: "Tarjeta de características de Dell Inspiron 15: Pantalla 15,6 pulgadas, RAM 8 GB, SSD 512 GB", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/dell-inspiron-15-4.webp", alt: "Tarjeta de destacados de Dell Inspiron 15: Confiable para estudiar y trabajar, con teclado numérico incluido. Teclado numérico, Pantalla de 15,6 pulgadas, 8 GB de RAM, SSD de 512 GB.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/dell-inspiron-15-5.webp", alt: "Tarjeta de compra segura de Dell Inspiron 15: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
     ],
   },
   "hp-pavilion-15": {
@@ -345,10 +352,12 @@ export const GALLERY: Record<string, GalleryEntry> = {
     ],
     photos: [
       { url: "/img/productos/galeria/hp-pavilion-15-1.webp", alt: "HP Pavilion 15 plateado, abierto y visto de frente", origin: "externa", source: "File:HP Pavilion 15 cs3095nr.png", credit: { author: "Dienthoaiquangcao68", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:HP_Pavilion_15_cs3095nr.png", title: "HP Pavilion 15 cs3095nr.png" } },
+      { url: "/img/productos/galeria/hp-pavilion-15-2.webp", alt: "HP Pavilion 15 abierto con la pantalla encendida sobre un escritorio", origin: "externa", source: "File:HP Pavilion 15-n265ss 001.jpg", credit: { author: "Miguel Durán, Museo8bits", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:HP_Pavilion_15-n265ss_001.jpg", title: "HP Pavilion 15-n265ss 001.jpg" } },
+      { url: "/img/productos/galeria/hp-pavilion-15-3.webp", alt: "Tapa de aluminio del HP Pavilion 15 con el logo de HP", origin: "externa", source: "File:HP Pavilion 15-n265ss 003.jpg", credit: { author: "Miguel Durán, Museo8bits", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:HP_Pavilion_15-n265ss_003.jpg", title: "HP Pavilion 15-n265ss 003.jpg" } },
       // tarjetas (las genera scripts/fotos/tarjetas.ts)
-      { url: "/img/productos/galeria/hp-pavilion-15-2.webp", alt: "Tarjeta de características de HP Pavilion 15: Pantalla 15,6 pulgadas, RAM 16 GB, SSD 512 GB", origin: "tarjeta", card: "caracteristicas" },
-      { url: "/img/productos/galeria/hp-pavilion-15-3.webp", alt: "Tarjeta de destacados de HP Pavilion 15: Intel Core i7 y audio B&O: rendimiento y sonido para tu día a día. Procesador Intel Core i7, Audio B&O, Pantalla de 15,6 pulgadas, 16 GB de RAM, SSD de 512 GB.", origin: "tarjeta", card: "destacados" },
-      { url: "/img/productos/galeria/hp-pavilion-15-4.webp", alt: "Tarjeta de compra segura de HP Pavilion 15: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+      { url: "/img/productos/galeria/hp-pavilion-15-4.webp", alt: "Tarjeta de características de HP Pavilion 15: Pantalla 15,6 pulgadas, RAM 16 GB, SSD 512 GB", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/hp-pavilion-15-5.webp", alt: "Tarjeta de destacados de HP Pavilion 15: Intel Core i7 y audio B&O: rendimiento y sonido para tu día a día. Procesador Intel Core i7, Audio B&O, Pantalla de 15,6 pulgadas, 16 GB de RAM, SSD de 512 GB.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/hp-pavilion-15-6.webp", alt: "Tarjeta de compra segura de HP Pavilion 15: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
     ],
   },
   "hp-spectre-x360": {
@@ -590,10 +599,11 @@ export const GALLERY: Record<string, GalleryEntry> = {
     photos: [
       { url: "/img/productos/galeria/cooler-y-disipador-para-laptop-1.webp", alt: "Dos conjuntos de ventilador y disipador de cobre para laptop", origin: "externa", source: "File:Dissipatore PC portatile.jpg", credit: { author: "A7N8X", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Dissipatore_PC_portatile.jpg", title: "Dissipatore PC portatile.jpg" } },
       { url: "/img/productos/galeria/cooler-y-disipador-para-laptop-2.webp", alt: "Conjunto de ventilador y disipador de cobre para laptop, sobre fondo verde", origin: "externa", source: "File:ThinkPad X220 CPU cooling system (fan and heatsink assembly).jpg", credit: { author: "Siarhei Besarab", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:ThinkPad_X220_CPU_cooling_system_(fan_and_heatsink_assembly).jpg", title: "ThinkPad X220 CPU cooling system (fan and heatsink assembly).jpg" } },
+      { url: "/img/productos/galeria/cooler-y-disipador-para-laptop-3.webp", alt: "Ventilador y disipador de cobre montados dentro de una laptop", origin: "externa", source: "File:Laptop Heatsink.jpg", credit: { author: "Saud", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Laptop_Heatsink.jpg", title: "Laptop Heatsink.jpg" } },
       // tarjetas (las genera scripts/fotos/tarjetas.ts)
-      { url: "/img/productos/galeria/cooler-y-disipador-para-laptop-3.webp", alt: "Tarjeta de características de Cooler y disipador para laptop: Material Cobre, Conector 4 pines", origin: "tarjeta", card: "caracteristicas" },
-      { url: "/img/productos/galeria/cooler-y-disipador-para-laptop-4.webp", alt: "Tarjeta de destacados de Cooler y disipador para laptop: Ventilador y disipador de cobre para mantener fresca tu laptop. Disipador de cobre, Ventilador incluido, Conector de 4 pines, Para laptops.", origin: "tarjeta", card: "destacados" },
-      { url: "/img/productos/galeria/cooler-y-disipador-para-laptop-5.webp", alt: "Tarjeta de compra segura de Cooler y disipador para laptop: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+      { url: "/img/productos/galeria/cooler-y-disipador-para-laptop-4.webp", alt: "Tarjeta de características de Cooler y disipador para laptop: Material Cobre, Conector 4 pines", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/cooler-y-disipador-para-laptop-5.webp", alt: "Tarjeta de destacados de Cooler y disipador para laptop: Ventilador y disipador de cobre para mantener fresca tu laptop. Disipador de cobre, Ventilador incluido, Conector de 4 pines, Para laptops.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/cooler-y-disipador-para-laptop-6.webp", alt: "Tarjeta de compra segura de Cooler y disipador para laptop: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
     ],
   },
   "fairphone-modulo-de-camara": {

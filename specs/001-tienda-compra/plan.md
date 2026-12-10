@@ -146,3 +146,101 @@ Node y reutilizarlas en el navegador. Un solo Worker sirve la SPA (static assets
 ## Complexity Tracking
 
 Sin violaciones de la constitución.
+
+## Ampliación posterior al cierre (constitución 1.2.0, 2026-12-10)
+
+Este apartado se agrega por la vía de mantenimiento. No cambia el alcance ni lo escrito arriba:
+documenta lo que quedó construido, con la evidencia que puede comprobarse en el repositorio.
+
+### Verificación principio por principio con evidencia
+
+| Principio | Evidencia en el repositorio |
+|---|---|
+| I. Simplicidad | `package.json` único; un Worker en `src/worker/index.ts`; búsqueda con `ILIKE` sobre `product.search_text` |
+| II. Idioma y mercado | `src/shared/money.ts` formatea S/ y separa base e IGV; `tests/unit/money.test.ts` |
+| III. Cero alcance fantasma | `tests/unit/traceability.test.ts` exige HU contiguas y con prueba |
+| IV. Verificable sin código | `quickstart.md` recorre HU-01 a HU-25 con las cuentas de demostración |
+| V. Datos y pagos | `src/worker/password.ts` (PBKDF2-SHA256, 100 000 iteraciones); `payment` guarda solo 4 dígitos |
+| VI. Pruebas primero | `tests/api/checkout.test.ts`, `auth.test.ts` y `e2e/compra.spec.ts` |
+| VII. Integridad | `createOrder` en `src/worker/services/orders.ts`: transacción y `UPDATE` condicional |
+| VIII. Cloudflare | `src/db/client.ts` abre una conexión por petición vía Hyperdrive |
+| IX. Experiencia | `src/web/components/States.tsx` (carga, vacío, error) y `e2e/responsivo.spec.ts` |
+| X. Temas | script en línea de `index.html`, su hash en `public/_headers` y `scripts/contrast.ts` |
+| XI. Trazabilidad | `docs/requisitos/TRAZABILIDAD.md` generado por `npm run trazabilidad` |
+| XII. Datos personales | perfil editable en `/cuenta`; rutas de pedidos filtradas por el usuario de la sesión |
+| XIII. Evidencia | este plan, `spec.md` y `tasks.md` superan las 200 líneas |
+
+### Decisiones técnicas y alternativas descartadas
+
+| Decisión | Alternativa descartada | Por qué |
+|---|---|---|
+| postgres.js como driver | otro driver de PostgreSQL | funciona en `workerd` con `nodejs_compat` y tiene soporte directo en Drizzle (research R2) |
+| Tipos compartidos en `src/shared/types.ts` | inferencia del cliente RPC | tipos explícitos que usan rutas y web, sin acoplar la web al árbol de rutas (R2b) |
+| Hash PBKDF2 de WebCrypto | scrypt o bcrypt en JavaScript | el plan gratuito permite 10 ms de CPU por petición (R3) |
+| Descuento de stock con `UPDATE` condicional | reserva de stock aparte | una sola sentencia evita vender de más y no hay historia que pida reservas (R4) |
+| Montos en céntimos enteros | `numeric` o coma flotante | sin errores de redondeo; el IGV es total menos base (R5) |
+| Columna `search_text` normalizada | extensión `unaccent` | no depende de extensiones del proveedor (R6) |
+| Carrito del visitante en `localStorage` | carrito anónimo en el servidor | evita filas huérfanas y sesiones falsas (R7) |
+| Cron en el mismo Worker | tarea externa programada | no requiere otro servicio ni credenciales (R8) |
+
+### Riesgos y mitigaciones
+
+| Riesgo | Efecto si ocurre | Mitigación | Dónde se comprueba |
+|---|---|---|---|
+| Dos clientes compran la última unidad | stock negativo | `UPDATE` condicional dentro de la transacción | `tests/api/checkout.test.ts` |
+| El precio cambia entre el carrito y el pago | cobro distinto al mostrado | el servidor recalcula y avisa del cambio | `tests/api/cart.test.ts` |
+| Fuerza bruta en el ingreso | cuenta comprometida | bloqueo de 15 minutos tras 5 fallos y límite por IP | `tests/api/auth.test.ts` |
+| Pedidos impagos retienen stock | productos agotados sin venta | cron horario que cancela a las 24 h | `tests/api/expire.test.ts` |
+| El hash supera el límite de CPU | errores 1102 en el ingreso | PBKDF2 nativo; nota en `DESPLIEGUE.md` | registros del Worker |
+| Parpadeo de tema al cargar | pantalla clara en tema oscuro | script en línea antes del CSS, permitido por hash en la CSP | `e2e/tema.spec.ts` |
+
+### Estrategia de pruebas con archivos reales
+
+Las reglas puras se prueban en Node; las rutas, dentro del runtime de Workers contra PostgreSQL en Docker; los recorridos, con Playwright en móvil claro y escritorio oscuro.
+
+| Archivo | Nivel | Casos declarados | Qué protege |
+|---|---|---|---|
+| `tests/unit/money.test.ts` | unitaria | 6 | céntimos, IGV y formato |
+| `tests/unit/luhn.test.ts` | unitaria | 4 | número de tarjeta (HU-16) |
+| `tests/unit/payments.test.ts` | unitaria | 6 | simulador de tarjeta (HU-16) |
+| `tests/unit/order-status.test.ts` | unitaria | 7 | transiciones de estado |
+| `tests/unit/search.test.ts` | unitaria | 2 | búsqueda sin tildes (HU-02) |
+| `tests/api/auth.test.ts` | API | 15 | registro, ingreso y bloqueo (HU-07, HU-08, HU-10) |
+| `tests/api/account.test.ts` | API | 3 | perfil (HU-09) |
+| `tests/api/catalog.test.ts` | API | 21 | catálogo, filtros y detalle (HU-01 a HU-05) |
+| `tests/api/home.test.ts` | API | 4 | portada (HU-06) |
+| `tests/api/cart.test.ts` | API | 9 | carrito (HU-11 a HU-13) |
+| `tests/api/checkout.test.ts` | API | 21 | pedido y pagos (HU-14 a HU-21) |
+| `tests/api/orders.test.ts` | API | 8 | mis pedidos y cancelación (HU-22 a HU-24) |
+| `tests/api/expire.test.ts` | API | 3 | vencimiento a las 24 h (RN-12) |
+| `e2e/catalogo.spec.ts` | extremo a extremo | 4 | HU-01 a HU-05 |
+| `e2e/compra.spec.ts` | extremo a extremo | 3 | flujo de compra completo |
+| `e2e/tema.spec.ts` | extremo a extremo | 3 | tema claro y oscuro (HU-25) |
+| **Total de la feature** | | **119** | |
+
+### Presupuesto de rendimiento y accesibilidad
+
+| Medida | Límite | Cómo se controla |
+|---|---|---|
+| Productos por página | 12 | paginación en `GET /api/catalog/products` |
+| Carga del catálogo | menos de 2,5 s en móvil | Lighthouse sobre la web publicada |
+| CPU por petición | 10 ms en el plan gratuito | registros del Worker |
+| Contraste | 4,5:1 texto y 3:1 bordes | `npm run contrast` |
+| Ancho mínimo | 320 px sin desplazamiento lateral | `e2e/responsivo.spec.ts` |
+
+### Despliegue de lo construido
+
+- Producción: un solo Worker `r-cube` con la web y la API, Hyperdrive `r-cube-db` hacia Neon (São
+  Paulo) con la caché desactivada, cron horario y registros activados.
+- `npm run deploy` compila con `vite build --mode cloudflare`, que usa `wrangler.production.jsonc`;
+  `wrangler.jsonc` queda para desarrollo y pruebas.
+- El enlace público `https://r-cube-store.pages.dev` es un proyecto de Pages
+  (`infra/pages-proxy/`) que reenvía cada petición al Worker por service binding.
+- Migraciones `0000_inicial.sql` y `0001_precio_visto_carrito.sql` y datos de demostración con
+  `npm run db:migrate` y `npm run db:seed` desde la PC contra Neon.
+
+### Deuda conocida y límites
+
+- El paquete inicial de la web supera los 500 kB sin comprimir (170 kB con gzip); las páginas ya se cargan por ruta.
+- La búsqueda usa `ILIKE`; con decenas de miles de productos haría falta un índice de texto.
+- No hay recuperación de contraseña porque los correos están fuera del alcance.

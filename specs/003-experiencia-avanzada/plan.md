@@ -155,3 +155,80 @@ Sin violaciones de la constitución. La única decisión que se aparta de «lo m
 variantes»): se justifica en `research.md` R1 porque evita reescribir ~15 consultas de catálogo, panel y
 pruebas, y se protege con una prueba de invariante y con bloqueo de la fila del producto en cada
 cambio de stock de una variante.
+
+## Ampliación posterior al cierre (constitución 1.2.0, 2026-12-10)
+
+Este apartado se agrega por la vía de mantenimiento. No cambia el alcance ni lo escrito arriba:
+documenta lo que quedó construido, con la evidencia que puede comprobarse en el repositorio.
+
+### Verificación principio por principio con evidencia
+
+| Principio | Evidencia en el repositorio |
+|---|---|
+| I. Simplicidad | sin dependencias nuevas; el catálogo no cambió gracias al resumen derivado en `product` |
+| III. Cero alcance fantasma | seis tablas nuevas, todas ligadas a HU-43 a HU-53 |
+| VI. Pruebas primero | pruebas de concurrencia en `variants-cart.test.ts` y `coupons.test.ts` |
+| VII. Integridad | canje de cupón y descuento de stock dentro de la transacción de `createOrder` |
+| IX. Experiencia | `StarRating` y `FavoriteButton` se usan con teclado y anuncian su estado |
+| XII. Datos personales | reseñas con nombre abreviado; direcciones y avisos solo del dueño |
+| XIII. Evidencia | plan ampliado por encima de las 200 líneas |
+
+### Riesgos y mitigaciones
+
+| Riesgo | Efecto si ocurre | Mitigación | Dónde se comprueba |
+|---|---|---|---|
+| Dos compras canjean el último uso de un cupón | descuento de más | `UPDATE` condicional de usos en la transacción | `tests/api/coupons.test.ts` |
+| El resumen del producto queda desfasado de sus variantes | precio o stock falsos en el catálogo | bloqueo de la fila del producto y recálculo en un solo servicio | `tests/api/variants-service.test.ts` |
+| Reseña de quien no compró | valoraciones falsas | exige un pedido Entregado con ese producto | `tests/api/reviews.test.ts` |
+| Un cliente consulta el comprobante de otro | fuga de datos personales | la ruta filtra por usuario y responde 404 | `tests/api/receipt.test.ts` |
+| El sondeo de avisos carga la base | consultas innecesarias | una consulta indexada cada 60 s solo con sesión | `tests/api/notifications.test.ts` |
+
+### Estrategia de pruebas con archivos reales
+
+Cada historia tiene pruebas de API escritas antes de su ruta; las reglas de cupones y variantes, además, pruebas unitarias.
+
+| Archivo | Nivel | Casos declarados | Qué protege |
+|---|---|---|---|
+| `tests/unit/coupon.test.ts` | unitaria | 9 | descuento y vigencia (HU-49, HU-50) |
+| `tests/unit/variant.test.ts` | unitaria | 5 | etiqueta y rango de precios (HU-43, HU-44) |
+| `tests/api/variants-service.test.ts` | API | 8 | resumen derivado (HU-43) |
+| `tests/api/variants-cart.test.ts` | API | 15 | variantes en carrito y pedido (HU-44) |
+| `tests/api/admin/variants.test.ts` | API | 18 | altas y bajas de variantes (HU-43) |
+| `tests/api/favorites.test.ts` | API | 8 | favoritos (HU-45) |
+| `tests/api/reviews.test.ts` | API | 14 | reseñas (HU-46) |
+| `tests/api/admin/reviews.test.ts` | API | 8 | moderación (HU-47) |
+| `tests/api/addresses.test.ts` | API | 18 | direcciones (HU-48) |
+| `tests/api/coupons.test.ts` | API | 17 | cupón en la compra (HU-49) |
+| `tests/api/admin/coupons.test.ts` | API | 12 | gestión de cupones (HU-50) |
+| `tests/api/related.test.ts` | API | 7 | relacionados (HU-51) |
+| `tests/api/receipt.test.ts` | API | 6 | comprobante (HU-52) |
+| `tests/api/notifications.test.ts` | API | 10 | avisos (HU-53) |
+| `e2e/variantes-compra.spec.ts` | extremo a extremo | 4 | compra con variante y cupón |
+| `e2e/extras-cliente.spec.ts` | extremo a extremo | 5 | favoritos, reseñas, direcciones y avisos |
+| `e2e/admin-extras.spec.ts` | extremo a extremo | 3 | variantes, cupones y moderación |
+| **Total de la feature** | | **167** | |
+
+### Presupuesto de rendimiento y accesibilidad
+
+| Medida | Límite | Cómo se controla |
+|---|---|---|
+| Detalle con variantes, reseñas y relacionados | 3 consultas en paralelo | revisión de las rutas de catálogo |
+| Variantes por producto | 20 como máximo | validación en servidor |
+| Direcciones por cliente | 10 como máximo | `services/addresses.ts` |
+| Sondeo de avisos | cada 60 s | `NotificationBell.tsx` |
+
+### Despliegue de lo construido
+
+- Producción: un solo Worker `r-cube` con la web y la API, Hyperdrive `r-cube-db` hacia Neon (São
+  Paulo) con la caché desactivada, cron horario y registros activados.
+- `npm run deploy` compila con `vite build --mode cloudflare`, que usa `wrangler.production.jsonc`;
+  `wrangler.jsonc` queda para desarrollo y pruebas.
+- El enlace público `https://r-cube-store.pages.dev` es un proyecto de Pages
+  (`infra/pages-proxy/`) que reenvía cada petición al Worker por service binding.
+- Migración `0003_experiencia_avanzada.sql`, que además copia la dirección única del perfil a
+  la tabla `address`.
+
+### Deuda conocida y límites
+
+- Los avisos usan sondeo; no hay tiempo real porque ninguna historia lo exige.
+- No hay edición de reseñas ni límite de cupones por cliente, por no estar en el alcance.

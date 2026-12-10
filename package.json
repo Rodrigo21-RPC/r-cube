@@ -27,7 +27,7 @@
     "fotos:agregar": "tsx scripts/fotos/agregar.ts",
     "fotos:preparar": "tsx scripts/fotos/preparar.ts",
     "fotos:tarjetas": "tsx scripts/fotos/tarjetas.ts",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "vite build --mode cloudflare && wrangler deploy",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {

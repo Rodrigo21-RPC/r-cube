@@ -90,6 +90,13 @@
   }
 }
 
+/* Cambio de tema (HU-25): sin el fundido por defecto; el círculo lo anima ThemeToggle sobre la vista nueva. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* Impresión (HU-52, FR-028): hoja A4, colores claros sobre blanco aunque el tema oscuro esté activo y sin avisos. */
 @media print {
   @page {
