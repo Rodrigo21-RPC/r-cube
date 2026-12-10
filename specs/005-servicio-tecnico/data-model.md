@@ -38,6 +38,7 @@ Migración `drizzle/0005_servicio_tecnico.sql`. Solo agrega: el Worker anterior 
 | `pay_method` | text | `card` o `local` |
 | `card_last4` | text | solo con tarjeta |
 | `warranty_until` | date | solo si se reparó |
+| `created_at`, `updated_at` | timestamptz | ordenan las listas; por defecto la hora actual |
 
 ### `repair_part`
 
@@ -47,6 +48,15 @@ Migración `drizzle/0005_servicio_tecnico.sql`. Solo agrega: el Worker anterior 
 
 `id`, `repair_id`, `from_status` (nulo en la creación), `to_status`, `actor_type` (`cliente`, `tecnico` o
 `administrador`), `actor_user_id`, `note` (hasta 300), `created_at`.
+
+### `correlative` (correlativos)
+
+| Columna | Tipo | Regla |
+|---|---|---|
+| `name` | text | clave primaria; `repair` en esta feature |
+| `last_value` | integer | último número entregado; empieza en 0 |
+
+La migración inserta la fila `repair`.
 
 ## Cambios en tablas existentes
 

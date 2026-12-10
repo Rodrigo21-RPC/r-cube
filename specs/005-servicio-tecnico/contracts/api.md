@@ -23,8 +23,8 @@ Cliente dueño. Detalle `Repair` con línea de tiempo, repuestos, montos, pago y
 
 ### `POST /repairs/lookup`
 
-Público. Cuerpo `{ code, document }`. Devuelve `PublicRepair` (sin nombre, correo, DNI ni teléfono). 404
-`REPAIR_NOT_FOUND` para código o dato errado; 429 `TOO_MANY_REQUESTS` tras 10 intentos por minuto.
+Público. Cuerpo `{ code, document }`. Devuelve `PublicRepair` (sin nombres, correo, DNI ni teléfono; el autor
+de cada evento es `Cliente` o `Taller`). 404 `REPAIR_NOT_FOUND` para código o dato errado; 429 `TOO_MANY_REQUESTS` tras 10 intentos por minuto.
 
 ### `POST /repairs/:code/decision`
 
@@ -41,7 +41,7 @@ Cliente dueño. Cuerpo `{ cardNumber, expMonth, expYear, cvv }`. 400 con el camp
 
 `{ stores, technicians: [{ id, name }], parts: [{ id, name, priceCents, stock }], diagnosisFeeCents }`.
 
-### `GET /workshop/repairs?status&store&technician&q&page`
+### `GET /workshop/repairs?status&store&technician&page`
 
 Página de 20: `{ items, total, page, pageSize }`.
 

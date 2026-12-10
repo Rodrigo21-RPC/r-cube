@@ -237,11 +237,13 @@ Cada cambio que hace el personal genera un aviso dentro de la app que lleva a la
   (celular, laptop, tablet, smartwatch u otro), marca, modelo, falla, accesorios opcionales, DNI y local activo.
 - **FR-002**: El sistema MUST validar en el servidor: marca y modelo de 2 a 60 caracteres, falla de 10 a 1 000,
   accesorios hasta 300 y DNI de 8 dígitos.
-- **FR-003**: El sistema MUST asignar a cada solicitud un código correlativo `RS-` de 6 cifras sin repetidos.
+- **FR-003**: El sistema MUST asignar a cada solicitud un código correlativo `RS-` de 6 cifras, sin saltos ni
+  repetidos aunque dos solicitudes lleguen a la vez.
 - **FR-004**: El sistema MUST mostrar a cada cliente solo sus reparaciones y responder como inexistente
   cualquier otra.
 - **FR-005**: El sistema MUST ofrecer una consulta sin sesión por código más correo o DNI, que devuelve el
-  mismo mensaje cuando falla cualquiera de los dos y no muestra el nombre completo, el correo ni el DNI.
+  mismo mensaje cuando falla cualquiera de los dos y no muestra nombres de personas, correo, DNI ni teléfono; en
+  la línea de tiempo sin sesión el autor aparece como «Cliente» o «Taller».
 - **FR-006**: El sistema MUST limitar la consulta sin sesión a 10 intentos por minuto y por dirección de red.
 - **FR-007**: El sistema MUST aplicar solo las transiciones: Solicitada a Recibida o Rechazada; Recibida a En
   diagnóstico; En diagnóstico a Cotizada; Cotizada a Aprobada o Rechazada; Aprobada a En reparación; En
@@ -266,11 +268,10 @@ Cada cambio que hace el personal genera un aviso dentro de la app que lleva a la
   de entrega en Lima.
 - **FR-018**: Cada cambio de estado hecho por el personal MUST crear un aviso para el cliente que lleve a la
   reparación.
-- **FR-019**: El rol Técnico MUST acceder solo al módulo de reparaciones; el administrador, también. Cualquier
-  persona con uno de esos roles puede actuar sobre cualquier reparación de cualquier local; la asignación de
+- **FR-019**: El rol Técnico MUST acceder únicamente al módulo de reparaciones del panel. El administrador MUST
+  poder usar ese módulo además del resto del panel. Cualquier persona con uno de esos roles puede actuar sobre cualquier reparación de cualquier local; la asignación de
   técnico es informativa y queda visible.
-- **FR-020**: El panel MUST listar reparaciones con filtros por estado, local, técnico y texto (código, cliente o
-  equipo), paginadas de 20 en 20.
+- **FR-020**: El panel MUST listar reparaciones con filtros por estado, local y técnico, paginadas de 20 en 20.
 - **FR-021**: El administrador MUST poder configurar el costo del diagnóstico, y el cambio queda en la auditoría.
 - **FR-022**: La tienda MUST enlazar el servicio técnico desde el encabezado y el pie.
 - **FR-023**: Cada pantalla nueva MUST tener estados de carga, vacío y error, funcionar en ambos temas y

@@ -19,9 +19,11 @@ descartado. No queda ningún punto sin resolver.
 
 ## R3. Código de seguimiento (HU-61)
 
-- **Decisión**: secuencia `repair_number_seq` y formato `RS-` con 6 cifras, como `RC-000001`.
-- **Por qué**: correlativo sin repetidos aunque dos solicitudes lleguen a la vez.
-- **Descartado**: códigos aleatorios (HU-61 pide el formato correlativo); la protección de la consulta
+- **Decisión**: tabla `correlative` con una fila por serie; `UPDATE ... SET last_value = last_value + 1
+  RETURNING` dentro de la transacción que crea la reparación, y formato `RS-` con 6 cifras.
+- **Por qué**: el principio VII exige correlativos sin saltos ni repetidos; la fila queda bloqueada hasta el
+  `commit` y, si la transacción falla, el número no se consume. La misma tabla servirá para los comprobantes.
+- **Descartado**: una secuencia de PostgreSQL (no devuelve el número si la transacción falla) y códigos aleatorios (HU-61 pide el formato correlativo); la protección de la consulta
   pública está en el segundo dato y el límite de intentos.
 
 ## R4. Consulta sin sesión (HU-62, principio XII)
