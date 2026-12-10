@@ -207,13 +207,13 @@ todas las historias.
 
 ### Pruebas primero
 
-- [ ] T035 [US6] Prueba en `tests/api/workshop.test.ts`: 403 para cliente en cada ruta del taller, filtros por
+- [x] T035 [US6] Prueba en `tests/api/workshop.test.ts`: 403 para cliente en cada ruta del taller, filtros por
   estado, local y técnico, páginas de 20, asignación y que la reparación de un cliente bloqueado se pueda
   seguir atendiendo (HU-66, FR-019, FR-020)
 
 ### Implementación
 
-- [ ] T036 [US6] Rutas de lista, detalle y asignación en `src/worker/routes/workshop.ts` (HU-66, FR-020)
+- [x] T036 [US6] Rutas de lista, detalle y asignación en `src/worker/routes/workshop.ts` (HU-66, FR-020)
 - [ ] T037 [US6] Menú y guardas por rol en `src/web/admin/AdminLayout.tsx` (el técnico solo ve «Reparaciones»;
   las demás páginas muestran «No tienes permiso») (HU-66, FR-019)
 - [ ] T038 [US6] Páginas `src/web/admin/pages/Repairs.tsx` y `src/web/admin/pages/RepairDetail.tsx` con filtros,

@@ -190,3 +190,73 @@ describe("HU-64: diagnóstico y cotización", () => {
     expect((await api("/admin/settings", { method: "PATCH", cookie: admin, json: { ...current, diagnosisFeeCents: 100001 } })).status).toBe(400);
   });
 });
+
+describe("HU-66: lista, filtros y asignación", () => {
+  let technician: string;
+  let techId: string;
+
+  beforeAll(async () => {
+    await resetDb();
+    const tech = await signInTechnician("Ana Soto");
+    technician = tech.cookie;
+    techId = tech.user.id;
+    await withDb((db) => db.execute(sql`insert into store (id, name, address, district, hours, phone, sort_order)
+      values ('local-2', 'R Cube Los Olivos', 'Av. Dos 200', 'Los Olivos', '10 a 20', '987000333', 2)`));
+    for (let i = 0; i < 21; i++) await newRepair({ storeId: i < 3 ? "local-2" : ids.store });
+    await move(technician, "RS-000001", "requested", "received");
+  });
+
+  const list = async (qs = "", cookie = technician) =>
+    (await (await api(`/workshop/repairs${qs}`, { cookie })).json()) as {
+      items: { code: string; status: string; store: string; technician: string | null; customer: string; device: string }[];
+      total: number;
+      pageSize: number;
+    };
+
+  it("HU-66: un cliente recibe 403 en cada ruta del taller", async () => {
+    const { cookie } = await signUp();
+    const calls: [string, string][] = [
+      ["GET", "/workshop/repairs"],
+      ["GET", "/workshop/repairs/RS-000001"],
+      ["PUT", "/workshop/repairs/RS-000001/technician"],
+      ["POST", "/workshop/repairs/RS-000001/status"],
+      ["PUT", "/workshop/repairs/RS-000001/quote"],
+      ["POST", "/workshop/repairs/RS-000001/collect"],
+    ];
+    for (const [method, path] of calls) expect((await api(path, { method, cookie, json: method === "GET" ? undefined : {} })).status, path).toBe(403);
+  });
+
+  it("HU-66: pagina de 20 en 20, de la más nueva a la más antigua", async () => {
+    const first = await list();
+    expect([first.total, first.pageSize, first.items.length]).toEqual([21, 20, 20]);
+    expect(first.items[0]!.code).toBe("RS-000021");
+    expect((await list("?page=2")).items.map((r) => r.code)).toEqual(["RS-000001"]);
+  });
+
+  it("HU-66: filtra por estado, local y técnico", async () => {
+    expect((await list("?status=received")).items.map((r) => r.code)).toEqual(["RS-000001"]);
+    expect((await list("?store=local-2")).total).toBe(3);
+    expect((await list(`?technician=${techId}`)).total).toBe(0);
+    expect((await api("/workshop/repairs?status=perdida", { cookie: technician })).status).toBe(400);
+  });
+
+  it("HU-66: asigna un técnico, que aparece en la lista y el detalle", async () => {
+    const res = await api("/workshop/repairs/RS-000002/technician", { method: "PUT", cookie: technician, json: { technicianId: techId } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ technician: { id: techId, name: "Ana Soto" }, customer: { dni: "45879632" } });
+    expect((await list(`?technician=${techId}`)).items.map((r) => [r.code, r.technician, r.store])).toEqual([["RS-000002", "Ana Soto", "R Cube Los Olivos"]]);
+    const cleared = await api("/workshop/repairs/RS-000002/technician", { method: "PUT", cookie: technician, json: { technicianId: null } });
+    expect(await cleared.json()).toMatchObject({ technician: null });
+  });
+
+  it("HU-66: no se puede asignar a un cliente", async () => {
+    const { user } = await signUp();
+    expect((await api("/workshop/repairs/RS-000002/technician", { method: "PUT", cookie: technician, json: { technicianId: user.id } })).status).toBe(400);
+  });
+
+  it("HU-66: la reparación de un cliente bloqueado se sigue atendiendo", async () => {
+    await withDb((db) => db.execute(sql`update "user" set blocked = true where id = (select user_id from repair where code = 'RS-000003')`));
+    expect((await api("/workshop/repairs/RS-000003", { cookie: technician })).status).toBe(200);
+    expect((await move(technician, "RS-000003", "requested", "received")).status).toBe(200);
+  });
+});
