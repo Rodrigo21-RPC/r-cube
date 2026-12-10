@@ -1,0 +1,37 @@
+{
+  // Configuración de producción (Cloudflare). `npm run deploy` compila con este archivo
+  // (`vite build --mode cloudflare`); `wrangler.jsonc` queda para el desarrollo local y las pruebas.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "r-cube",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "hyperdrive": [
+    {
+      // Hyperdrive «r-cube-db» hacia Neon (caché desactivada). El ID no es secreto.
+      "binding": "HYPERDRIVE",
+      "id": "aa460c72887b4a39872c78403dbf6168"
+    }
+  ],
+  // Sin R2: activarlo exige registrar una tarjeta en Cloudflare. Las fotos del catálogo se sirven
+  // como archivos estáticos; subir fotos desde el panel requiere el binding FOTOS.
+  "triggers": {
+    // Vencimiento de pedidos pendientes a las 24 h (RN-12)
+    "crons": ["0 * * * *"]
+  },
+  // El enlace público es https://r-cube-store.pages.dev: un proyecto de Pages («r-cube-store»)
+  // que reenvía cada petición a este Worker por service binding (ver DESPLIEGUE.md).
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "PUBLIC_URL": "https://r-cube-store.pages.dev"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

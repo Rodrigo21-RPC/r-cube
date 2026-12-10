@@ -25,7 +25,7 @@ Software, desarrollado con Spec-Driven Development y GitHub Spec Kit.
 ## Stack
 
 TypeScript estricto · React, Vite, Tailwind CSS y shadcn/ui · Hono sobre Cloudflare Workers ·
-PostgreSQL (Supabase) con Drizzle y Hyperdrive · Better Auth · Vitest y Playwright.
+PostgreSQL (Neon en producción) con Drizzle y Hyperdrive · Better Auth · Vitest y Playwright.
 
 ## Cómo arrancar
 
