@@ -8,7 +8,7 @@ import { repairQuoteSchema, repairStatusSchema } from "@shared/schemas";
 import type { WorkshopOptions, WorkshopPage } from "@shared/types";
 import { normalizeRepairCode, REPAIR_STATUSES } from "@shared/repair";
 import { AppError, requireStaff, validationHook, type AppEnv } from "../middleware";
-import { findRepair, moveRepair, quoteRepair, repairByCode, toWorkshop, type StaffActor } from "../services/repairs";
+import { findRepair, moveRepair, payRepair, quoteRepair, repairByCode, toWorkshop, type StaffActor } from "../services/repairs";
 
 const { repair, store, storeSettings, user, product } = schema;
 const PAGE = 20;
@@ -116,5 +116,10 @@ export const workshopRoutes = new Hono<AppEnv>()
   })
   .put("/repairs/:code/quote", zValidator("json", repairQuoteSchema, validationHook), async (c) => {
     await quoteRepair(c.get("db"), codeParam(c), c.req.valid("json"), actorOf(c));
+    return c.json(await detail(c.get("db"), codeParam(c)));
+  })
+  /** Cobro en el local antes de entregar (HU-67). */
+  .post("/repairs/:code/collect", async (c) => {
+    await payRepair(c.get("db"), await repairByCode(c.get("db"), codeParam(c)), "local");
     return c.json(await detail(c.get("db"), codeParam(c)));
   });

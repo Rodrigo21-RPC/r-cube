@@ -232,15 +232,15 @@ todas las historias.
 
 ### Pruebas primero
 
-- [ ] T039 [US7] Prueba `tests/api/repairs-payment.test.ts`: pago aprobado con 4 dígitos, `CARD_REJECTED`,
+- [x] T039 [US7] Prueba `tests/api/repairs-payment.test.ts`: pago aprobado con 4 dígitos, `CARD_REJECTED`,
   tarjeta inválida con error por campo, `NOTHING_TO_PAY`, pago doble, cobro en el local y `PAYMENT_PENDING` al
   entregar con saldo; diagnóstico de S/ 0.00 sin pago (HU-67, FR-015, FR-016)
 
 ### Implementación
 
-- [ ] T040 [US7] Rutas `POST /:code/pay` en `src/worker/routes/repairs.ts` y `POST /repairs/:code/collect` en
+- [x] T040 [US7] Rutas `POST /:code/pay` en `src/worker/routes/repairs.ts` y `POST /repairs/:code/collect` en
   `src/worker/routes/workshop.ts` con `UPDATE ... WHERE paid_at IS NULL` (HU-67)
-- [ ] T041 [US7] Formulario de tarjeta de prueba en `src/web/pages/RepairDetail.tsx` y «Registrar cobro» en
+- [x] T041 [US7] Formulario de tarjeta de prueba en `src/web/pages/RepairDetail.tsx` y «Registrar cobro» en
   `src/web/admin/pages/RepairDetail.tsx` (HU-67, FR-015, FR-016)
 
 ---
@@ -253,12 +253,12 @@ todas las historias.
 
 ### Pruebas primero
 
-- [ ] T042 [US8] Prueba en `tests/api/repairs-payment.test.ts`: garantía 90 días después de la entrega si se
+- [x] T042 [US8] Prueba en `tests/api/repairs-payment.test.ts`: garantía 90 días después de la entrega si se
   reparó y ninguna si se devolvió sin reparar (HU-68, FR-017)
 
 ### Implementación
 
-- [ ] T043 [US8] Fijar `delivered_at` y `warranty_until` al entregar en `src/worker/services/repairs.ts` y
+- [x] T043 [US8] Fijar `delivered_at` y `warranty_until` al entregar en `src/worker/services/repairs.ts` y
   mostrar «Garantía hasta el» en las dos páginas de detalle (HU-68)
 
 ---

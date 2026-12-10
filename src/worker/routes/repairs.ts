@@ -8,9 +8,17 @@ import { repairLookupSchema, repairRequestSchema } from "@shared/schemas";
 import type { RepairOptions, RepairSummary } from "@shared/types";
 import { AppError, requireCustomer, validationHook, type AppEnv } from "../middleware";
 import { allowAttempt } from "../services/rate-limit";
-import { createRepair, decideRepair, findRepair, toDetail, toPublic } from "../services/repairs";
+import { createRepair, decideRepair, findRepair, payRepair, toDetail, toPublic } from "../services/repairs";
+import { simulateCard } from "../services/payments";
 
 const { repair, store, storeSettings } = schema;
+
+const cardBody = z.object({
+  cardNumber: z.string().max(30),
+  expMonth: z.number({ error: "Escribe el mes." }).int(),
+  expYear: z.number({ error: "Escribe el año." }).int(),
+  cvv: z.string().max(4),
+});
 
 /** Consultas sin sesión permitidas por dirección y por minuto (FR-006). */
 const LOOKUP_LIMIT = 10;
@@ -71,5 +79,17 @@ export const repairRoutes = new Hono<AppEnv>()
     const userId = c.get("user")!.id;
     const { row } = await ownRepair(db, userId, c.req.param("code"));
     await decideRepair(db, row, c.req.valid("json").approve, userId);
+    return c.json(toDetail(await ownRepair(db, userId, row.code)));
+  })
+  /** Pago en línea con la tarjeta de prueba de la tienda (HU-67, HU-16). */
+  .post("/:code/pay", requireCustomer, zValidator("json", cardBody, validationHook), async (c) => {
+    const db = c.get("db");
+    const userId = c.get("user")!.id;
+    const { row } = await ownRepair(db, userId, c.req.param("code"));
+    const body = c.req.valid("json");
+    const result = simulateCard({ number: body.cardNumber, expMonth: body.expMonth, expYear: body.expYear, cvv: body.cvv });
+    if (result.status === "invalid") throw new AppError(400, "VALIDATION", result.message, { [result.field]: result.message });
+    if (result.status !== "approved") throw new AppError(402, "CARD_REJECTED", result.message);
+    await payRepair(db, row, "card", result.last4);
     return c.json(toDetail(await ownRepair(db, userId, row.code)));
   });

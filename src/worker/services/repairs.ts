@@ -1,6 +1,6 @@
-import { and, asc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import { schema, type Db } from "@db/client";
-import { amountDue, canMove, formatRepairCode, type RepairStatus } from "@shared/repair";
+import { amountDue, canMove, formatRepairCode, warrantyUntil, type RepairStatus } from "@shared/repair";
 import type { RepairQuoteInput, RepairRequestInput } from "@shared/schemas";
 import type { PublicRepair, RepairDetail, RepairEventDto, WorkshopRepair } from "@shared/types";
 import { AppError } from "../middleware";
@@ -190,7 +190,15 @@ export async function moveRepair(
     const row = await repairByCode(tx, code);
     if (row.status !== input.expectedStatus) throw stale(row.status);
     if (input.to === "quoted" || !canMove(row.status, input.to, "taller", row.quotedAt !== null)) throw invalid();
-    await transition(tx, row, input.to, actor, { note: input.note });
+    let set: Partial<typeof repair.$inferInsert> | undefined;
+    if (input.to === "delivered") {
+      if (row.paidAt === null && pendingCents(row) > 0)
+        throw new AppError(409, "PAYMENT_PENDING", "Registra el cobro antes de entregar el equipo.");
+      const deliveredAt = new Date();
+      // La garantía es solo para lo que se reparó (HU-68, FR-017).
+      set = { deliveredAt, warrantyUntil: row.approved ? warrantyUntil(deliveredAt) : null };
+    }
+    await transition(tx, row, input.to, actor, { note: input.note, set });
     if (input.to === "repairing") await consumeParts(tx, row.id, actor);
   });
 }
@@ -259,4 +267,25 @@ export async function decideRepair(db: Db, row: RepairRow, approve: boolean, use
   await db.transaction(async (tx) => {
     await transition(tx, row, to, { type: "cliente", userId }, { set: { approved: approve } });
   });
+}
+
+/** Lo que corresponde cobrar según la decisión del cliente (FR-014). */
+const pendingCents = (r: RepairRow) =>
+  amountDue({ totalCents: r.totalCents, diagnosisFeeCents: r.diagnosisFeeCents, quoted: r.quotedAt !== null, approved: r.approved });
+
+const nothingToPay = () => new AppError(409, "NOTHING_TO_PAY", "Esta reparación no tiene un pago pendiente.");
+
+/**
+ * Registra el pago de una reparación lista (HU-67). El UPDATE condicional deja un solo pago aunque el cliente
+ * pague en línea mientras el personal cobra en el local.
+ */
+export async function payRepair(db: Db, row: RepairRow, method: "card" | "local", cardLast4: string | null = null): Promise<void> {
+  const cents = pendingCents(row);
+  if (row.status !== "ready" || row.paidAt !== null || cents <= 0) throw nothingToPay();
+  const [updated] = await db
+    .update(repair)
+    .set({ paidAt: new Date(), paidCents: cents, payMethod: method, cardLast4 })
+    .where(and(eq(repair.id, row.id), eq(repair.status, "ready"), isNull(repair.paidAt)))
+    .returning({ id: repair.id });
+  if (!updated) throw nothingToPay();
 }
