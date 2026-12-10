@@ -1,0 +1,389 @@
+---
+description: "Lista de tareas de la feature 005 Servicio técnico"
+---
+
+# Tasks: Servicio técnico (R Cube)
+
+**Input**: Documentos de diseño en `specs/005-servicio-tecnico/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/api.md, quickstart.md
+
+**Tests**: Obligatorias por la constitución (principio VI). La prueba va primero y debe fallar antes de
+implementar. Cada título de prueba nombra su HU.
+
+**Organization**: Por historia de la spec (US1 a US9). Cada tarea nombra la HU, FR, RN o RNF que cubre.
+
+## Format: `[ID] [P?] [Story] Description`
+
+`[P]` indica que puede hacerse en paralelo con otras de la misma fase porque toca archivos distintos.
+
+## Path Conventions
+
+El mismo paquete de las features 001 a 004: `src/shared`, `src/db`, `src/worker`, `src/web`, `tests/unit`,
+`tests/api`, `e2e` y `drizzle`.
+
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+- [x] T001 Agregar HU-61 a HU-69 a `docs/requisitos/HISTORIAS-DE-USUARIO.md` y la regla RN-15 y los estados de
+  una reparación a `docs/requisitos/REQUISITOS.md` (HU-61, principio III)
+- [x] T002 Actualizar `tests/unit/traceability.test.ts` a 69 historias contiguas (HU-61 a HU-69, RNF-09)
+- [x] T003 [P] Crear `docs/diseno/005-servicio-tecnico/.gitkeep` para las pantallas de referencia (HU-61)
+- [ ] T004 [P] Documentar la contraseña de demostración del personal (`SEED_STAFF_PASSWORD`) en `.env.example`
+  sin valor y definirla en `.github/workflows/ci.yml` (HU-66, RNF-05)
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Propósito**: reglas puras, esquemas, tablas, migración, rol y utilidades de prueba que usan todas las
+historias.
+
+### Pruebas primero
+
+- [ ] T005 [P] Prueba `tests/unit/repair.test.ts` (debe fallar): las diez transiciones válidas del plan y las
+  inválidas según el rol y la cotización; monto a pagar (total si se aprobó, solo diagnóstico si se rechazó,
+  cero antes de decidir); garantía de 90 días en hora de Lima; texto «Tu reparación RS-000001 está …» (HU-63,
+  HU-65, HU-68, HU-69, FR-007, FR-014, FR-017, RN-15)
+
+### Implementación
+
+- [ ] T006 `src/shared/repair.ts`: estados `requested`, `received`, `diagnosing`, `quoted`, `approved`,
+  `rejected`, `repairing`, `ready`, `delivered`, sus etiquetas, `canMove`, `amountDue`, `warrantyUntil`,
+  `repairMessage` y tipos de equipo «celular, laptop, tablet, smartwatch u otro» (HU-63, HU-65, HU-68)
+- [ ] T007 [P] `src/shared/schemas.ts` y `src/shared/types.ts`: esquemas con mensajes en español y tipos de la
+  API; marca y modelo «2 a 60 caracteres», falla «10 a 1 000», accesorios «hasta 300», DNI «8 dígitos»,
+  diagnóstico «10 a 1 000», plazo «1 a 60», nota «hasta 300», costo del diagnóstico «entero de 0 a 100 000»
+  (HU-61, HU-62, HU-64, FR-002, FR-010, FR-021)
+- [ ] T008 `src/db/schema.ts`: tablas `store` (nombre, dirección, distrito, horario y teléfono obligatorios,
+  un solo local principal), `repair` (código único, `diagnosis` vacío hasta cotizar, `total_cents` igual a
+  repuestos más mano de obra, `pay_method` «card o local»), `repair_part` (cantidad «mayor que cero») y
+  `repair_event` (`from_status` nulo en la creación); secuencia `repair_number_seq`;
+  `diagnosis_fee_cents not null default 3000`; `repair_id` y origen `reparacion` en `stock_movement`; avisos con
+  «exactamente un destino»; rol `tecnico` (HU-61, HU-63, HU-64, HU-66, HU-69)
+- [ ] T009 Generar y revisar `drizzle/0005_servicio_tecnico.sql` (solo agrega; columnas nuevas opcionales o con
+  valor por defecto) y aplicarla en la base local (principio VII)
+- [ ] T010 `tests/api/helpers.ts`: limpiar `store`, `repair`, `repair_part` y `repair_event`, sembrar un local y
+  agregar la ayuda para crear sesiones de técnico (HU-66)
+
+**Checkpoint**: la prueba unitaria pasa y las pruebas de API existentes siguen en verde.
+
+---
+
+## Phase 3: User Story 1 - Solicitar la reparación (Priority: P1) 🎯 MVP
+
+**Goal**: el cliente envía la solicitud y recibe su código.
+
+**Independent Test**: enviar el formulario y ver `RS-000001`.
+
+### Pruebas primero
+
+- [ ] T011 [US1] Prueba `tests/api/repairs.test.ts`: 401 sin sesión, 403 para personal, error por campo, código
+  correlativo, evento inicial y estado «Solicitada» (HU-61, FR-001 a FR-003)
+- [ ] T012 [US1] Prueba `e2e/reparaciones.spec.ts` (debe fallar) con el recorrido completo de cliente y técnico
+  del `quickstart.md`, antes de escribir las pantallas (HU-61 a HU-69, RNF-08)
+
+### Implementación
+
+- [ ] T013 [US1] `src/worker/services/repairs.ts`: `createRepair` con secuencia y primer evento en una
+  transacción (HU-61, FR-003)
+- [ ] T014 [US1] `src/worker/routes/repairs.ts`: `GET /options` y `POST /`; montar `/repairs` en
+  `src/worker/index.ts` (HU-61)
+- [ ] T015 [US1] Página `src/web/pages/RepairService.tsx` con explicación, formulario con contador, locales y
+  acceso para ingresar cuando no hay sesión (HU-61, FR-022, FR-023)
+- [ ] T016 [US1] Rutas bajo demanda en `src/web/router.tsx` y enlaces «Servicio técnico» en
+  `src/web/components/Header.tsx` y `src/web/components/Layout.tsx` (HU-61, FR-022)
+
+**Checkpoint**: un cliente ya puede dejar una solicitud.
+
+---
+
+## Phase 4: User Story 2 - Consultar el estado (Priority: P1)
+
+**Goal**: el cliente ve sus reparaciones y el visitante consulta con dos datos.
+
+**Independent Test**: consultar con el DNI correcto y con uno errado.
+
+### Pruebas primero
+
+- [ ] T017 [US2] Prueba `tests/api/repairs-lookup.test.ts`: acierto con DNI y con correo, código en minúsculas o
+  con espacios, mismo 404 ante código o dato errado, respuesta sin nombre, correo, DNI ni teléfono y 429 tras
+  10 intentos por minuto (HU-62, FR-005, FR-006, SC-006)
+- [ ] T018 [US2] Prueba en `tests/api/repairs.test.ts`: lista propia de la más nueva a la más antigua y 404 ante
+  la reparación de otro cliente (HU-62, FR-004)
+
+### Implementación
+
+- [ ] T019 [US2] `src/worker/services/rate-limit.ts` sobre la tabla `rate_limit` y rutas `GET /`,
+  `GET /:code` y `POST /lookup` en `src/worker/routes/repairs.ts` (HU-62)
+- [ ] T020 [US2] Páginas `src/web/pages/MyRepairs.tsx`, `src/web/pages/RepairDetail.tsx` y
+  `src/web/pages/RepairLookup.tsx` con carga, vacío y error (HU-62, FR-023)
+
+**Checkpoint**: la solicitud ya se puede seguir con y sin sesión.
+
+---
+
+## Phase 5: User Story 3 - Línea de tiempo (Priority: P1)
+
+**Goal**: cada cambio queda registrado y solo ocurren los válidos.
+
+**Independent Test**: recorrer una reparación completa y leer su línea de tiempo.
+
+### Pruebas primero
+
+- [ ] T021 [US3] Prueba `tests/api/workshop.test.ts`: transiciones válidas, 409 `INVALID_TRANSITION`, 409
+  `STALE_STATUS` si el estado cambió, rechazo de recepción final y evento con autor, rol y nota (HU-63, FR-007 a
+  FR-009, SC-003)
+
+### Implementación
+
+- [ ] T022 [US3] `moveRepair` en `src/worker/services/repairs.ts` con `UPDATE` condicional y evento en la misma
+  transacción (HU-63, RN-15)
+- [ ] T023 [US3] Componentes `src/web/components/repair/RepairTimeline.tsx` y
+  `src/web/components/repair/RepairStatusBadge.tsx` (HU-63)
+
+---
+
+## Phase 6: User Story 4 - Diagnóstico y cotización (Priority: P1)
+
+**Goal**: el técnico cotiza con repuestos y mano de obra.
+
+**Independent Test**: cotizar y comprobar los montos.
+
+### Pruebas primero
+
+- [ ] T024 [US4] Prueba en `tests/api/workshop.test.ts`: montos calculados en el servidor, precio y diagnóstico
+  congelados, `NOT_ENOUGH_STOCK`, cotización sin repuestos ni mano de obra rechazada, repuesto con variantes
+  rechazado, cotización no editable y descuento de stock al pasar a «En reparación» con `NEGATIVE_STOCK` si se
+  agotó (HU-64, FR-010 a FR-012, SC-004)
+- [ ] T025 [US4] Prueba en `tests/api/workshop.test.ts`: el administrador cambia `diagnosisFeeCents`, queda en
+  la auditoría y las cotizaciones anteriores no cambian (HU-64, FR-021)
+
+### Implementación
+
+- [ ] T026 [US4] `quoteRepair` y consumo de stock con `applyStockChange` (origen `reparacion`) en
+  `src/worker/services/repairs.ts` y `src/worker/services/stock.ts` (HU-64, FR-011, FR-012)
+- [ ] T027 [US4] Campo `diagnosisFeeCents` en `src/worker/routes/admin/settings.ts` y en
+  `src/web/admin/pages/Settings.tsx` (HU-64, FR-021)
+- [ ] T028 [US4] Componente `src/web/components/repair/RepairQuote.tsx` con repuestos, mano de obra,
+  diagnóstico, descuento y total (HU-64, HU-65)
+
+---
+
+## Phase 7: User Story 5 - Aprobar o rechazar (Priority: P1)
+
+**Goal**: el cliente decide desde su reparación.
+
+**Independent Test**: aprobar una y rechazar otra.
+
+### Pruebas primero
+
+- [ ] T029 [US5] Prueba en `tests/api/repairs.test.ts`: solo el dueño decide, solo en «Cotizada», monto según la
+  decisión, 409 `STALE_STATUS` y sin aviso por su propia acción (HU-65, HU-69, FR-013, FR-014)
+
+### Implementación
+
+- [ ] T030 [US5] Ruta `POST /:code/decision` en `src/worker/routes/repairs.ts` y botones «Aprobar» y
+  «Rechazar» con confirmación en `src/web/pages/RepairDetail.tsx` (HU-65)
+
+---
+
+## Phase 8: User Story 6 - Panel del taller (Priority: P1)
+
+**Goal**: técnico y administrador gestionan las reparaciones.
+
+**Independent Test**: entrar como técnico, filtrar y asignar una reparación.
+
+### Pruebas primero
+
+- [ ] T031 [US6] Prueba en `tests/api/workshop.test.ts`: 401 sin sesión, 403 para cliente en cada ruta del
+  taller, técnico sin acceso a `/api/admin/*` ni a rutas de compra, filtros por estado, local, técnico y texto,
+  páginas de 20 y asignación (HU-66, FR-019, FR-020)
+
+### Implementación
+
+- [ ] T032 [US6] `requireStaff(roles)` y el rol `tecnico` en `src/worker/middleware.ts` (HU-66, FR-019)
+- [ ] T033 [US6] `src/worker/routes/workshop.ts` con opciones, lista, detalle, asignación, estado y cotización;
+  montar `/workshop` en `src/worker/index.ts` (HU-66, HU-63, HU-64)
+- [ ] T034 [US6] Menú y guardas por rol en `src/web/admin/AdminLayout.tsx` (el técnico solo ve «Reparaciones»;
+  las demás páginas muestran «No tienes permiso») (HU-66, FR-019)
+- [ ] T035 [US6] Páginas `src/web/admin/pages/Repairs.tsx` y `src/web/admin/pages/RepairDetail.tsx` con filtros,
+  asignación, acciones válidas y formulario de cotización; registrar en `src/web/admin/routes.tsx` (HU-66,
+  HU-63, HU-64)
+
+**Checkpoint**: el ciclo hasta la decisión del cliente funciona de punta a punta.
+
+---
+
+## Phase 9: User Story 7 - Pagar la reparación (Priority: P2)
+
+**Goal**: pago en línea o cobro en el local antes de entregar.
+
+**Independent Test**: pagar con la tarjeta de prueba.
+
+### Pruebas primero
+
+- [ ] T036 [US7] Prueba `tests/api/repairs-payment.test.ts`: pago aprobado con 4 dígitos, `CARD_REJECTED`,
+  tarjeta inválida con error por campo, `NOTHING_TO_PAY`, pago doble, cobro en el local y `PAYMENT_PENDING` al
+  entregar con saldo; diagnóstico de S/ 0.00 sin pago (HU-67, FR-015, FR-016)
+
+### Implementación
+
+- [ ] T037 [US7] Rutas `POST /:code/pay` en `src/worker/routes/repairs.ts` y `POST /repairs/:code/collect` en
+  `src/worker/routes/workshop.ts` con `UPDATE ... WHERE paid_at IS NULL` (HU-67)
+- [ ] T038 [US7] Formulario de tarjeta de prueba en `src/web/pages/RepairDetail.tsx` y «Registrar cobro» en
+  `src/web/admin/pages/RepairDetail.tsx` (HU-67, FR-015, FR-016)
+
+---
+
+## Phase 10: User Story 8 - Garantía (Priority: P2)
+
+**Goal**: fecha de garantía al entregar.
+
+**Independent Test**: entregar y leer la fecha.
+
+### Pruebas primero
+
+- [ ] T039 [US8] Prueba en `tests/api/repairs-payment.test.ts`: garantía 90 días después de la entrega si se
+  reparó y ninguna si se devolvió sin reparar (HU-68, FR-017)
+
+### Implementación
+
+- [ ] T040 [US8] Fijar `delivered_at` y `warranty_until` al entregar en `src/worker/services/repairs.ts` y
+  mostrar «Garantía hasta el» en las dos páginas de detalle (HU-68)
+
+---
+
+## Phase 11: User Story 9 - Avisos (Priority: P2)
+
+**Goal**: el cliente se entera de cada cambio.
+
+**Independent Test**: cambiar un estado y ver la campana.
+
+### Pruebas primero
+
+- [ ] T041 [US9] Prueba en `tests/api/workshop.test.ts`: aviso con el código por cada cambio del personal,
+  ninguno por acciones del cliente y los avisos de pedidos sin cambios (HU-69, HU-53, FR-018)
+
+### Implementación
+
+- [ ] T042 [US9] `notifyRepairStatus` en `src/worker/services/notifications.ts` y destino pedido o reparación en
+  `src/worker/routes/notifications.ts` (HU-69)
+- [ ] T043 [US9] Enlace a `/reparaciones/:code` en `src/web/components/NotificationItem.tsx` y
+  `src/web/pages/Notifications.tsx` (HU-69, HU-53)
+
+---
+
+## Phase 12: Polish & Cross-Cutting Concerns
+
+- [ ] T044 `src/db/seed-data.ts`: función `seedWorkshop` con 3 locales, 1 técnico (`tecnico@rcube.pe`) y 3
+  reparaciones (solicitada, cotizada y entregada con garantía), usada por la carga completa y por
+  `src/db/seed-workshop.ts` (`npm run db:seed:servicio`), que solo agrega y no borra nada; prueba en
+  `tests/api/seed.test.ts` escrita antes (HU-61, HU-62, HU-66, HU-68)
+- [ ] T045 [P] Agregar las pantallas nuevas a `e2e/accesibilidad.spec.ts` y `e2e/responsivo.spec.ts` (HU-62,
+  HU-66, RNF-02, RNF-03, SC-005)
+- [ ] T046 Recorrido manual de `quickstart.md` en tema claro y oscuro y correcciones contra la spec (HU-61 a
+  HU-69, SC-001, SC-002)
+- [ ] T047 `npm run check` y `npm run test:e2e` en verde, con `e2e/reparaciones.spec.ts` incluido (RNF-08)
+- [ ] T048 [P] `README.md`, `specs/README.md` y `DESPLIEGUE.md` con el servicio técnico y la carga aditiva de
+  datos (HU-61, HU-66)
+- [ ] T049 `npm run trazabilidad` y commit de `docs/requisitos/TRAZABILIDAD.md` (RNF-09, principio XI)
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- La fase 1 no depende de nada y la fase 2 depende de ella.
+- La fase 2 bloquea todas las historias: sin tablas ni reglas no hay rutas.
+- US1 (fase 3) crea las reparaciones que usan las demás historias.
+- US3 (fase 5) va antes de US4 a US9, porque todas cambian estados.
+- US4 antes de US5 (no hay qué aprobar sin cotización) y US5 antes de US7 y US8.
+- US6 expone por rutas y pantallas los servicios de US3 y US4; sus pruebas de API usan esas rutas, así que
+  T032 y T033 se escriben cuando fallan T021 y T024.
+- La fase 12 va al final.
+
+### Orden entre historias
+
+```text
+Setup → Foundational → US1 → US2
+                        └──→ US3 → US4 → US6 → US5 → US7 → US8
+                                    └──────────────────→ US9
+                                                          └→ Polish
+```
+
+### Dentro de cada historia
+
+1. Escribir la prueba y verla fallar.
+2. Servicio en `src/worker/services/`.
+3. Ruta en `src/worker/routes/`.
+4. Pantalla en `src/web/`.
+5. Marcar la tarea y hacer commit citando la HU.
+
+### Parallel Opportunities
+
+- T004, T005 y T007 tocan archivos distintos.
+- US1 y US2: las páginas `RepairService.tsx`, `MyRepairs.tsx` y `RepairLookup.tsx` no comparten archivos.
+- US4: T027 (configuración) es independiente de T028 (componente de cotización).
+- US6: las páginas del panel (T035) no comparten archivos con las de cliente (T020, T030).
+- US9: T042 (servidor) y T043 (web) se pueden repartir cuando existe el tipo de aviso de T007.
+- Pulido: T045 y T048 son independientes entre sí.
+
+```text
+Ejemplo en US2:
+  Tarea: "Prueba tests/api/repairs-lookup.test.ts"        (T017)
+  Tarea: "Prueba de lista propia en tests/api/repairs.test.ts" (T018)
+```
+
+## Implementation Strategy
+
+1. **MVP**: fases 1 a 3; un cliente puede dejar su solicitud y recibe un código.
+2. **Taller**: fases 4 a 8; el ciclo llega hasta la decisión del cliente.
+3. **Cierre del servicio**: fases 9 a 11; pago, garantía y avisos.
+4. **Pulido**: fase 12 con datos de demostración y verificación completa antes de cerrar la rama.
+
+## Criterios de prueba independiente por historia
+
+| Historia | Cómo se comprueba sola |
+|---|---|
+| US1 (HU-61) | Enviar el formulario y obtener un código |
+| US2 (HU-62) | Consultar con el dato correcto y con uno errado |
+| US3 (HU-63) | Mover los estados y leer la línea de tiempo |
+| US4 (HU-64) | Cotizar y comparar los montos |
+| US5 (HU-65) | Aprobar una cotización y rechazar otra |
+| US6 (HU-66) | Entrar como técnico, filtrar y asignar |
+| US7 (HU-67) | Pagar con la tarjeta de prueba y cobrar en el local |
+| US8 (HU-68) | Entregar y leer la fecha de garantía |
+| US9 (HU-69) | Cambiar un estado y abrir el aviso |
+
+## Cobertura de requisitos
+
+| Requisito | Tareas |
+|---|---|
+| FR-001 a FR-003 | T007, T011, T013, T014 |
+| FR-004 | T018, T019 |
+| FR-005, FR-006 | T017, T019 |
+| FR-007 a FR-009 | T005, T006, T021, T022 |
+| FR-010, FR-011 | T007, T024, T026 |
+| FR-012 | T024, T026 |
+| FR-013, FR-014 | T005, T029, T030 |
+| FR-015, FR-016 | T036, T037, T038 |
+| FR-017 | T005, T039, T040 |
+| FR-018 | T041, T042, T043 |
+| FR-019, FR-020 | T031, T032, T033, T034, T035 |
+| FR-021 | T025, T027 |
+| FR-022 | T015, T016 |
+| FR-023 | T015, T020, T035, T045 |
+| SC-001, SC-002 | T046 |
+| SC-003 | T021 |
+| SC-004 | T024 |
+| SC-005 | T045 |
+| SC-006 | T017 |
+
+## Notes
+
+- Cada tarea se marca al terminarla, con su prueba en verde.
+- Un commit por fase o por historia, citando las HU, sin firmas de herramientas.
+- Las contraseñas de demostración viven solo en `.env` y en la configuración de la integración continua.
