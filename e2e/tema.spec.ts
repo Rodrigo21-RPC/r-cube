@@ -30,4 +30,38 @@ test.describe("HU-25: tema claro y oscuro", () => {
     await page.goto("/catalogo");
     await expect(page.locator("html")).toHaveClass(/dark/);
   });
+
+  test("HU-25: el nuevo tema se expande en círculo desde el interruptor", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+    await page.goto("/");
+    // Cuenta las transiciones de vista que abre el interruptor.
+    await page.evaluate(() => {
+      const w = window as unknown as { __transiciones: number };
+      w.__transiciones = 0;
+      const original = document.startViewTransition.bind(document);
+      document.startViewTransition = ((cb: () => void) => {
+        w.__transiciones++;
+        return original(cb);
+      }) as typeof document.startViewTransition;
+    });
+    await page.getByRole("button", { name: "Tema oscuro" }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    expect(await page.evaluate(() => (window as unknown as { __transiciones: number }).__transiciones)).toBe(1);
+  });
+
+  test("HU-25: con «reducir movimiento» el tema cambia al instante, sin animación", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.evaluate(() => {
+      const w = window as unknown as { __transiciones: number };
+      w.__transiciones = 0;
+      document.startViewTransition = (() => {
+        w.__transiciones++;
+        throw new Error("no debía animarse");
+      }) as typeof document.startViewTransition;
+    });
+    await page.getByRole("button", { name: "Tema oscuro" }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    expect(await page.evaluate(() => (window as unknown as { __transiciones: number }).__transiciones)).toBe(0);
+  });
 });
