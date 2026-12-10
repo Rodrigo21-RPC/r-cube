@@ -189,12 +189,12 @@ todas las historias.
 
 ### Pruebas primero
 
-- [ ] T033 [US5] Prueba en `tests/api/repairs.test.ts`: solo el dueño decide, solo en «Cotizada», monto según la
+- [x] T033 [US5] Prueba en `tests/api/repairs.test.ts`: solo el dueño decide, solo en «Cotizada», monto según la
   decisión, 409 `STALE_STATUS` y sin aviso por su propia acción (HU-65, HU-69, FR-013, FR-014)
 
 ### Implementación
 
-- [ ] T034 [US5] Ruta `POST /:code/decision` en `src/worker/routes/repairs.ts` y botones «Aprobar» y
+- [x] T034 [US5] Ruta `POST /:code/decision` en `src/worker/routes/repairs.ts` y botones «Aprobar» y
   «Rechazar» con confirmación en `src/web/pages/RepairDetail.tsx` (HU-65, FR-013)
 
 ---

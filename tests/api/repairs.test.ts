@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { api, ids, resetDb, rowsOf, signInAdmin, signInTechnician, signUp } from "./helpers";
 import { request } from "./repair-request";
+import { decide, errorCode, move, newRepair, quote, toDiagnosing } from "./repair-flow";
 
 const create = (cookie: string | undefined, over: Partial<typeof request> = {}) =>
   api("/repairs", { method: "POST", cookie, json: { ...request, ...over } });
@@ -96,5 +97,54 @@ describe("HU-62: mis reparaciones", () => {
     });
     expect((await api("/repairs/RS-000001", { cookie: (await signUp()).cookie })).status).toBe(404);
     expect((await api("/repairs/RS-000001")).status).toBe(401);
+  });
+});
+
+describe("HU-65: aprobar o rechazar la cotización", () => {
+  let technician: string;
+  let code: string;
+  let owner: string;
+
+  beforeEach(async () => {
+    await resetDb();
+    technician = (await signInTechnician()).cookie;
+    const created = await newRepair();
+    code = created.code;
+    owner = created.customer.cookie;
+    await toDiagnosing(technician, code);
+  });
+
+  it("HU-65: al aprobar debe el total y al rechazar solo el diagnóstico", async () => {
+    await quote(technician, code);
+    const res = await decide(owner, code, true);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ status: "approved", approved: true, amountDueCents: 8000 });
+
+    const other = await newRepair();
+    await toDiagnosing(technician, other.code);
+    await quote(technician, other.code);
+    expect(await (await decide(other.customer.cookie, other.code, false)).json()).toMatchObject({ status: "rejected", approved: false, amountDueCents: 3000 });
+    // El equipo rechazado tras cotizar se devuelve: pasa a «Lista para recoger».
+    expect((await move(technician, other.code, "rejected", "ready")).status).toBe(200);
+  });
+
+  it("HU-65: solo el dueño decide y solo mientras está cotizada", async () => {
+    expect(await errorCode(await decide(owner, code, true))).toBe("STALE_STATUS");
+    await quote(technician, code);
+    expect((await decide((await signUp()).cookie, code, true)).status).toBe(404);
+    expect((await api(`/repairs/${code}/decision`, { method: "POST", json: { approve: true } })).status).toBe(401);
+    await decide(owner, code, true);
+    const again = await decide(owner, code, false);
+    expect(again.status).toBe(409);
+    expect(await errorCode(again)).toBe("STALE_STATUS");
+  });
+
+  it("HU-69: la decisión queda en la línea de tiempo y no genera un aviso al propio cliente", async () => {
+    await quote(technician, code);
+    const before = (await rowsOf(sql`select 1 from notification`)).length;
+    const body = (await (await decide(owner, code, true)).json()) as { timeline: { status: string }[] };
+    expect(body.timeline.at(-1)!.status).toBe("approved");
+    expect(await rowsOf(sql`select 1 from notification`)).toHaveLength(before);
+    expect((await rowsOf(sql`select actor_type from repair_event where to_status = 'approved'`))[0]!.actor_type).toBe("cliente");
   });
 });

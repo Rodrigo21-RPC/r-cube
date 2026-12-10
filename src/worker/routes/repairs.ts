@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
+import { z } from "zod";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { schema, type Db } from "@db/client";
 import { normalizeRepairCode } from "@shared/repair";
@@ -7,7 +8,7 @@ import { repairLookupSchema, repairRequestSchema } from "@shared/schemas";
 import type { RepairOptions, RepairSummary } from "@shared/types";
 import { AppError, requireCustomer, validationHook, type AppEnv } from "../middleware";
 import { allowAttempt } from "../services/rate-limit";
-import { createRepair, findRepair, toDetail, toPublic } from "../services/repairs";
+import { createRepair, decideRepair, findRepair, toDetail, toPublic } from "../services/repairs";
 
 const { repair, store, storeSettings } = schema;
 
@@ -64,4 +65,11 @@ export const repairRoutes = new Hono<AppEnv>()
       rows.map<RepairSummary>((r) => ({ code: r.code, device: `${r.deviceBrand} ${r.deviceModel}`, status: r.status, createdAt: r.createdAt.toISOString() })),
     );
   })
-  .get("/:code", requireCustomer, async (c) => c.json(toDetail(await ownRepair(c.get("db"), c.get("user")!.id, c.req.param("code")))));
+  .get("/:code", requireCustomer, async (c) => c.json(toDetail(await ownRepair(c.get("db"), c.get("user")!.id, c.req.param("code")))))
+  .post("/:code/decision", requireCustomer, zValidator("json", z.object({ approve: z.boolean() }), validationHook), async (c) => {
+    const db = c.get("db");
+    const userId = c.get("user")!.id;
+    const { row } = await ownRepair(db, userId, c.req.param("code"));
+    await decideRepair(db, row, c.req.valid("json").approve, userId);
+    return c.json(toDetail(await ownRepair(db, userId, row.code)));
+  });

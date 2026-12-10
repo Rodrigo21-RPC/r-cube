@@ -251,3 +251,12 @@ export async function quoteRepair(db: Db, code: string, input: RepairQuoteInput,
     });
   });
 }
+
+/** El cliente dueño aprueba o rechaza la cotización (HU-65). Es su propia acción: no genera aviso. */
+export async function decideRepair(db: Db, row: RepairRow, approve: boolean, userId: string): Promise<void> {
+  const to = approve ? "approved" : "rejected";
+  if (!canMove(row.status, to, "cliente", true)) throw stale(row.status);
+  await db.transaction(async (tx) => {
+    await transition(tx, row, to, { type: "cliente", userId }, { set: { approved: approve } });
+  });
+}
