@@ -293,7 +293,7 @@ todas las historias.
   HU-66, RNF-02, RNF-03, SC-005)
 - [x] T049 Recorrido manual de `quickstart.md` en tema claro y oscuro, correcciones contra la spec y medición
   del tiempo de solicitud en `specs/005-servicio-tecnico/checklists/nfr.md` (HU-61 a HU-69, SC-001)
-- [ ] T050 `npm run check` y `npm run test:e2e` en verde, con `e2e/reparaciones.spec.ts` incluido (HU-61 a HU-69, RNF-08)
+- [x] T050 `npm run check` y `npm run test:e2e` en verde, con `e2e/reparaciones.spec.ts` incluido (HU-61 a HU-69, RNF-08)
 - [x] T051 [P] `README.md`, `specs/README.md` y `DESPLIEGUE.md` con el servicio técnico y la carga que solo
   agrega datos (HU-61, HU-66)
 - [x] T052 `npm run trazabilidad` y commit de `docs/requisitos/TRAZABILIDAD.md` (HU-61 a HU-69, RNF-09, principio XI)
