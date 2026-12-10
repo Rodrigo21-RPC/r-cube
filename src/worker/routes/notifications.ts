@@ -11,7 +11,7 @@ const SUMMARY_SIZE = 20;
 const PAGE = 20;
 
 const toDto = (n: typeof notification.$inferSelect): Notification => ({
-  id: n.id, orderNumber: n.orderNumber, message: n.message, read: n.readAt !== null, createdAt: n.createdAt.toISOString(),
+  id: n.id, orderNumber: n.orderNumber, repairCode: n.repairCode, message: n.message, read: n.readAt !== null, createdAt: n.createdAt.toISOString(),
 });
 const newest = (db: Db, userId: string, limit: number, offset = 0) =>
   db.select().from(notification).where(eq(notification.userId, userId)).orderBy(desc(notification.createdAt), desc(notification.id)).limit(limit).offset(offset);

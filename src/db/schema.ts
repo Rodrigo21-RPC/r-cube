@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   check,
@@ -14,6 +15,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { DEVICE_TYPES, REPAIR_STATUSES } from "../shared/repair";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () =>
@@ -30,7 +32,7 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
-  role: text("role", { enum: ["cliente", "administrador"] }).notNull().default("cliente"),
+  role: text("role", { enum: ["cliente", "tecnico", "administrador"] }).notNull().default("cliente"),
   phone: text("phone"),
   addressLine: text("address_line"),
   district: text("district"),
@@ -272,6 +274,8 @@ export const storeSettings = pgTable("store_settings", {
   bankCci: text("bank_cci").notNull(),
   pickupAddress: text("pickup_address").notNull(),
   enabledMethods: text("enabled_methods").array().$type<PaymentMethod[]>().notNull(),
+  /** Costo del diagnóstico del servicio técnico (HU-64, FR-021). */
+  diagnosisFeeCents: integer("diagnosis_fee_cents").notNull().default(3000),
 });
 
 // ---------------------------------------------------------------- Pedidos
@@ -370,7 +374,7 @@ export const orderEvent = pgTable(
 
 // ---------------------------------------------------------------- Administración (002)
 
-export const STOCK_SOURCES = ["inicial", "ajuste", "venta", "cancelacion"] as const;
+export const STOCK_SOURCES = ["inicial", "ajuste", "venta", "cancelacion", "reparacion"] as const;
 export type StockSource = (typeof STOCK_SOURCES)[number];
 
 /** Historial de cada cambio de stock (HU-33, FR-011). */
@@ -387,8 +391,9 @@ export const stockMovement = pgTable(
     stockAfter: integer("stock_after").notNull(),
     source: text("source", { enum: STOCK_SOURCES }).notNull(),
     orderId: text("order_id").references(() => orders.id),
+    repairId: text("repair_id").references((): AnyPgColumn => repair.id),
     reason: text("reason"),
-    actorType: text("actor_type", { enum: ["cliente", "administrador", "sistema"] }).notNull(),
+    actorType: text("actor_type", { enum: ["cliente", "tecnico", "administrador", "sistema"] }).notNull(),
     actorUserId: text("actor_user_id").references(() => user.id),
     createdAt: createdAt(),
   },
@@ -541,7 +546,7 @@ export const coupon = pgTable(
   ],
 );
 
-/** Aviso dentro de la app sobre un cambio de estado de un pedido (HU-53). */
+/** Aviso dentro de la app sobre un cambio de estado de un pedido o de una reparación (HU-53, HU-69). */
 export const notification = pgTable(
   "notification",
   {
@@ -549,13 +554,124 @@ export const notification = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    orderId: text("order_id")
-      .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
-    orderNumber: text("order_number").notNull(),
+    orderId: text("order_id").references(() => orders.id, { onDelete: "cascade" }),
+    orderNumber: text("order_number"),
+    repairId: text("repair_id").references((): AnyPgColumn => repair.id, { onDelete: "cascade" }),
+    repairCode: text("repair_code"),
     message: text("message").notNull(),
     readAt: timestamp("read_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
-  (t) => [index("notification_user_idx").on(t.userId, t.readAt, t.createdAt.desc())],
+  (t) => [
+    index("notification_user_idx").on(t.userId, t.readAt, t.createdAt.desc()),
+    check("notification_one_target", sql`num_nonnulls(${t.orderId}, ${t.repairId}) = 1`),
+  ],
+);
+
+// ---------------------------------------------------------------- Servicio técnico (005)
+
+/** Local donde se recibe un equipo; su administración llega con la feature de locales (research R9). */
+export const store = pgTable(
+  "store",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    address: text("address").notNull(),
+    district: text("district").notNull(),
+    hours: text("hours").notNull(),
+    phone: text("phone").notNull(),
+    active: boolean("active").notNull().default(true),
+    isMain: boolean("is_main").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("store_main_uq").on(t.isMain).where(sql`${t.isMain}`)],
+);
+
+/** Correlativos sin saltos: la fila queda bloqueada hasta el commit (principio VII, research R3). */
+export const correlative = pgTable("correlative", {
+  name: text("name").primaryKey(),
+  lastValue: integer("last_value").notNull().default(0),
+});
+
+export const repair = pgTable(
+  "repair",
+  {
+    id: text("id").primaryKey(),
+    code: text("code").notNull().unique(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id),
+    storeId: text("store_id")
+      .notNull()
+      .references(() => store.id),
+    deviceType: text("device_type", { enum: DEVICE_TYPES }).notNull(),
+    deviceBrand: text("device_brand").notNull(),
+    deviceModel: text("device_model").notNull(),
+    issue: text("issue").notNull(),
+    accessories: text("accessories").notNull().default(""),
+    ownerDni: text("owner_dni").notNull(),
+    status: text("status", { enum: REPAIR_STATUSES }).notNull().default("requested"),
+    technicianId: text("technician_id").references(() => user.id),
+    diagnosis: text("diagnosis").notNull().default(""),
+    /** Decisión del cliente sobre la cotización; null hasta que decide. */
+    approved: boolean("approved"),
+    estimatedDays: integer("estimated_days"),
+    laborCents: integer("labor_cents").notNull().default(0),
+    partsCents: integer("parts_cents").notNull().default(0),
+    totalCents: integer("total_cents").notNull().default(0),
+    diagnosisFeeCents: integer("diagnosis_fee_cents").notNull().default(0),
+    quotedAt: timestamp("quoted_at", { withTimezone: true }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    paidCents: integer("paid_cents").notNull().default(0),
+    payMethod: text("pay_method", { enum: ["card", "local"] }),
+    cardLast4: text("card_last4"),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    warrantyUntil: date("warranty_until", { mode: "string" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("repair_dni_format", sql`${t.ownerDni} ~ '^[0-9]{8}$'`),
+    check("repair_total_sum", sql`${t.totalCents} = ${t.partsCents} + ${t.laborCents}`),
+    check("repair_amounts_non_negative", sql`${t.laborCents} >= 0 and ${t.partsCents} >= 0 and ${t.diagnosisFeeCents} >= 0 and ${t.paidCents} >= 0`),
+    index("repair_user_idx").on(t.userId, t.createdAt.desc()),
+    index("repair_status_idx").on(t.status, t.createdAt.desc()),
+  ],
+);
+
+export const repairPart = pgTable(
+  "repair_part",
+  {
+    id: text("id").primaryKey(),
+    repairId: text("repair_id")
+      .notNull()
+      .references(() => repair.id, { onDelete: "cascade" }),
+    productId: text("product_id")
+      .notNull()
+      .references(() => product.id),
+    productName: text("product_name").notNull(),
+    unitPriceCents: integer("unit_price_cents").notNull(),
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [check("repair_part_quantity_positive", sql`${t.quantity} > 0`), index("repair_part_repair_idx").on(t.repairId)],
+);
+
+export const repairEvent = pgTable(
+  "repair_event",
+  {
+    id: text("id").primaryKey(),
+    repairId: text("repair_id")
+      .notNull()
+      .references(() => repair.id, { onDelete: "cascade" }),
+    fromStatus: text("from_status", { enum: REPAIR_STATUSES }),
+    toStatus: text("to_status", { enum: REPAIR_STATUSES }).notNull(),
+    actorType: text("actor_type", { enum: ["cliente", "tecnico", "administrador"] }).notNull(),
+    actorUserId: text("actor_user_id")
+      .notNull()
+      .references(() => user.id),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("repair_event_repair_idx").on(t.repairId, t.createdAt)],
 );

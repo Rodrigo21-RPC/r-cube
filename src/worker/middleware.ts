@@ -8,7 +8,7 @@ export interface SessionUser {
   id: string;
   name: string;
   email: string;
-  role: "cliente" | "administrador";
+  role: "cliente" | "tecnico" | "administrador";
 }
 
 export type AppEnv = {
@@ -62,7 +62,7 @@ export const requireCustomer = createMiddleware<AppEnv>(async (c, next) => {
   const user = c.get("user");
   if (!user) throw new AppError(401, "UNAUTHENTICATED", "Inicia sesión para continuar.");
   if (user.role !== "cliente")
-    throw new AppError(403, "FORBIDDEN", "Las cuentas de administrador no pueden comprar en la tienda.");
+    throw new AppError(403, "FORBIDDEN", "Las cuentas del personal no pueden comprar en la tienda.");
   await next();
 });
 
@@ -102,3 +102,12 @@ export const requireUser = createMiddleware<AppEnv>(async (c, next) => {
   if (!c.get("user")) throw new AppError(401, "UNAUTHENTICATED", "Inicia sesión para continuar.");
   await next();
 });
+
+/** Personal con alguno de los roles indicados (HU-66): 401 sin sesión, 403 con otro rol. */
+export const requireStaff = (roles: readonly SessionUser["role"][]) =>
+  createMiddleware<AppEnv>(async (c, next) => {
+    const user = c.get("user");
+    if (!user) throw new AppError(401, "UNAUTHENTICATED", "Inicia sesión para continuar.");
+    if (!roles.includes(user.role)) throw new AppError(403, "FORBIDDEN", "No tienes permiso para entrar al panel.");
+    await next();
+  });

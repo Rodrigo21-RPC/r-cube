@@ -10,7 +10,7 @@ WhatsApp). Español de Perú, soles con IGV incluido.
 - API: Hono sobre Cloudflare Workers; cliente web tipado con los tipos de `src/shared/types.ts`. Un solo Worker sirve la web
   (static assets) y la API; `@cloudflare/vite-plugin` en desarrollo.
 - Datos: PostgreSQL gestionado (Supabase o Neon), driver postgres.js, Drizzle ORM + drizzle-kit (migraciones), Hyperdrive.
-- Auth: Better Auth con roles `cliente` y `administrador`. Fotos subidas: Cloudflare R2.
+- Auth: Better Auth con roles `cliente`, `tecnico` y `administrador`. Fotos subidas: Cloudflare R2.
 - Pruebas: Vitest (`@cloudflare/vitest-plugin` para la API) y Playwright, contra Postgres
   en Docker. Calidad: ESLint, Prettier, CI en GitHub Actions (Node 24 LTS).
 

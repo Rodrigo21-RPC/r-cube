@@ -24,6 +24,7 @@ const FIELDS: [keyof AdminSettings, string, string?][] = [
 
 function SettingsForm({ initial }: { initial: AdminSettings }) {
   const [v, setV] = useState(initial);
+  const [fee, setFee] = useState((initial.diagnosisFeeCents / 100).toFixed(2));
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
 
@@ -32,7 +33,7 @@ function SettingsForm({ initial }: { initial: AdminSettings }) {
     setErrors({});
     setBusy(true);
     try {
-      const body: Partial<AdminSettings> = { ...v };
+      const body: Partial<AdminSettings> = { ...v, diagnosisFeeCents: Math.round(Number(fee.replace(",", ".")) * 100) };
       delete body.zones;
       await apiFetch("/admin/settings", { method: "PATCH", json: body });
       toast.success("Configuración guardada. El checkout ya usa los datos nuevos.");
@@ -55,6 +56,9 @@ function SettingsForm({ initial }: { initial: AdminSettings }) {
             {(p) => <Input {...p} value={String(v[key])} onChange={(e) => setV({ ...v, [key]: e.target.value })} />}
           </Field>
         ))}
+        <Field label="Costo del diagnóstico (S/)" hint="Se descuenta si el cliente aprueba la cotización" error={errors.diagnosisFeeCents}>
+          {(p) => <Input {...p} inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} />}
+        </Field>
         <fieldset className="md:col-span-2">
           <legend className="mb-2 font-medium">Métodos de pago activos</legend>
           <div className="flex flex-wrap gap-4">

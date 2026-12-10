@@ -27,17 +27,18 @@ export const stockRoutes = new Hono<AppEnv>()
     const { page } = c.req.valid("query");
     const [{ total } = { total: 0 }] = await db.select({ total: count() }).from(stockMovement).where(eq(stockMovement.productId, id));
     const rows = await db
-      .select({ m: stockMovement, orderNumber: orders.number, actorName: user.name, variant: productVariant })
+      .select({ m: stockMovement, orderNumber: orders.number, repairCode: schema.repair.code, actorName: user.name, variant: productVariant })
       .from(stockMovement)
       .leftJoin(productVariant, eq(productVariant.id, stockMovement.variantId))
       .leftJoin(orders, eq(orders.id, stockMovement.orderId))
+      .leftJoin(schema.repair, eq(schema.repair.id, stockMovement.repairId))
       .leftJoin(user, eq(user.id, stockMovement.actorUserId))
       .where(eq(stockMovement.productId, id))
       .orderBy(desc(stockMovement.createdAt), desc(stockMovement.id))
       .limit(PAGE)
       .offset((page - 1) * PAGE);
     const body: Page<StockMovementDto> = {
-      items: rows.map(({ m, orderNumber, actorName, variant }) => ({
+      items: rows.map(({ m, orderNumber, repairCode, actorName, variant }) => ({
         id: m.id,
         delta: m.delta,
         stockBefore: m.stockBefore,
@@ -45,6 +46,7 @@ export const stockRoutes = new Hono<AppEnv>()
         source: m.source,
         variantLabel: variant ? variantLabel(variant) : null,
         orderNumber,
+        repairCode,
         reason: m.reason,
         actor: m.actorType === "sistema" ? "Sistema" : (actorName ?? "Usuario"),
         createdAt: m.createdAt.toISOString(),

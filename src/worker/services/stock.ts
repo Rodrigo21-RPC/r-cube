@@ -17,8 +17,9 @@ export interface StockChange {
   delta: number;
   source: StockSource;
   orderId?: string | null;
+  repairId?: string | null;
   reason?: string | null;
-  actor: Actor;
+  actor: Actor | { type: "tecnico"; userId: string };
 }
 
 /**
@@ -82,6 +83,7 @@ export async function recordMovement(tx: Tx, m: StockChange & { before: number; 
     stockAfter: m.after,
     source: m.source,
     orderId: m.orderId ?? null,
+    repairId: m.repairId ?? null,
     reason: m.reason ?? null,
     actorType: m.actor.type,
     actorUserId: m.actor.userId,

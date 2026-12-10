@@ -1,8 +1,8 @@
 import { Suspense, useState, type FormEvent } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router";
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { Toaster } from "sonner";
 import {
-  BarChart3, ClipboardList, CreditCard, FolderTree, History, LogOut, Menu, MessageSquare, Package, Settings, ShieldAlert, Ticket, Users, X,
+  BarChart3, ClipboardList, CreditCard, FolderTree, History, LogOut, Menu, MessageSquare, Package, Settings, ShieldAlert, Ticket, Users, Wrench, X,
 } from "lucide-react";
 import { ApiError } from "@web/api";
 import { signIn, signOut, useSession } from "@web/auth";
@@ -18,6 +18,7 @@ const NAV = [
   { to: "/admin/categorias", label: "Categorías y marcas", icon: FolderTree },
   { to: "/admin/pedidos", label: "Pedidos", icon: ClipboardList },
   { to: "/admin/pagos", label: "Pagos por confirmar", icon: CreditCard },
+  { to: "/admin/reparaciones", label: "Reparaciones", icon: Wrench },
   { to: "/admin/clientes", label: "Clientes", icon: Users },
   { to: "/admin/resenas", label: "Reseñas", icon: MessageSquare },
   { to: "/admin/cupones", label: "Cupones", icon: Ticket },
@@ -64,14 +65,14 @@ function AdminLogin() {
   );
 }
 
-function NoPermission() {
+function NoPermission({ technician = false }: { technician?: boolean }) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-canvas p-4">
       <Card className="flex max-w-sm flex-col items-center gap-3 text-center">
         <ShieldAlert aria-hidden className="size-10 text-danger" />
         <h1 className="text-xl font-semibold">No tienes permiso para entrar al panel</h1>
-        <p className="text-muted">El panel es solo para administradores de R Cube.</p>
-        <Button asChild><Link to="/">Ir a la tienda</Link></Button>
+        <p className="text-muted">{technician ? "Tu cuenta solo tiene acceso a las reparaciones." : "El panel es solo para el personal de R Cube."}</p>
+        <Button asChild>{technician ? <Link to="/admin/reparaciones">Ir a Reparaciones</Link> : <Link to="/">Ir a la tienda</Link>}</Button>
       </Card>
     </main>
   );
@@ -81,11 +82,18 @@ function NoPermission() {
 export function AdminLayout() {
   const session = useSession();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
 
   if (session.isPending) return <main className="p-6"><LoadingBlock /></main>;
   if (!session.data) return <AdminLogin />;
-  if (session.data.role !== "administrador") return <NoPermission />;
+  const { role } = session.data;
+  if (role !== "administrador" && role !== "tecnico") return <NoPermission />;
+  // El técnico entra solo al módulo de reparaciones (HU-66, FR-019); el servidor lo vuelve a comprobar.
+  const technician = role === "tecnico";
+  if (technician && pathname.replace(/\/$/, "") === "/admin") return <Navigate to="/admin/reparaciones" replace />;
+  if (technician && !pathname.startsWith("/admin/reparaciones")) return <NoPermission technician />;
+  const nav = technician ? NAV.filter((n) => n.to === "/admin/reparaciones") : NAV;
 
   async function logout() {
     await signOut();
@@ -110,7 +118,7 @@ export function AdminLayout() {
           <button type="button" className="lg:hidden" aria-label="Cerrar menú" onClick={() => setMenu(false)}><X aria-hidden className="size-5" /></button>
         </div>
         <nav className="flex flex-col gap-1">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {nav.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}

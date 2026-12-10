@@ -1,6 +1,7 @@
 /** Tipos de respuesta de la API (contracts/api.md), compartidos por el Worker y la web. */
 import type { CouponErrorCode } from "./coupon";
 import type { OrderStatus, DeliveryMethod } from "./order-status";
+import type { DeviceType, RepairStatus } from "./repair";
 
 export type Availability = "in_stock" | "low" | "out";
 export type PaymentMethodCode = "card" | "yape_plin" | "transfer" | "whatsapp";
@@ -210,7 +211,9 @@ export interface Address {
 /** Aviso dentro de la app sobre un pedido (HU-53). */
 export interface Notification {
   id: string;
-  orderNumber: string;
+  /** Un aviso es de un pedido o de una reparación, nunca de ambos (HU-53, HU-69). */
+  orderNumber: string | null;
+  repairCode: string | null;
   message: string;
   read: boolean;
   createdAt: string;
@@ -231,7 +234,7 @@ export interface Me {
   name: string;
   email: string;
   phone: string;
-  role: "cliente" | "administrador";
+  role: "cliente" | "tecnico" | "administrador";
   address: { line: string; district: string; reference: string };
 }
 
@@ -256,4 +259,100 @@ export interface PhotoCredits {
 export interface StoreContact {
   name: string;
   whatsappNumber: string;
+}
+
+// ---------------------------------------------------------------- Servicio técnico (005)
+
+export interface StoreOption {
+  id: string;
+  name: string;
+  address: string;
+  district: string;
+  hours: string;
+  phone: string;
+}
+
+export interface RepairOptions {
+  stores: StoreOption[];
+  diagnosisFeeCents: number;
+}
+
+export interface RepairSummary {
+  code: string;
+  device: string;
+  status: RepairStatus;
+  createdAt: string;
+}
+
+export interface RepairEventDto {
+  status: RepairStatus;
+  at: string;
+  /** Nombre de quien hizo el cambio; sin sesión solo «Cliente» o «Taller» (FR-005). */
+  author: string;
+  note: string | null;
+}
+
+export interface RepairQuoteDto {
+  diagnosis: string;
+  parts: { name: string; unitPriceCents: number; quantity: number; lineTotalCents: number }[];
+  partsCents: number;
+  laborCents: number;
+  totalCents: number;
+  diagnosisFeeCents: number;
+  estimatedDays: number | null;
+}
+
+/** Lo que ve quien consulta sin sesión: sin datos personales (HU-62, FR-005). */
+export interface PublicRepair {
+  code: string;
+  deviceType: DeviceType;
+  brand: string;
+  model: string;
+  status: RepairStatus;
+  createdAt: string;
+  store: StoreOption;
+  timeline: RepairEventDto[];
+  quote: RepairQuoteDto | null;
+  approved: boolean | null;
+  amountDueCents: number;
+  paid: boolean;
+  warrantyUntil: string | null;
+}
+
+/** Detalle para el dueño (HU-63, HU-67, HU-68). */
+export interface RepairDetail extends PublicRepair {
+  issue: string;
+  accessories: string;
+  payment: { method: "card" | "local"; amountCents: number; cardLast4: string | null; paidAt: string } | null;
+  deliveredAt: string | null;
+}
+
+/** Detalle para el taller, con los datos para contactar al dueño (HU-66). */
+export interface WorkshopRepair extends RepairDetail {
+  customer: { name: string; email: string; phone: string; dni: string };
+  technician: { id: string; name: string } | null;
+}
+
+export interface WorkshopRepairRow {
+  code: string;
+  device: string;
+  status: RepairStatus;
+  store: string;
+  customer: string;
+  technician: string | null;
+  createdAt: string;
+}
+
+export interface WorkshopPage {
+  items: WorkshopRepairRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface WorkshopOptions {
+  stores: { id: string; name: string }[];
+  technicians: { id: string; name: string }[];
+  parts: { id: string; name: string; priceCents: number; stock: number }[];
+  diagnosisFeeCents: number;
 }

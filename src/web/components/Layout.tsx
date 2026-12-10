@@ -47,6 +47,10 @@ export function Layout() {
               Ver catálogo
             </Link>
             {" · "}
+            <Link to="/servicio-tecnico" className="text-accent underline underline-offset-2">
+              Servicio técnico
+            </Link>
+            {" · "}
             <Link to="/creditos-fotos" className="text-accent underline underline-offset-2">
               Créditos de las fotos
             </Link>

@@ -82,3 +82,16 @@ export async function adminSetStatus(browser: Browser, number: string, to: strin
   expect(res.status(), await res.text()).toBe(200);
   await context.close();
 }
+
+/** Técnico de demostración (HU-66); la contraseña sale de SEED_STAFF_PASSWORD. */
+export function technicianCookies(browser: Browser): Promise<Cookies> {
+  return cookiesFor(browser, "tecnico", async (page) => {
+    const password = process.env.SEED_STAFF_PASSWORD ?? "";
+    expect(password, "Falta SEED_STAFF_PASSWORD en .env o en el entorno").not.toBe("");
+    await page.goto("/admin");
+    await page.getByLabel("Correo").fill("tecnico@rcube.pe");
+    await page.getByLabel("Contraseña").fill(password);
+    await page.getByRole("button", { name: "Ingresar al panel" }).click();
+    await expect(page.getByRole("heading", { name: "Reparaciones", exact: true })).toBeVisible();
+  });
+}

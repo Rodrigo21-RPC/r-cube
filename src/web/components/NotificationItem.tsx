@@ -19,7 +19,7 @@ export function relativeTime(iso: string, now = Date.now()): string {
 export const markRead = (id: string) => apiFetch(`/notifications/${id}/read`, { method: "POST" });
 export const refreshNotifications = () => queryClient.invalidateQueries({ queryKey: ["notifications"] });
 
-/** Un aviso: lleva al pedido, queda leído al abrirlo y también se puede marcar sin abrirlo (HU-53, FR-031). */
+/** Un aviso: lleva al pedido o a la reparación, queda leído al abrirlo y también se puede marcar sin abrirlo (HU-53, HU-69, FR-031). */
 export function NotificationItem({ n, onOpen }: { n: Notification; onOpen?: () => void }) {
   const read = useMutation({ mutationFn: () => markRead(n.id), onSettled: () => refreshNotifications() });
   return (
@@ -27,7 +27,7 @@ export function NotificationItem({ n, onOpen }: { n: Notification; onOpen?: () =
       <span aria-hidden className={cn("mt-2 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-accent")} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
-          to={`/pedidos/${n.orderNumber}`}
+          to={n.repairCode ? `/reparaciones/${n.repairCode}` : `/pedidos/${n.orderNumber}`}
           onClick={() => {
             if (!n.read) read.mutate();
             onOpen?.();

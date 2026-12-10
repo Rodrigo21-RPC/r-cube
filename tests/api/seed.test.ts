@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
-import { runSeed } from "@db/seed-data";
+import { runSeed, seedWorkshop } from "@db/seed-data";
 import { withDb } from "./helpers";
 
 const passwords = { admin: "admin-prueba-123", customer: "cliente-prueba-123" };
@@ -169,5 +169,43 @@ describe("FR-036, SC-009: fotos de demostración de la feature 004", () => {
     expect(
       await rows(sql`select id from product_image where origin = 'externa' and (credit_author = '' or credit_license = '' or credit_url = '')`),
     ).toEqual([]);
+  });
+});
+
+describe("feature 005: datos de demostración del servicio técnico", () => {
+  const rows = (q: ReturnType<typeof sql>) => withDb(async (db) => (await db.execute(q)) as unknown as Record<string, unknown>[]);
+  const snapshot = async () => ({
+    stores: await rows(sql`select id, is_main from store order by sort_order`),
+    technicians: await rows(sql`select email, name from "user" where role = 'tecnico'`),
+    repairs: await rows(sql`select code, status, warranty_until is not null as warranty from repair order by code`),
+    correlative: await rows(sql`select last_value from correlative where name = 'repair'`),
+    orders: await rows(sql`select count(*) n from orders`),
+    stock: await rows(sql`select sum(stock) n from product`),
+  });
+
+  it("HU-61, HU-66, HU-68: deja 3 locales, 1 técnico y 3 reparaciones en distintos estados", async () => {
+    await withDb((db) => runSeed(db, passwords));
+    const data = await snapshot();
+    expect(data.stores).toHaveLength(3);
+    expect(data.stores.filter((s) => s.is_main)).toHaveLength(1);
+    expect(data.technicians).toEqual([{ email: "tecnico@rcube.pe", name: "Técnico R Cube" }]);
+    expect(data.repairs).toEqual([
+      { code: "RS-000001", status: "delivered", warranty: true },
+      { code: "RS-000002", status: "quoted", warranty: false },
+      { code: "RS-000003", status: "requested", warranty: false },
+    ]);
+    expect(Number(data.correlative[0]!.last_value)).toBe(3);
+  });
+
+  it("HU-61, HU-66: agregar el taller sobre datos existentes no duplica ni borra nada", async () => {
+    const before = await snapshot();
+    await withDb((db) => seedWorkshop(db, "tecnico-prueba-123"));
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it("HU-62: la línea de tiempo de cada reparación termina en su estado actual", async () => {
+    const bad = await rows(sql`select r.code from repair r where r.status <>
+      (select e.to_status from repair_event e where e.repair_id = r.id order by e.created_at desc limit 1)`);
+    expect(bad).toEqual([]);
   });
 });

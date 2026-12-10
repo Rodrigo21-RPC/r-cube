@@ -16,6 +16,7 @@ const SOURCE: Record<StockMovementDto["source"], string> = {
   ajuste: "Ajuste",
   venta: "Venta",
   cancelacion: "Cancelación",
+  reparacion: "Reparación",
 };
 
 /** Ajuste de stock con motivo e historial (HU-33). */
@@ -79,7 +80,7 @@ export function ProductStock({ product, variantId, onVariantChange }: { product:
             rowKey={(m) => m.id}
             columns={[
               { header: "Fecha", cell: (m) => formatDate(m.createdAt), className: "whitespace-nowrap" },
-              { header: "Origen", cell: (m) => `${SOURCE[m.source]}${m.orderNumber ? ` ${m.orderNumber}` : ""}` },
+              { header: "Origen", cell: (m) => `${SOURCE[m.source]}${m.orderNumber ? ` ${m.orderNumber}` : ""}${m.repairCode ? ` ${m.repairCode}` : ""}` },
               { header: "Variante", cell: (m) => m.variantLabel ?? "" },
               { header: "Cantidad", cell: (m) => <span className={m.delta > 0 ? "text-success" : "text-danger"}>{m.delta > 0 ? `+${m.delta}` : m.delta}</span>, align: "right" },
               { header: "Antes → después", cell: (m) => `${m.stockBefore} → ${m.stockAfter}`, align: "right" },

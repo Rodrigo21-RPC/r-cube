@@ -105,9 +105,10 @@ export interface StockMovementDto {
   delta: number;
   stockBefore: number;
   stockAfter: number;
-  source: "inicial" | "ajuste" | "venta" | "cancelacion";
+  source: "inicial" | "ajuste" | "venta" | "cancelacion" | "reparacion";
   variantLabel: string | null;
   orderNumber: string | null;
+  repairCode: string | null;
   reason: string | null;
   actor: string;
   createdAt: string;
@@ -160,6 +161,8 @@ export interface AdminSettings {
   bankAccount: string;
   bankCci: string;
   enabledMethods: PaymentMethodCode[];
+  /** Costo del diagnóstico del servicio técnico (HU-64). */
+  diagnosisFeeCents: number;
   zones: AdminZone[];
 }
 

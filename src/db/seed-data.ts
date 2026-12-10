@@ -1,10 +1,11 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Db } from "./client";
 import * as s from "./schema";
 import { buildSearchText } from "../shared/search";
 import { couponDiscount, limaToday } from "../shared/coupon";
 import { orderTotals } from "../shared/money";
 import { orderStatusMessage } from "../shared/order-status";
+import { formatRepairCode, warrantyUntil, type RepairStatus } from "../shared/repair";
 import { hashPassword } from "../worker/password";
 import { syncProductFromVariants } from "../worker/services/variants";
 import { GALLERY } from "./gallery-data";
@@ -93,11 +94,12 @@ function galleryOf(name: string) {
   return entry;
 }
 
-export async function runSeed(db: Db, passwords: { admin: string; customer: string }) {
+export async function runSeed(db: Db, passwords: { admin: string; customer: string; staff?: string }) {
   await db.execute(sql`TRUNCATE TABLE audit_log, stock_movement, order_event, payment, order_item, orders, cart_item, product_image,
     notification, review, favorite, address, coupon, product_variant,
     product, brand, category, delivery_zone, store_settings, session, account, verification,
-    rate_limit, "user" RESTART IDENTITY CASCADE`);
+    repair_event, repair_part, repair, store, rate_limit, "user" RESTART IDENTITY CASCADE`);
+  await db.execute(sql`UPDATE correlative SET last_value = 0 WHERE name = 'repair'`);
 
   await db.insert(s.category).values(CATEGORIES.map((c, i) => ({ ...c, sortOrder: i + 1 })));
   await db.insert(s.brand).values(BRANDS.map((name) => ({ id: `brand-${slugify(name)}`, name, slug: slugify(name) })));
@@ -278,6 +280,121 @@ export async function runSeed(db: Db, passwords: { admin: string; customer: stri
   if (notifications.length) await db.insert(s.notification).values(notifications);
   await db.execute(sql`SELECT setval('order_number_seq', ${ORDERS.length})`);
   await seedStockHistory(db);
+  await seedWorkshop(db, passwords.staff ?? passwords.admin);
+}
+
+const STORES = [
+  { id: "local-lince", name: "R Cube Lince", address: "Av. Arequipa 2450", district: "Lince", hours: "Lunes a sábado de 10:00 a 19:00", phone: "987000111", isMain: true, sortOrder: 1 },
+  { id: "local-miraflores", name: "R Cube Miraflores", address: "Av. José Larco 345", district: "Miraflores", hours: "Lunes a sábado de 10:00 a 20:00", phone: "987000222", isMain: false, sortOrder: 2 },
+  { id: "local-san-miguel", name: "R Cube San Miguel", address: "Av. La Marina 2000", district: "San Miguel", hours: "Todos los días de 11:00 a 20:00", phone: "987000333", isMain: false, sortOrder: 3 },
+];
+
+/**
+ * Locales, técnico y reparaciones de demostración (feature 005). Solo agrega: se puede ejecutar sobre una base con
+ * datos (npm run db:seed:servicio) y repetirlo no duplica nada.
+ */
+export async function seedWorkshop(db: Db, staffPassword: string) {
+  await db.insert(s.store).values(STORES).onConflictDoNothing();
+
+  const technicianId = "user-tecnico";
+  const [created] = await db
+    .insert(s.user)
+    .values({ id: technicianId, name: "Técnico R Cube", email: "tecnico@rcube.pe", phone: "987000333", role: "tecnico", emailVerified: true })
+    .onConflictDoNothing()
+    .returning({ id: s.user.id });
+  if (created) {
+    await db.insert(s.account).values({
+      id: `acc-${technicianId}`, accountId: technicianId, providerId: "credential", userId: technicianId,
+      password: await hashPassword(staffPassword),
+    });
+  }
+
+  // Las reparaciones de muestra son de los dos primeros clientes de demostración; sin ellos no se crean.
+  const emails = [CUSTOMERS[0]!.email, CUSTOMERS[1]!.email];
+  const owners = await Promise.all(emails.map((email) => db.select({ id: s.user.id }).from(s.user).where(eq(s.user.email, email))));
+  const [first, second] = owners.map((o) => o[0]?.id);
+  if (!first || !second) return;
+  const [technician] = await db.select({ id: s.user.id }).from(s.user).where(eq(s.user.email, "tecnico@rcube.pe"));
+  const [done] = await db.select({ id: s.repair.id }).from(s.repair).where(eq(s.repair.id, "reparacion-demo-1"));
+  if (done || !technician) return;
+
+  const [settings] = await db.select({ fee: s.storeSettings.diagnosisFeeCents }).from(s.storeSettings).where(eq(s.storeSettings.id, 1));
+  const fee = settings?.fee ?? 3000;
+  const [part] = await db
+    .select({ id: s.product.id, name: s.product.name, priceCents: s.product.priceCents })
+    .from(s.product)
+    .where(eq(s.product.id, `prod-${slugify("Pasta térmica 4 g")}`));
+
+  const quotedPath: RepairStatus[] = ["requested", "received", "diagnosing", "quoted"];
+  const DEMO = [
+    {
+      userId: first, daysAgo: 12, path: [...quotedPath, "approved", "repairing", "ready", "delivered"] as RepairStatus[],
+      deviceType: "celular" as const, deviceBrand: "Samsung", deviceModel: "Galaxy S21", ownerDni: "70112233",
+      issue: "No carga: el cable se mueve y a veces no reconoce el cargador.", accessories: "Funda",
+      diagnosis: "El puerto de carga tenía los contactos dañados; se cambió y se limpió la placa.",
+      laborCents: 9000, withPart: false, estimatedDays: 2,
+    },
+    {
+      userId: second, daysAgo: 3, path: quotedPath,
+      deviceType: "laptop" as const, deviceBrand: "Lenovo", deviceModel: "IdeaPad 3", ownerDni: "45667788",
+      issue: "Se calienta mucho y se apaga sola después de unos minutos de uso.", accessories: "Cargador",
+      diagnosis: "El disipador está obstruido y la pasta térmica reseca. Requiere limpieza y cambio de pasta.",
+      laborCents: 7000, withPart: true, estimatedDays: 3,
+    },
+    {
+      userId: first, daysAgo: 0, path: ["requested"] as RepairStatus[],
+      deviceType: "tablet" as const, deviceBrand: "Apple", deviceModel: "iPad 9.ª generación", ownerDni: "70112233",
+      issue: "La pantalla táctil no responde en la parte inferior.", accessories: "",
+      diagnosis: "", laborCents: 0, withPart: false, estimatedDays: null,
+    },
+  ];
+
+  await db.transaction(async (tx) => {
+    // El mismo correlativo que usa la aplicación: sin saltos ni choques con solicitudes reales.
+    const [counter] = await tx
+      .update(s.correlative)
+      .set({ lastValue: sql`${s.correlative.lastValue} + ${DEMO.length}` })
+      .where(eq(s.correlative.name, "repair"))
+      .returning({ last: s.correlative.lastValue });
+    let number = counter!.last - DEMO.length;
+    for (const [i, d] of DEMO.entries()) {
+      const id = `reparacion-demo-${i + 1}`;
+      const status = d.path.at(-1)!;
+      const quoted = d.path.includes("quoted");
+      const delivered = status === "delivered";
+      const start = Date.now() - d.daysAgo * 86_400_000 - (d.path.length - 1) * 3_600_000;
+      const at = (k: number) => new Date(start + k * 3_600_000);
+      const usesPart = d.withPart && part !== undefined;
+      const partsCents = usesPart ? part.priceCents : 0;
+      const totalCents = partsCents + d.laborCents;
+      await tx.insert(s.repair).values({
+        id, code: formatRepairCode(++number), userId: d.userId, storeId: "local-lince",
+        deviceType: d.deviceType, deviceBrand: d.deviceBrand, deviceModel: d.deviceModel,
+        issue: d.issue, accessories: d.accessories, ownerDni: d.ownerDni, status,
+        technicianId: quoted ? technician.id : null,
+        diagnosis: d.diagnosis, estimatedDays: d.estimatedDays, laborCents: d.laborCents, partsCents, totalCents,
+        diagnosisFeeCents: quoted ? fee : 0, quotedAt: quoted ? at(3) : null,
+        approved: d.path.includes("approved") ? true : null,
+        ...(delivered
+          ? { paidAt: at(d.path.length - 1), paidCents: totalCents, payMethod: "local" as const, deliveredAt: at(d.path.length - 1), warrantyUntil: warrantyUntil(at(d.path.length - 1)) }
+          : {}),
+        createdAt: at(0),
+      });
+      if (usesPart)
+        await tx.insert(s.repairPart).values({ id: `${id}-part-1`, repairId: id, productId: part.id, productName: part.name, unitPriceCents: part.priceCents, quantity: 1 });
+      await tx.insert(s.repairEvent).values(
+        d.path.map((to, k) => {
+          const byCustomer = to === "requested" || to === "approved";
+          return {
+            id: `${id}-ev-${k + 1}`, repairId: id, fromStatus: k ? d.path[k - 1]! : null, toStatus: to,
+            actorType: byCustomer ? ("cliente" as const) : ("tecnico" as const),
+            actorUserId: byCustomer ? d.userId : technician.id,
+            createdAt: at(k),
+          };
+        }),
+      );
+    }
+  });
 }
 
 /**

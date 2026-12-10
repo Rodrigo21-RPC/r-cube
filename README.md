@@ -6,7 +6,10 @@ Software, desarrollado con Spec-Driven Development y GitHub Spec Kit.
 
 - **Tienda:** catálogo con búsqueda y filtros, detalle, carrito, cuenta, checkout con 4 métodos de
   pago simulados (tarjeta, Yape o Plin, transferencia y WhatsApp) y Mis pedidos.
-- **Panel de administración** en `/admin` (solo rol administrador): resumen de ventas, productos con
+- **Servicio técnico:** el cliente pide la reparación de su equipo, la consulta con su código (con o sin
+  sesión), aprueba o rechaza la cotización, paga y recibe 90 días de garantía y avisos en cada cambio. El rol
+  técnico entra al panel solo al módulo Reparaciones; los repuestos usados se descuentan del stock.
+- **Panel de administración** en `/admin` (rol administrador): resumen de ventas, productos con
   fotos, categorías y marcas, stock con historial, pedidos con estados válidos, confirmación o rechazo
   de pagos, clientes, configuración de la tienda, exportación a CSV y registro de auditoría.
 - **Experiencia avanzada:** variantes de producto (color, almacenamiento y RAM) con su SKU, precio y stock;
@@ -34,7 +37,8 @@ npm install
 docker compose up -d          # Postgres local para desarrollo y pruebas
 cp .env.example .env          # completar valores locales; copiar también a .dev.vars
 npm run db:migrate
-npm run db:seed
+npm run db:seed               # borra y vuelve a crear los datos de demostración
+npm run db:seed:servicio      # solo agrega locales, técnico y reparaciones a una base con datos
 npm run dev                   # http://localhost:5173
 ```
 

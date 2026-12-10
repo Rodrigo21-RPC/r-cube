@@ -2,7 +2,7 @@
 
 ## 1. Alcance
 
-Tienda en línea de dispositivos electrónicos con un solo vendedor (R Cube), con módulo de tienda para el cliente y módulo de administración. Los requisitos funcionales son las historias de `HISTORIAS-DE-USUARIO.md` (HU-01 a HU-60).
+Tienda en línea de dispositivos electrónicos con un solo vendedor (R Cube), con módulo de tienda para el cliente y módulo de administración. Los requisitos funcionales son las historias de `HISTORIAS-DE-USUARIO.md` (HU-01 a HU-69).
 
 **Fuera de alcance:** varios vendedores (marketplace), pago contra entrega, pagos reales y cualquier pasarela real, correos electrónicos, recuperación de contraseña por correo, facturación electrónica, aplicación móvil nativa, múltiples idiomas y múltiples monedas.
 
@@ -39,6 +39,7 @@ Tienda en línea de dispositivos electrónicos con un solo vendedor (R Cube), co
 | RN-12 | Un pedido que sigue en Pendiente de pago 24 horas después de creado se cancela automáticamente con el motivo «Pago no recibido en 24 h» y devuelve el stock; el checkout informa ese plazo |
 | RN-13 | Si el administrador rechaza un pago de Yape, Plin o transferencia, el pedido pasa a Cancelado con el motivo del rechazo y devuelve el stock |
 | RN-14 | Los montos se guardan en céntimos enteros; la base imponible es el total dividido entre 1,18 redondeado al céntimo y el IGV es la diferencia entre el total y la base |
+| RN-15 | Una reparación solo cambia de estado por transiciones válidas; el costo del diagnóstico se descuenta del total si el cliente aprueba la cotización y es lo único que paga si la rechaza; no se entrega con saldo pendiente; la garantía de una reparación entregada es de 90 días |
 
 ## 4. Métodos de pago (todos simulados, sin dinero real)
 
@@ -73,3 +74,19 @@ Los pedidos de recojo en tienda pasan de Preparando a Entregado sin Enviado. Cad
 Mínimo: 24 productos con las fotos de `fotos\` (las tablets y los productos sin foto usan imagen genérica), 6 marcas, 4 categorías (Celulares, Laptops, Tablets, y Accesorios y repuestos, donde van baterías, memorias RAM, SSD, pasta térmica, cooler y kit de herramientas), 1 administrador, 5 clientes y 8 pedidos en distintos estados, 3 zonas de delivery y la configuración de la tienda. Las categorías se pueden ampliar después desde el panel (HU-32).
 
 Desde la feature 004, cada producto activo de demostración tiene de 4 a 6 fotos (la primera es la más llamativa: de 1 a 3 fotos reales o del proyecto y 3 tarjetas gráficas de R Cube), una frase corta y de 3 a 5 destacados; el tope por producto es de 8 fotos. Las fotos reales adicionales provienen de fuentes libres (Wikimedia Commons) con su autor y su licencia registrados y visibles en la tienda; las tarjetas (características, destacados y compra segura) las genera R Cube a partir de los datos del propio producto y de la tienda. La tienda ofrece contacto por WhatsApp con el número de la configuración (HU-59 y HU-60).
+
+## 7. Estados de una reparación (feature 005)
+
+| Desde | Hacia |
+|---|---|
+| Solicitada | Recibida (personal), Rechazada (el local no la acepta; fin) |
+| Recibida | En diagnóstico |
+| En diagnóstico | Cotizada (al guardar la cotización) |
+| Cotizada | Aprobada, Rechazada (por el cliente) |
+| Aprobada | En reparación (descuenta el stock de los repuestos) |
+| En reparación | Lista para recoger |
+| Rechazada tras cotizar | Lista para recoger (devolución del equipo sin reparar) |
+| Lista para recoger | Entregada (sin saldo pendiente) |
+| Entregada | (final) |
+
+Desde la feature 005 los datos de demostración incluyen 3 locales, 1 técnico y 3 reparaciones en distintos estados.

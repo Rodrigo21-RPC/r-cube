@@ -36,6 +36,13 @@
       "when": 1794848398826,
       "tag": "0004_galeria_destacados",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796935363008,
+      "tag": "0005_servicio_tecnico",
+      "breakpoints": true
     }
   ]
 }
