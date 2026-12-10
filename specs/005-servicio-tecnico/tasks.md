@@ -285,7 +285,7 @@ todas las historias.
 
 ## Phase 12: Polish & Cross-Cutting Concerns
 
-- [ ] T047 Prueba en `tests/api/seed.test.ts` y luego `seedWorkshop` en `src/db/seed-data.ts` con 3 locales, 1
+- [x] T047 Prueba en `tests/api/seed.test.ts` y luego `seedWorkshop` en `src/db/seed-data.ts` con 3 locales, 1
   técnico (`tecnico@rcube.pe`) y 3 reparaciones (solicitada, cotizada y entregada con garantía), usada por la
   carga completa y por `src/db/seed-workshop.ts` (`npm run db:seed:servicio`), que solo agrega y no borra nada
   (HU-61, HU-62, HU-66, HU-68)
