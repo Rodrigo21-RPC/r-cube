@@ -23,7 +23,7 @@ pedidos impagos con más de 24 horas (RN-12).
 | `HYPERDRIVE` | Binding en `wrangler.jsonc` | Conexión del Worker a PostgreSQL (Neon) |
 | `FOTOS` | Binding R2 en `wrangler.jsonc` | Bucket `r-cube-fotos` |
 | `DATABASE_URL` | Solo en `.env` de la PC que despliega | Migraciones y datos de demostración contra la base de producción |
-| `SEED_ADMIN_PASSWORD`, `SEED_CUSTOMER_PASSWORD` | Solo en `.env` | Contraseñas de las cuentas de demostración |
+| `SEED_ADMIN_PASSWORD`, `SEED_CUSTOMER_PASSWORD`, `SEED_STAFF_PASSWORD` | Solo en `.env` | Contraseñas de las cuentas de demostración |
 
 ## 3. Pasos, en este orden
 
@@ -61,6 +61,14 @@ pedidos impagos con más de 24 horas (RN-12).
    destacados siguen funcionando. Hay que aplicarla antes de publicar la versión nueva del Worker, porque el
    detalle del producto consulta esas columnas. El seed vuelve a crear las fotos de la galería (de 4 a 6 por
    producto activo) con su crédito.
+   La migración `0005_servicio_tecnico` agrega los locales, las reparaciones y el rol técnico. En una base que
+   ya tiene datos **no se vuelve a correr el seed completo**; después de publicar se agregan solo los datos del
+   taller (3 locales, la cuenta del técnico y 3 reparaciones), sin borrar nada:
+   ```
+   npm run db:migrate
+   npm run deploy
+   npm run db:seed:servicio
+   ```
 6. **Fotos de la galería.** Las fotos de demostración están en `public/img/productos/galeria/` (formato WebP,
    unos 10 MB en total) y viajan con el build como archivos estáticos del Worker: no hace falta subirlas a
    R2. R2 sigue guardando solo las fotos que sube el administrador. Mantener visible el enlace «Créditos de
@@ -95,9 +103,11 @@ pedidos impagos con más de 24 horas (RN-12).
 | Pulsar la foto grande del detalle | Vista ampliada con flechas; Escape la cierra y el foco vuelve al botón |
 | Pie de página → «Créditos de las fotos» | Lista con autor, licencia y enlace de origen de cada foto externa |
 | Panel → Pedidos → un pedido → «Escribir por WhatsApp» | Abre `wa.me/51<celular>` con el saludo y el número de pedido |
+| Pie de página → «Servicio técnico» → consultar `RS-000001` con el DNI `70112233` | Estado Entregada y línea de tiempo, sin nombres |
+| Entrar a `<URL>/admin` con `tecnico@rcube.pe` | Solo el módulo «Reparaciones» |
 | `GET <URL>/api/catalog/contact` | `{"name":"R Cube","whatsappNumber":"…"}` con el número de la configuración |
 
-Cuentas de demostración: `admin@rcube.pe` (administrador) y `mateo@demo.pe`, `lucia@demo.pe`,
+Cuentas de demostración: `admin@rcube.pe` (administrador), `tecnico@rcube.pe` (técnico) y `mateo@demo.pe`, `lucia@demo.pe`,
 `diego@demo.pe`, `valeria@demo.pe`, `andres@demo.pe` (clientes), con las contraseñas de `.env`.
 
 ## 5. Producción actual

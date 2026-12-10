@@ -6,6 +6,7 @@
 | 002 Administración | HU-26 a HU-42 | Cerrada: fusionada en `main` |
 | 003 Experiencia avanzada | HU-43 a HU-53 | Cerrada: fusionada en `main` |
 | 004 Galería y destacados | HU-54 a HU-60 | Cerrada: fusionada en `main` |
+| 005 Servicio técnico | HU-61 a HU-69 | Cerrada: fusionada en `main` |
 
 ## Feature 001
 
@@ -66,6 +67,19 @@
   líneas, el encabezado de la tienda a 320 px, la barra de orden del catálogo, las tablas del comprobante y
   del pedido del panel, y los nombres con palabras muy largas. `e2e/responsivo.spec.ts` comprueba que ninguna
   pantalla se desplace de lado.
+
+## Feature 005
+
+- Artefactos: `specs/005-servicio-tecnico/` (spec con clarificaciones, plan, research, data-model, contrato
+  de la API, quickstart, listas de requisitos y tasks de 52 tareas).
+- Solicitud de reparación (HU-61), consulta pública con línea de tiempo (HU-62), estados desde el taller
+  (HU-63), diagnóstico y cotización con repuestos (HU-64), decisión del cliente (HU-65), rol técnico
+  (HU-66), pago en línea o en el local (HU-67), garantía de 90 días (HU-68) y avisos (HU-69).
+- Decisiones de diseño: el código `RS-` sale de una tabla de correlativos sin saltos; cada cambio de estado
+  es un `UPDATE` condicional con su evento en la misma transacción; el repuesto se descuenta al empezar la
+  reparación, no al cotizar; la consulta sin sesión no muestra nombres y tiene límite de intentos.
+- Pruebas: `tests/unit/repair.test.ts`, `tests/api/repairs*.test.ts`, `tests/api/workshop.test.ts` y
+  `e2e/reparaciones.spec.ts`.
 
 ## Mantenimiento
 

@@ -5,9 +5,9 @@ No se edita a mano: se vuelve a generar después de cada feature o mantenimiento
 
 ## Resumen
 
-- Historias activas: 59 (más 1 retirada).
-- Historias con al menos una tarea: 59.
-- Historias con al menos una prueba automática: 59.
+- Historias activas: 68 (más 1 retirada).
+- Historias con al menos una tarea: 68.
+- Historias con al menos una prueba automática: 68.
 - Historias sin prueba automática: ninguna.
 
 ## Historias de usuario
@@ -66,7 +66,7 @@ No se edita a mano: se vuelve a generar después de cada feature o mantenimiento
 | HU-50 | 003 | M | 8 de 8 | `tests/api/admin/coupons.test.ts`, `tests/api/seed.test.ts`, `tests/unit/coupon.test.ts` | `e2e/admin-extras.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-51 | 003 | M | 7 de 7 | `tests/api/related.test.ts` | `e2e/extras-cliente.spec.ts` |
 | HU-52 | 003 | M | 7 de 7 | `tests/api/receipt.test.ts` | `e2e/extras-cliente.spec.ts`, `e2e/responsivo.spec.ts` |
-| HU-53 | 003 | M | 8 de 8 | `tests/api/notifications.test.ts`, `tests/api/seed.test.ts` | `e2e/extras-cliente.spec.ts`, `e2e/responsivo.spec.ts` |
+| HU-53 | 003 | M | 10 de 10 | `tests/api/notifications.test.ts`, `tests/api/seed.test.ts` | `e2e/extras-cliente.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-54 | 004 | A | 14 de 14 | `tests/api/catalog.test.ts`, `tests/api/main-photo.test.ts`, `tests/api/seed.test.ts`, `tests/unit/gallery-data.test.ts` | `e2e/galeria.spec.ts` |
 | HU-55 | 004 | M | 5 de 5 | Ninguna | `e2e/galeria-ampliada.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-56 | 004 | A | 12 de 12 | `tests/api/catalog.test.ts`, `tests/api/gallery-schema.test.ts`, `tests/unit/gallery-data.test.ts`, `tests/unit/highlights.test.ts` | `e2e/destacados.spec.ts` |
@@ -74,6 +74,15 @@ No se edita a mano: se vuelve a generar después de cada feature o mantenimiento
 | HU-58 | 004 | M | 11 de 11 | `tests/api/gallery-schema.test.ts`, `tests/api/photo-credits.test.ts`, `tests/unit/photo-credit.test.ts` | `e2e/creditos.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-59 | 004 | M | 9 de 9 | `tests/api/store-contact.test.ts`, `tests/unit/whatsapp.test.ts` | `e2e/whatsapp.spec.ts` |
 | HU-60 | 004 | M | 7 de 7 | `tests/unit/whatsapp.test.ts` | `e2e/admin-whatsapp.spec.ts` |
+| HU-61 | 005 | A | 13 de 17 | `tests/api/repairs.test.ts`, `tests/api/seed.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
+| HU-62 | 005 | A | 11 de 14 | `tests/api/repairs-lookup.test.ts`, `tests/api/repairs.test.ts`, `tests/api/seed.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
+| HU-63 | 005 | A | 12 de 15 | `tests/api/workshop.test.ts`, `tests/unit/repair.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
+| HU-64 | 005 | A | 13 de 16 | `tests/api/workshop.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
+| HU-65 | 005 | A | 10 de 13 | `tests/api/repairs.test.ts`, `tests/api/workshop.test.ts`, `tests/unit/repair.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
+| HU-66 | 005 | A | 15 de 19 | `tests/api/seed.test.ts`, `tests/api/workshop.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
+| HU-67 | 005 | M | 7 de 10 | `tests/api/repairs-payment.test.ts`, `tests/unit/repair.test.ts` | `e2e/reparaciones.spec.ts` |
+| HU-68 | 005 | M | 9 de 12 | `tests/api/repairs-payment.test.ts`, `tests/api/seed.test.ts`, `tests/unit/repair.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
+| HU-69 | 005 | M | 10 de 13 | `tests/api/repairs.test.ts`, `tests/api/workshop.test.ts`, `tests/unit/repair.test.ts` | `e2e/reparaciones.spec.ts` |
 
 ## Requisitos no funcionales
 

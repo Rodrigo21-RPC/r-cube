@@ -25,11 +25,13 @@ export function RepairQuote({ quote, approved, children }: { quote: RepairQuoteD
         ))}
         <Row label="Mano de obra" value={formatPEN(quote.laborCents)} />
         <Row label="Diagnóstico" value={formatPEN(quote.diagnosisFeeCents)} />
-        <Row label="Descuento del diagnóstico si apruebas" value={`- ${formatPEN(quote.diagnosisFeeCents)}`} />
-        <Row label="Total" value={formatPEN(quote.totalCents)} strong />
+        {approved !== false && (
+          <Row label={approved ? "Descuento del diagnóstico" : "Descuento del diagnóstico al aprobar"} value={`- ${formatPEN(quote.diagnosisFeeCents)}`} />
+        )}
+        <Row label={approved === false ? "Total cotizado" : "Total"} value={formatPEN(quote.totalCents)} strong />
       </dl>
       {approved === false && (
-        <p className="text-sm text-muted">Rechazaste la cotización: solo pagas el diagnóstico ({formatPEN(quote.diagnosisFeeCents)}).</p>
+        <p className="text-sm text-muted">Cotización rechazada: solo se paga el diagnóstico ({formatPEN(quote.diagnosisFeeCents)}).</p>
       )}
       {children}
     </Card>

@@ -70,6 +70,8 @@ test.describe("HU-61 a HU-69: servicio técnico", () => {
     await page.getByRole("button", { name: "Aprobar cotización" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Aprobar" }).click();
     await expect(page.getByTestId("estado-reparacion")).toHaveText("Aprobada");
+    // Ya decidida, el descuento deja de ser condicional.
+    await expect(page.getByText("Descuento del diagnóstico", { exact: true })).toBeVisible();
 
     await tp.reload();
     await workshopAction(tp, "Pasar a En reparación", "En reparación");
