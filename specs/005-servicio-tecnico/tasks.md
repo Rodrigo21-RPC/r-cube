@@ -289,7 +289,7 @@ todas las historias.
   técnico (`tecnico@rcube.pe`) y 3 reparaciones (solicitada, cotizada y entregada con garantía), usada por la
   carga completa y por `src/db/seed-workshop.ts` (`npm run db:seed:servicio`), que solo agrega y no borra nada
   (HU-61, HU-62, HU-66, HU-68)
-- [ ] T048 [P] Agregar las pantallas nuevas a `e2e/accesibilidad.spec.ts` y `e2e/responsivo.spec.ts` (HU-62,
+- [x] T048 [P] Agregar las pantallas nuevas a `e2e/accesibilidad.spec.ts` y `e2e/responsivo.spec.ts` (HU-62,
   HU-66, RNF-02, RNF-03, SC-005)
 - [ ] T049 Recorrido manual de `quickstart.md` en tema claro y oscuro, correcciones contra la spec y medición
   del tiempo de solicitud en `specs/005-servicio-tecnico/checklists/nfr.md` (HU-61 a HU-69, SC-001)

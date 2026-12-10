@@ -56,7 +56,7 @@ test.describe("HU-61 a HU-69: servicio técnico", () => {
 
     // HU-64: diagnóstico y cotización con un repuesto y mano de obra.
     await tp.getByLabel("Diagnóstico").fill("El puerto de carga está dañado y se debe reemplazar.");
-    await tp.getByLabel("Repuesto").selectOption({ index: 1 });
+    await tp.getByLabel("Repuesto").selectOption("prod-pasta-termica-4-g");
     await tp.getByRole("button", { name: "Agregar repuesto" }).click();
     await tp.getByLabel("Mano de obra (S/)").fill("80");
     await tp.getByLabel("Plazo estimado (días)").fill("3");

@@ -12,6 +12,8 @@ const PAGES = [
   ["detalle con variantes, reseñas y relacionados", "/producto/motorola-edge-60-pro"],
   ["detalle con galería, destacados y botón de WhatsApp", "/producto/samsung-galaxy-s23-256-gb"],
   ["créditos de las fotos", "/creditos-fotos"],
+  ["servicio técnico (HU-61)", "/servicio-tecnico"],
+  ["consulta de reparación (HU-62)", "/servicio-tecnico/consulta"],
 ] as const;
 
 test.describe("RNF-03, SC-006: accesibilidad WCAG 2.2 AA en ambos temas", () => {
@@ -57,6 +59,9 @@ const ADMIN_PAGES = [
   ["reseñas", "/admin/resenas", null],
   ["producto con variantes", "/admin/productos/prod-motorola-edge-60-pro", null],
   ["producto con frase y destacados", "/admin/productos/prod-iphone-13-pro-128-gb", null],
+  ["reparaciones (HU-66)", "/admin/reparaciones", null],
+  ["detalle de reparación entregada (HU-66)", "/admin/reparaciones/RS-000001", null],
+  ["detalle de reparación cotizada (HU-64)", "/admin/reparaciones/RS-000002", null],
 ] as const;
 
 test.describe("RNF-03, SC-007: accesibilidad AA del panel en ambos temas", () => {
@@ -83,6 +88,9 @@ const CUSTOMER_PAGES = [
   ["mis direcciones", "/cuenta/direcciones"],
   ["avisos", "/avisos"],
   ["comprobante del pedido", "/pedidos/RC-000001/comprobante"],
+  ["solicitud de reparación (HU-61)", "/servicio-tecnico"],
+  ["mis reparaciones (HU-63)", "/reparaciones"],
+  ["detalle de reparación con garantía (HU-68)", "/reparaciones/RS-000001"],
 ] as const;
 
 test.describe("RNF-03, SC-008: accesibilidad AA de las pantallas nuevas del cliente en ambos temas", () => {
@@ -203,4 +211,18 @@ test.describe("RNF-03, FR-035, SC-006, SC-007: galería, vista ampliada y WhatsA
     await expect(page.getByRole("dialog")).toBeVisible();
     expect(await overflow(), "vista ampliada").toBeLessThanOrEqual(0);
   });
+});
+
+test.describe("RNF-03, HU-65: accesibilidad de la cotización por decidir, en ambos temas", () => {
+  for (const tema of ["claro", "oscuro"] as const) {
+    test(`HU-65: cotización en tema ${tema} sin violaciones AA`, async ({ page, browser }) => {
+      await page.addInitScript((t) => localStorage.setItem("tema", t), tema);
+      await page.context().addCookies(await customerCookies(browser, "lucia@demo.pe"));
+      await page.goto("/reparaciones/RS-000002");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      expect(result.violations.map((v) => `${v.id}: ${v.nodes.length} nodo(s) — ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
+    });
+  }
 });

@@ -7,9 +7,9 @@ import { adminCookies, customerCookies } from "./admin-session";
  */
 const WIDE = '*{font-family:Verdana,"DejaVu Sans",sans-serif !important}';
 
-const VISITOR = ["/", "/catalogo", "/catalogo?category=laptops&sort=price_asc", "/catalogo?q=zzzzzz", "/producto/samsung-galaxy-s23-256-gb", "/producto/motorola-edge-60-pro", "/creditos-fotos", "/ingresar", "/registro", "/carrito", "/no-existe"];
-const CUSTOMER = ["/carrito", "/checkout", "/cuenta", "/cuenta/direcciones", "/favoritos", "/avisos", "/pedidos", "/pedidos/RC-000001", "/pedidos/RC-000001/comprobante", "/pedido/RC-000001/confirmacion"];
-const ADMIN = ["/admin", "/admin/productos", "/admin/productos/nuevo", "/admin/productos/prod-motorola-edge-60-pro", "/admin/categorias", "/admin/pedidos", "/admin/pedidos/RC-000001", "/admin/pagos", "/admin/clientes", "/admin/configuracion", "/admin/resenas", "/admin/cupones", "/admin/auditoria"];
+const VISITOR = ["/", "/catalogo", "/catalogo?category=laptops&sort=price_asc", "/catalogo?q=zzzzzz", "/producto/samsung-galaxy-s23-256-gb", "/producto/motorola-edge-60-pro", "/creditos-fotos", "/ingresar", "/registro", "/carrito", "/servicio-tecnico", "/servicio-tecnico/consulta", "/no-existe"];
+const CUSTOMER = ["/carrito", "/checkout", "/cuenta", "/cuenta/direcciones", "/favoritos", "/avisos", "/pedidos", "/pedidos/RC-000001", "/pedidos/RC-000001/comprobante", "/pedido/RC-000001/confirmacion", "/servicio-tecnico", "/reparaciones", "/reparaciones/RS-000001"];
+const ADMIN = ["/admin", "/admin/productos", "/admin/productos/nuevo", "/admin/productos/prod-motorola-edge-60-pro", "/admin/categorias", "/admin/pedidos", "/admin/pedidos/RC-000001", "/admin/pagos", "/admin/clientes", "/admin/configuracion", "/admin/resenas", "/admin/cupones", "/admin/auditoria", "/admin/reparaciones", "/admin/reparaciones/RS-000001", "/admin/reparaciones/RS-000002"];
 
 async function overflowOf(page: Page, path: string, wide: boolean) {
   await page.goto(path);
@@ -43,15 +43,15 @@ test.describe("RNF-02, SC-007: sin desplazamiento lateral en ninguna pantalla", 
   });
   const NARROW = { width: 320, height: 640 };
 
-  test("HU-01 a HU-06, HU-55, HU-58: tienda sin sesión a 320 px con fuente ancha", async ({ browser }) => {
+  test("HU-01 a HU-06, HU-55, HU-58, HU-62: tienda sin sesión a 320 px con fuente ancha", async ({ browser }) => {
     await check(browser, VISITOR, "visitante", NARROW, true);
   });
 
-  test("HU-07 a HU-24, HU-45, HU-48, HU-52, HU-53: tienda con sesión a 320 px con fuente ancha", async ({ browser }) => {
+  test("HU-07 a HU-24, HU-45, HU-48, HU-52, HU-53, HU-61, HU-63: tienda con sesión a 320 px con fuente ancha", async ({ browser }) => {
     await check(browser, CUSTOMER, "cliente", NARROW, true);
   });
 
-  test("HU-26 a HU-42, HU-47, HU-50: panel a 320 px con fuente ancha", async ({ browser }) => {
+  test("HU-26 a HU-42, HU-47, HU-50, HU-66: panel a 320 px con fuente ancha", async ({ browser }) => {
     await check(browser, ADMIN, "admin", NARROW, true);
   });
 
