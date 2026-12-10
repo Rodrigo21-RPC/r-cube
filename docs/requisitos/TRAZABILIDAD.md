@@ -74,15 +74,15 @@ No se edita a mano: se vuelve a generar después de cada feature o mantenimiento
 | HU-58 | 004 | M | 11 de 11 | `tests/api/gallery-schema.test.ts`, `tests/api/photo-credits.test.ts`, `tests/unit/photo-credit.test.ts` | `e2e/creditos.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-59 | 004 | M | 9 de 9 | `tests/api/store-contact.test.ts`, `tests/unit/whatsapp.test.ts` | `e2e/whatsapp.spec.ts` |
 | HU-60 | 004 | M | 7 de 7 | `tests/unit/whatsapp.test.ts` | `e2e/admin-whatsapp.spec.ts` |
-| HU-61 | 005 | A | 13 de 17 | `tests/api/repairs.test.ts`, `tests/api/seed.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
-| HU-62 | 005 | A | 11 de 14 | `tests/api/repairs-lookup.test.ts`, `tests/api/repairs.test.ts`, `tests/api/seed.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
-| HU-63 | 005 | A | 12 de 15 | `tests/api/workshop.test.ts`, `tests/unit/repair.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
-| HU-64 | 005 | A | 13 de 16 | `tests/api/workshop.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
-| HU-65 | 005 | A | 10 de 13 | `tests/api/repairs.test.ts`, `tests/api/workshop.test.ts`, `tests/unit/repair.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
-| HU-66 | 005 | A | 15 de 19 | `tests/api/seed.test.ts`, `tests/api/workshop.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
-| HU-67 | 005 | M | 7 de 10 | `tests/api/repairs-payment.test.ts`, `tests/unit/repair.test.ts` | `e2e/reparaciones.spec.ts` |
-| HU-68 | 005 | M | 9 de 12 | `tests/api/repairs-payment.test.ts`, `tests/api/seed.test.ts`, `tests/unit/repair.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
-| HU-69 | 005 | M | 10 de 13 | `tests/api/repairs.test.ts`, `tests/api/workshop.test.ts`, `tests/unit/repair.test.ts` | `e2e/reparaciones.spec.ts` |
+| HU-61 | 005 | A | 17 de 17 | `tests/api/repairs.test.ts`, `tests/api/seed.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
+| HU-62 | 005 | A | 14 de 14 | `tests/api/repairs-lookup.test.ts`, `tests/api/repairs.test.ts`, `tests/api/seed.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
+| HU-63 | 005 | A | 15 de 15 | `tests/api/workshop.test.ts`, `tests/unit/repair.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
+| HU-64 | 005 | A | 16 de 16 | `tests/api/workshop.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
+| HU-65 | 005 | A | 13 de 13 | `tests/api/repairs.test.ts`, `tests/api/workshop.test.ts`, `tests/unit/repair.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
+| HU-66 | 005 | A | 19 de 19 | `tests/api/seed.test.ts`, `tests/api/workshop.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
+| HU-67 | 005 | M | 10 de 10 | `tests/api/repairs-payment.test.ts`, `tests/unit/repair.test.ts` | `e2e/reparaciones.spec.ts` |
+| HU-68 | 005 | M | 12 de 12 | `tests/api/repairs-payment.test.ts`, `tests/api/seed.test.ts`, `tests/unit/repair.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
+| HU-69 | 005 | M | 13 de 13 | `tests/api/repairs.test.ts`, `tests/api/workshop.test.ts`, `tests/unit/repair.test.ts` | `e2e/reparaciones.spec.ts` |
 
 ## Requisitos no funcionales
 

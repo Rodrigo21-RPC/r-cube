@@ -49,6 +49,17 @@ test.describe("HU-25: tema claro y oscuro", () => {
     expect(await page.evaluate(() => (window as unknown as { __transiciones: number }).__transiciones)).toBe(1);
   });
 
+  test("HU-25: la elección se guarda en el clic, sin esperar a la animación", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+    await page.goto("/");
+    // Lee lo guardado en la misma tarea del clic: quien navega enseguida no debe perder su elección.
+    const saved = await page.getByRole("button", { name: "Tema oscuro" }).evaluate((button: HTMLButtonElement) => {
+      button.click();
+      return localStorage.getItem("tema");
+    });
+    expect(saved).toBe("oscuro");
+  });
+
   test("HU-25: con «reducir movimiento» el tema cambia al instante, sin animación", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
     await page.goto("/");

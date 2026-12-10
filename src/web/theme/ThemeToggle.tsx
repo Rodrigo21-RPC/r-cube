@@ -13,13 +13,14 @@ export function ThemeToggle() {
 
   function toggle(e: MouseEvent<HTMLButtonElement>) {
     const next = !dark;
+    // Se guarda en el clic: la animación aplica el tema más tarde y una navegación inmediata perdería la elección.
+    try {
+      localStorage.setItem("tema", next ? "oscuro" : "claro");
+    } catch {
+      // Sin almacenamiento disponible: el tema cambia solo en esta visita.
+    }
     const apply = () => {
       document.documentElement.classList.toggle("dark", next);
-      try {
-        localStorage.setItem("tema", next ? "oscuro" : "claro");
-      } catch {
-        // Sin almacenamiento disponible: el tema cambia solo en esta visita.
-      }
       flushSync(() => setDark(next));
     };
 
