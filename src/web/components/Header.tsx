@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { Heart, Search, ShoppingCart, User } from "lucide-react";
+import { Heart, Search, ShoppingCart, User, Wrench } from "lucide-react";
 import { useSession } from "@web/auth";
 import { useCartCount } from "@web/cart/useCart";
 import { NotificationBell } from "./NotificationBell";
@@ -65,7 +65,8 @@ export function Header({ themeToggle }: { themeToggle?: React.ReactNode }) {
           </Link>
         </div>
 
-        <form role="search" onSubmit={onSearch} className="w-full md:order-2 md:mx-4 md:flex-1">
+        <div className="flex w-full items-center gap-2 md:order-2 md:mx-4 md:flex-1">
+        <form role="search" onSubmit={onSearch} className="min-w-0 flex-1">
           <label htmlFor="buscar" className="sr-only">
             Buscar productos
           </label>
@@ -81,6 +82,14 @@ export function Header({ themeToggle }: { themeToggle?: React.ReactNode }) {
             />
           </div>
         </form>
+        <Link
+          to="/servicio-tecnico"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-medium hover:bg-surface"
+        >
+          <Wrench aria-hidden className="size-5" />
+          <span className="sr-only lg:not-sr-only">Servicio técnico</span>
+        </Link>
+        </div>
       </div>
     </header>
   );

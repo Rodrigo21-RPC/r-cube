@@ -83,22 +83,22 @@ todas las historias.
 
 ### Pruebas primero
 
-- [ ] T013 [US1] Prueba `tests/api/repairs.test.ts`: 401 sin sesión, 403 para personal, error por campo, código
+- [x] T013 [US1] Prueba `tests/api/repairs.test.ts`: 401 sin sesión, 403 para personal, error por campo, código
   correlativo también con dos solicitudes simultáneas y sin saltos tras un intento fallido, evento inicial y
   estado «Solicitada» (HU-61, FR-001 a FR-003)
-- [ ] T014 [US1] Prueba `e2e/reparaciones.spec.ts` (debe fallar) con el recorrido completo de cliente y técnico
+- [x] T014 [US1] Prueba `e2e/reparaciones.spec.ts` (debe fallar) con el recorrido completo de cliente y técnico
   del `quickstart.md`, que además comprueba que la consulta sin sesión muestra el estado en menos de 2 segundos
   (HU-61 a HU-69, RNF-08, SC-002)
 
 ### Implementación
 
-- [ ] T015 [US1] `src/worker/services/repairs.ts`: `createRepair` con el correlativo de la tabla `correlative` y
+- [x] T015 [US1] `src/worker/services/repairs.ts`: `createRepair` con el correlativo de la tabla `correlative` y
   el primer evento en la misma transacción (HU-61, FR-003)
-- [ ] T016 [US1] `src/worker/routes/repairs.ts`: `GET /options` y `POST /`; montar `/repairs` en
+- [x] T016 [US1] `src/worker/routes/repairs.ts`: `GET /options` y `POST /`; montar `/repairs` en
   `src/worker/index.ts` (HU-61)
-- [ ] T017 [US1] Página `src/web/pages/RepairService.tsx` con explicación, formulario con contador, locales y
+- [x] T017 [US1] Página `src/web/pages/RepairService.tsx` con explicación, formulario con contador, locales y
   acceso para ingresar cuando no hay sesión (HU-61, FR-022, FR-023)
-- [ ] T018 [US1] Rutas bajo demanda en `src/web/router.tsx` y enlaces «Servicio técnico» en
+- [x] T018 [US1] Rutas bajo demanda en `src/web/router.tsx` y enlaces «Servicio técnico» en
   `src/web/components/Header.tsx` y `src/web/components/Layout.tsx` (HU-61, FR-022)
 
 **Checkpoint**: un cliente ya puede dejar una solicitud.
@@ -113,17 +113,17 @@ todas las historias.
 
 ### Pruebas primero
 
-- [ ] T019 [US2] Prueba `tests/api/repairs-lookup.test.ts`: acierto con DNI y con correo, código en minúsculas o
+- [x] T019 [US2] Prueba `tests/api/repairs-lookup.test.ts`: acierto con DNI y con correo, código en minúsculas o
   con espacios, mismo 404 ante código o dato errado, respuesta sin nombres, correo, DNI ni teléfono, autor de
   cada evento como «Cliente» o «Taller» y 429 tras 10 intentos por minuto (HU-62, FR-005, FR-006, SC-006)
-- [ ] T020 [US2] Prueba en `tests/api/repairs.test.ts`: lista propia de la más nueva a la más antigua y 404 ante
+- [x] T020 [US2] Prueba en `tests/api/repairs.test.ts`: lista propia de la más nueva a la más antigua y 404 ante
   la reparación de otro cliente (HU-62, FR-004)
 
 ### Implementación
 
-- [ ] T021 [US2] `src/worker/services/rate-limit.ts` sobre la tabla `rate_limit` y rutas `GET /`,
+- [x] T021 [US2] `src/worker/services/rate-limit.ts` sobre la tabla `rate_limit` y rutas `GET /`,
   `GET /:code` y `POST /lookup` en `src/worker/routes/repairs.ts` (HU-62)
-- [ ] T022 [US2] Páginas `src/web/pages/MyRepairs.tsx`, `src/web/pages/RepairDetail.tsx` y
+- [x] T022 [US2] Páginas `src/web/pages/MyRepairs.tsx`, `src/web/pages/RepairDetail.tsx` y
   `src/web/pages/RepairLookup.tsx` con carga, vacío y error; la consulta sin sesión que muestra una cotización
   invita a ingresar para aprobarla o rechazarla (HU-62, HU-65, FR-023)
 
@@ -148,7 +148,7 @@ todas las historias.
 - [ ] T024 [US3] `moveRepair` en `src/worker/services/repairs.ts` con `UPDATE` condicional y evento en la misma
   transacción (HU-63, RN-15)
 - [ ] T025 [US3] Ruta `POST /repairs/:code/status` en `src/worker/routes/workshop.ts` (HU-63)
-- [ ] T026 [US3] Componentes `src/web/components/repair/RepairTimeline.tsx` y
+- [x] T026 [US3] Componentes `src/web/components/repair/RepairTimeline.tsx` y
   `src/web/components/repair/RepairStatusBadge.tsx` con los tokens de color existentes (HU-63)
 
 ---
@@ -176,7 +176,7 @@ todas las historias.
   `src/worker/routes/workshop.ts` (HU-64, FR-010)
 - [ ] T031 [US4] Campo `diagnosisFeeCents` en `src/worker/routes/admin/settings.ts` y en
   `src/web/admin/pages/Settings.tsx` (HU-64, FR-021)
-- [ ] T032 [US4] Componente `src/web/components/repair/RepairQuote.tsx` con repuestos, mano de obra,
+- [x] T032 [US4] Componente `src/web/components/repair/RepairQuote.tsx` con repuestos, mano de obra,
   diagnóstico, descuento y total (HU-64, HU-65)
 
 ---

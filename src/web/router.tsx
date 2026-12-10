@@ -21,6 +21,10 @@ const Addresses = page(() => import("./pages/Addresses"));
 const ReceiptPage = page(() => import("./pages/Receipt"));
 const Notifications = page(() => import("./pages/Notifications"));
 const PhotoCredits = page(() => import("./pages/PhotoCredits"));
+const RepairService = page(() => import("./pages/RepairService"));
+const RepairLookup = page(() => import("./pages/RepairLookup"));
+const MyRepairs = page(() => import("./pages/MyRepairs"));
+const RepairDetail = page(() => import("./pages/RepairDetail"));
 const NotFound = page(() => import("./pages/NotFound"));
 
 export const router = createBrowserRouter([
@@ -44,6 +48,10 @@ export const router = createBrowserRouter([
       { path: "/pedidos", element: <Orders /> },
       { path: "/pedidos/:number", element: <OrderDetail /> },
       { path: "/pedidos/:number/comprobante", element: <ReceiptPage /> },
+      { path: "/servicio-tecnico", element: <RepairService /> },
+      { path: "/servicio-tecnico/consulta", element: <RepairLookup /> },
+      { path: "/reparaciones", element: <MyRepairs /> },
+      { path: "/reparaciones/:code", element: <RepairDetail /> },
       { path: "*", element: <NotFound /> },
     ],
   },

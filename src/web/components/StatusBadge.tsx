@@ -15,4 +15,4 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
 }
 
 export const formatDate = (iso: string) =>
-  new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+  new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Lima" }).format(new Date(iso));
