@@ -30,6 +30,7 @@ Migración `drizzle/0005_servicio_tecnico.sql`. Solo agrega: el Worker anterior 
 | `status` | text | ver estados |
 | `technician_id` | text | opcional |
 | `diagnosis` | text | vacío hasta cotizar |
+| `approved` | boolean | decisión del cliente; nulo hasta que decide |
 | `estimated_days` | integer | 1 a 60, opcional |
 | `labor_cents`, `parts_cents`, `total_cents` | integer | no negativos |
 | `diagnosis_fee_cents` | integer | copiado de la configuración al cotizar |

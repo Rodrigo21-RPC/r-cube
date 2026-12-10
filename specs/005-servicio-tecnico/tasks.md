@@ -30,7 +30,7 @@ El mismo paquete de las features 001 a 004: `src/shared`, `src/db`, `src/worker`
   una reparación a `docs/requisitos/REQUISITOS.md` (HU-61, principio III)
 - [x] T002 Actualizar `tests/unit/traceability.test.ts` a 69 historias contiguas (HU-61 a HU-69, RNF-09)
 - [x] T003 [P] Crear `docs/diseno/005-servicio-tecnico/.gitkeep` para las pantallas de referencia (HU-61)
-- [ ] T004 [P] Documentar la contraseña de demostración del personal (`SEED_STAFF_PASSWORD`) en `.env.example`
+- [x] T004 [P] Documentar la contraseña de demostración del personal (`SEED_STAFF_PASSWORD`) en `.env.example`
   sin valor y definirla en `.github/workflows/ci.yml` (HU-66, RNF-05)
 
 ---
@@ -42,33 +42,33 @@ todas las historias.
 
 ### Pruebas primero
 
-- [ ] T005 [P] Prueba `tests/unit/repair.test.ts` (debe fallar): las transiciones válidas del plan y las
+- [x] T005 [P] Prueba `tests/unit/repair.test.ts` (debe fallar): las transiciones válidas del plan y las
   inválidas según el rol y la cotización; monto a pagar (total si se aprobó, solo diagnóstico si se rechazó la
   cotización, cero antes de decidir y cero si el local no aceptó el equipo); garantía de 90 días en hora de
   Lima; texto «Tu reparación RS-000001 está …» (HU-63, HU-65, HU-68, HU-69, FR-007, FR-014, FR-017, RN-15)
 
 ### Implementación
 
-- [ ] T006 `src/shared/repair.ts`: estados `requested`, `received`, `diagnosing`, `quoted`, `approved`,
+- [x] T006 `src/shared/repair.ts`: estados `requested`, `received`, `diagnosing`, `quoted`, `approved`,
   `rejected`, `repairing`, `ready`, `delivered`, sus etiquetas, `canMove`, `amountDue`, `warrantyUntil`,
   `repairMessage` y tipos de equipo «celular, laptop, tablet, smartwatch u otro» (HU-63, HU-65, HU-68)
-- [ ] T007 [P] `src/shared/schemas.ts` y `src/shared/types.ts`: esquemas con mensajes en español y tipos de la
+- [x] T007 [P] `src/shared/schemas.ts` y `src/shared/types.ts`: esquemas con mensajes en español y tipos de la
   API; marca y modelo «2 a 60 caracteres», falla «10 a 1 000», accesorios «hasta 300», DNI «8 dígitos»,
   diagnóstico «10 a 1 000», plazo «1 a 60», nota «hasta 300», costo del diagnóstico «entero de 0 a 100 000»
   (HU-61, HU-62, HU-64, FR-002, FR-010, FR-021)
-- [ ] T008 `src/db/schema.ts`: tablas `store` (nombre, dirección, distrito, horario y teléfono obligatorios,
+- [x] T008 `src/db/schema.ts`: tablas `store` (nombre, dirección, distrito, horario y teléfono obligatorios,
   un solo local principal), `repair` (código único, `diagnosis` vacío hasta cotizar, `total_cents` igual a
   repuestos más mano de obra, `pay_method` «card o local»), `repair_part` (cantidad «mayor que cero»),
   `repair_event` (`from_status` nulo en la creación), fechas `created_at` y `updated_at`, y `correlative` (`name` clave primaria, `last_value` desde
   0); `diagnosis_fee_cents not null default 3000`; `repair_id` y origen `reparacion` en `stock_movement`; avisos
   con «exactamente un destino»; rol `tecnico` (HU-61, HU-63, HU-64, HU-66, HU-69)
-- [ ] T009 Generar y revisar `drizzle/0005_servicio_tecnico.sql` (solo agrega; columnas nuevas opcionales o con
+- [x] T009 Generar y revisar `drizzle/0005_servicio_tecnico.sql` (solo agrega; columnas nuevas opcionales o con
   valor por defecto; inserta la fila `repair` de `correlative`) y aplicarla en la base local (HU-61 a HU-69, principio VII)
-- [ ] T010 `tests/api/helpers.ts`: limpiar las tablas nuevas, reiniciar el correlativo, sembrar un local y
+- [x] T010 `tests/api/helpers.ts`: limpiar las tablas nuevas, reiniciar el correlativo, sembrar un local y
   agregar la ayuda para crear sesiones de técnico (HU-66)
-- [ ] T011 Prueba `tests/api/workshop.test.ts` (debe fallar): `/api/workshop/options` responde 401 sin sesión y
-  403 a un cliente; el técnico recibe 403 en `/api/admin/*` y en las rutas de compra (HU-66, FR-019)
-- [ ] T012 `requireStaff(roles)` y rol `tecnico` en `src/worker/middleware.ts`; base de
+- [x] T011 Prueba `tests/api/workshop.test.ts` (debe fallar): `/api/workshop/options` responde 401 sin sesión y
+  403 a un cliente; el técnico recibe 403 en `/api/admin/*`, en el checkout y en las rutas de cliente (HU-66, FR-019)
+- [x] T012 `requireStaff(roles)` y rol `tecnico` en `src/worker/middleware.ts`; base de
   `src/worker/routes/workshop.ts` con `GET /options`, montada en `src/worker/index.ts` (HU-66, FR-019)
 
 **Checkpoint**: la prueba unitaria y la de acceso pasan y las pruebas de API existentes siguen en verde.

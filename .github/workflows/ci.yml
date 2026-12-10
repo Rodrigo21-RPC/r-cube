@@ -26,6 +26,7 @@ jobs:
       PUBLIC_URL: http://localhost:4173
       SEED_ADMIN_PASSWORD: admin-ci-12345
       SEED_CUSTOMER_PASSWORD: cliente-ci-12345
+      SEED_STAFF_PASSWORD: tecnico-ci-12345
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

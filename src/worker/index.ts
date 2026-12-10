@@ -13,6 +13,7 @@ import { reviewRoutes } from "./routes/reviews";
 import { favoriteRoutes } from "./routes/favorites";
 import { notificationRoutes } from "./routes/notifications";
 import { adminRoutes } from "./routes/admin";
+import { workshopRoutes } from "./routes/workshop";
 import { mediaRoutes } from "./routes/media";
 import { expirePendingOrders } from "./cron";
 
@@ -38,6 +39,7 @@ app
   .route("/checkout", checkoutRoutes)
   .route("/orders", orderRoutes)
   .route("/admin", adminRoutes)
+  .route("/workshop", workshopRoutes)
   .route("/media", mediaRoutes);
 
 export default {
