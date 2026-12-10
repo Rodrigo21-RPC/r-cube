@@ -1,7 +1,8 @@
 # Despliegue de R Cube en Cloudflare
 
 R Cube corre en **un solo Cloudflare Worker**: sirve la web (static assets) y la API (`/api/*`),
-se conecta a **PostgreSQL en Supabase** por **Hyperdrive**, guarda las fotos que sube el
+se conecta a **PostgreSQL gestionado en Neon** por **Hyperdrive** (Supabase también sirve: el código
+solo necesita una cadena de PostgreSQL), guarda las fotos que sube el
 administrador en **R2** (desde la feature 002) y ejecuta un **Cron Trigger** cada hora que cancela los
 pedidos impagos con más de 24 horas (RN-12).
 
@@ -9,8 +10,9 @@ pedidos impagos con más de 24 horas (RN-12).
 
 - Node 24 LTS y npm, con `npm ci` ejecutado en la raíz del proyecto.
 - Cuenta de Cloudflare con Workers, Hyperdrive y R2 habilitados, y `npx wrangler login` hecho.
-- Proyecto de Supabase con su cadena de conexión **directa** (puerto 5432) o del **pooler en modo
-  sesión**. Nunca se pega en el chat ni se sube al repositorio.
+- Proyecto de Neon (o de Supabase) con su cadena de conexión **directa**: en Neon, en «Connect» con
+  «Connection pooling» apagado; en Supabase, la del puerto 5432 o la del pooler en modo sesión. Nunca
+  se pega en el chat ni se sube al repositorio.
 
 ## 2. Variables y secretos
 
@@ -18,16 +20,16 @@ pedidos impagos con más de 24 horas (RN-12).
 |---|---|---|
 | `BETTER_AUTH_SECRET` | Secreto de Wrangler | Firma de sesiones. Cadena aleatoria de 32 caracteres o más |
 | `PUBLIC_URL` | `vars` de `wrangler.jsonc` | URL pública final (por ejemplo `https://r-cube.<cuenta>.workers.dev`) |
-| `HYPERDRIVE` | Binding en `wrangler.jsonc` | Conexión del Worker a Supabase |
+| `HYPERDRIVE` | Binding en `wrangler.jsonc` | Conexión del Worker a PostgreSQL (Neon) |
 | `FOTOS` | Binding R2 en `wrangler.jsonc` | Bucket `r-cube-fotos` |
-| `DATABASE_URL` | Solo en `.env` de la PC que despliega | Migraciones y datos de demostración contra Supabase |
+| `DATABASE_URL` | Solo en `.env` de la PC que despliega | Migraciones y datos de demostración contra la base de producción |
 | `SEED_ADMIN_PASSWORD`, `SEED_CUSTOMER_PASSWORD` | Solo en `.env` | Contraseñas de las cuentas de demostración |
 
 ## 3. Pasos, en este orden
 
 1. **Hyperdrive con la caché desactivada.** La caché de lecturas mostraría stock y precios viejos:
    ```
-   npx wrangler hyperdrive create r-cube-db --connection-string="<cadena de Supabase>" --caching-disabled
+   npx wrangler hyperdrive create r-cube-db --connection-string="<cadena de Neon>" --caching-disabled
    ```
    Copiar el `id` que devuelve al campo `hyperdrive[0].id` de `wrangler.jsonc`.
 2. **Bucket R2 (obligatorio desde la feature 002).** Guarda las fotos que sube el administrador;
@@ -42,7 +44,7 @@ pedidos impagos con más de 24 horas (RN-12).
    npx wrangler secret put BETTER_AUTH_SECRET
    ```
 4. **URL pública:** poner la URL final en `vars.PUBLIC_URL` de `wrangler.jsonc`.
-5. **Base de datos.** En `.env`, `DATABASE_URL` apunta a Supabase:
+5. **Base de datos.** En `.env`, `DATABASE_URL` apunta a Neon:
    ```
    npm run db:migrate
    npm run db:seed
@@ -107,7 +109,7 @@ Cuentas de demostración: `admin@rcube.pe` (administrador) y `mateo@demo.pe`, `l
 | Base de datos | PostgreSQL en Neon (São Paulo) a través de Hyperdrive `r-cube-db`, caché desactivada |
 | Configuración | `wrangler.production.jsonc`; `wrangler.jsonc` queda para el desarrollo local y las pruebas |
 | Fotos | Archivos estáticos del Worker; sin R2, por lo que la subida de fotos desde el panel no está activa |
-| Enlace público | Proyecto de Pages `r-cube-store` (`infra/pages-proxy/`) que reenvía cada petición al Worker por el service binding `R_CUBE` |
+| Puente | Proyecto de Pages `r-cube-store` (`infra/pages-proxy/`) que reenvía cada petición al Worker por el service binding `R_CUBE` |
 
 `npm run deploy` compila con `vite build --mode cloudflare`, que toma `wrangler.production.jsonc`, y publica el
 Worker. El proxy de Pages solo se vuelve a publicar si cambia `infra/pages-proxy/site/_worker.js`:
@@ -122,7 +124,7 @@ npx wrangler pages deploy infra/pages-proxy/site --project-name r-cube-store --b
   El hash de contraseñas usa PBKDF2 nativo de WebCrypto para mantenerse bajo ese límite. Si el
   registro o el inicio de sesión fallan por CPU en producción, la opción es el plan Workers Paid; la
   decisión es de Rodrigo.
-- **Respaldo de conexión.** Si Hyperdrive no conecta con Supabase, crear Hyperdrive con la cadena del
-  pooler de Supabase.
+- **Respaldo de conexión.** Si Hyperdrive no conecta, revisar que la cadena sea la directa (en Neon, sin
+  pooling ni `channel_binding`). Con Supabase, probar la cadena del pooler en modo sesión.
 - **En Windows**, `cf deploy` falló en esta PC; usar `npm run deploy` (Wrangler).
 - Los pagos son simulados: no se cobra dinero real ni se guardan números completos de tarjeta.
