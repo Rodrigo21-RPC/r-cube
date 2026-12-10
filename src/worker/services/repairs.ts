@@ -4,6 +4,7 @@ import { amountDue, canMove, formatRepairCode, warrantyUntil, type RepairStatus 
 import type { RepairQuoteInput, RepairRequestInput } from "@shared/schemas";
 import type { PublicRepair, RepairDetail, RepairEventDto, WorkshopRepair } from "@shared/types";
 import { AppError } from "../middleware";
+import { notifyRepairStatus } from "./notifications";
 import { applyStockChange, type Tx } from "./stock";
 
 const { repair, repairEvent, repairPart, correlative, store, user, product, storeSettings } = schema;
@@ -200,6 +201,7 @@ export async function moveRepair(
     }
     await transition(tx, row, input.to, actor, { note: input.note, set });
     if (input.to === "repairing") await consumeParts(tx, row.id, actor);
+    await notifyRepairStatus(tx, row, input.to);
   });
 }
 
@@ -257,6 +259,7 @@ export async function quoteRepair(db: Db, code: string, input: RepairQuoteInput,
         quotedAt: new Date(),
       },
     });
+    await notifyRepairStatus(tx, row, "quoted");
   });
 }
 

@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { api, ids, iphoneVariants, resetDb, rowsOf, signInAdmin, signInTechnician, signUp, withDb } from "./helpers";
-import { errorCode, move, newRepair, quote, repairRow, toDiagnosing } from "./repair-flow";
+import { decide, errorCode, move, newRepair, quote, repairRow, toDiagnosing } from "./repair-flow";
 
 describe("HU-66: acceso al taller", () => {
   let customer: string;
@@ -258,5 +258,46 @@ describe("HU-66: lista, filtros y asignación", () => {
     await withDb((db) => db.execute(sql`update "user" set blocked = true where id = (select user_id from repair where code = 'RS-000003')`));
     expect((await api("/workshop/repairs/RS-000003", { cookie: technician })).status).toBe(200);
     expect((await move(technician, "RS-000003", "requested", "received")).status).toBe(200);
+  });
+});
+
+describe("HU-69: avisos de la reparación", () => {
+  let technician: string;
+
+  beforeAll(async () => {
+    await resetDb();
+    technician = (await signInTechnician()).cookie;
+  });
+
+  const notices = async (cookie: string) =>
+    ((await (await api("/notifications/summary", { cookie })).json()) as {
+      unread: number;
+      latest: { repairCode: string | null; orderNumber: string | null; message: string }[];
+    });
+
+  it("HU-69: avisa con el código cada cambio del personal y nada por las acciones del cliente", async () => {
+    const { code, customer } = await newRepair();
+    expect((await notices(customer.cookie)).unread).toBe(0);
+
+    await toDiagnosing(technician, code);
+    expect((await notices(customer.cookie)).unread).toBe(2);
+    expect((await quote(technician, code)).status).toBe(200);
+    expect((await notices(customer.cookie)).unread).toBe(3);
+    await decide(customer.cookie, code, true);
+    expect((await notices(customer.cookie)).unread).toBe(3);
+    await move(technician, code, "approved", "repairing");
+    await move(technician, code, "repairing", "ready");
+    await api(`/workshop/repairs/${code}/collect`, { method: "POST", cookie: technician });
+    await move(technician, code, "ready", "delivered");
+
+    const { unread, latest } = await notices(customer.cookie);
+    expect(unread).toBe(6);
+    expect(latest[0]).toMatchObject({ repairCode: code, orderNumber: null, message: `Tu reparación ${code} está Entregada` });
+  });
+
+  it("HU-69: un cambio rechazado no deja aviso", async () => {
+    const { code, customer } = await newRepair();
+    expect((await move(technician, code, "requested", "ready")).status).toBe(409);
+    expect((await notices(customer.cookie)).unread).toBe(0);
   });
 });

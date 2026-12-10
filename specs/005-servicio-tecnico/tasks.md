@@ -271,14 +271,14 @@ todas las historias.
 
 ### Pruebas primero
 
-- [ ] T044 [US9] Prueba en `tests/api/workshop.test.ts`: aviso con el código por cada cambio del personal,
+- [x] T044 [US9] Prueba en `tests/api/workshop.test.ts`: aviso con el código por cada cambio del personal,
   ninguno por acciones del cliente y los avisos de pedidos sin cambios (HU-69, HU-53, FR-018)
 
 ### Implementación
 
-- [ ] T045 [US9] `notifyRepairStatus` en `src/worker/services/notifications.ts` y destino pedido o reparación en
+- [x] T045 [US9] `notifyRepairStatus` en `src/worker/services/notifications.ts` y destino pedido o reparación en
   `src/worker/routes/notifications.ts` (HU-69)
-- [ ] T046 [US9] Enlace a `/reparaciones/:code` en `src/web/components/NotificationItem.tsx` y
+- [x] T046 [US9] Enlace a `/reparaciones/:code` en `src/web/components/NotificationItem.tsx` y
   `src/web/pages/Notifications.tsx` (HU-69, HU-53)
 
 ---

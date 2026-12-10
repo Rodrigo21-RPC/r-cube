@@ -36,7 +36,7 @@ export default function Notifications() {
         {q.data.items.some((n) => !n.read) && <Button variant="secondary" onClick={() => readAll.mutate()} disabled={readAll.isPending}>Marcar todos como leídos</Button>}
       </div>
       {q.data.items.length === 0 ? (
-        <EmptyState title="No tienes avisos" description="Te avisaremos aquí cuando cambie el estado de tus pedidos." />
+        <EmptyState title="No tienes avisos" description="Te avisaremos aquí cuando cambie el estado de tus pedidos y reparaciones." />
       ) : (
         <>
           <Card className="p-0">
