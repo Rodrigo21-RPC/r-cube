@@ -2,9 +2,9 @@
 
 Tienda en línea de dispositivos electrónicos (celulares, laptops, tablets y accesorios) con un solo vendedor (R Cube), con experiencia tipo Amazon.
 
-**Actores:** Visitante (sin sesión), Cliente (con sesión) y Administrador.
+**Actores:** Visitante (sin sesión), Cliente (con sesión), Administrador y, desde la feature 005, Técnico (personal de un local).
 **Prioridad:** A = imprescindible, M = importante.
-**Feature:** 001 Tienda y compra, 002 Administración, 003 Experiencia avanzada, 004 Galería y destacados del producto. Cada feature recorre todo el flujo SDD (specify, clarify, plan, tasks, analyze, implement) y se cierra antes de la siguiente.
+**Feature:** 001 Tienda y compra, 002 Administración, 003 Experiencia avanzada, 004 Galería y destacados del producto, 005 Servicio técnico. Cada feature recorre todo el flujo SDD (specify, clarify, plan, tasks, analyze, implement) y se cierra antes de la siguiente.
 
 ---
 
@@ -132,3 +132,21 @@ Tienda en línea de dispositivos electrónicos (celulares, laptops, tablets y ac
 | HU-58 | Como cliente quiero conocer el crédito de las fotos | Página «Créditos de las fotos» con autor, licencia y enlace de origen de cada foto tomada de una fuente libre; enlace en el pie de página | M |
 | HU-59 | Como cliente quiero contactar a la tienda por WhatsApp | Botón «Consultar por WhatsApp» en el detalle con un mensaje que nombra el producto, la variante elegida y el enlace; botón flotante «Escríbenos por WhatsApp» en la tienda (no en el checkout, el comprobante ni el panel); el número es el de la configuración de la tienda; sin número no se muestra | M |
 | HU-60 | Como administrador quiero escribir al cliente por WhatsApp desde el panel | Botón «Escribir por WhatsApp» en el detalle del pedido y en el del cliente, con su celular (51 más 9 dígitos) y un saludo con su nombre y, en el pedido, su número; sin celular válido el botón queda deshabilitado | M |
+
+---
+
+## Feature 005: Servicio técnico
+
+Pantallas de referencia en `docs/diseno/005-servicio-tecnico/`.
+
+| ID | Historia | Criterios de aceptación | P |
+|---|---|---|---|
+| HU-61 | Como cliente quiero solicitar la reparación de un equipo | Pide tipo de equipo, marca, modelo, descripción de la falla, accesorios que entrega, DNI del titular y local donde lo deja; errores por campo; al enviar recibe un código de seguimiento con formato `RS-000001` | A |
+| HU-62 | Como cliente quiero consultar el estado de mi reparación | Con sesión, en «Mis reparaciones»; sin sesión, con el código y el correo o el DNI; muestra estado actual, línea de tiempo y cotización; si algún dato no coincide, el mensaje es el mismo | A |
+| HU-63 | Como cliente quiero ver la línea de tiempo de mi reparación | Estados: Solicitada, Recibida, En diagnóstico, Cotizada, Aprobada, Rechazada, En reparación, Lista para recoger, Entregada; solo transiciones válidas; cada cambio con fecha, hora, autor y nota | A |
+| HU-64 | Como técnico quiero registrar el diagnóstico y la cotización | Diagnóstico escrito, repuestos del catálogo y mano de obra, plazo estimado en días; el costo del diagnóstico sale de la configuración de la tienda y se descuenta del total si el cliente aprueba | A |
+| HU-65 | Como cliente quiero aprobar o rechazar la cotización en línea | Botones «Aprobar» y «Rechazar» en la reparación con confirmación; si rechaza, solo paga el diagnóstico; la decisión queda en la línea de tiempo | A |
+| HU-66 | Como técnico quiero un panel de reparaciones | Lista por estado con filtro por local y por técnico; asignar una reparación a un técnico; solo entra el personal con rol Técnico o Administrador, y el técnico no ve el resto del panel | A |
+| HU-67 | Como cliente quiero pagar la reparación en línea cuando está lista | Botón «Pagar» con el pago de prueba de la tienda cuando la reparación está Lista para recoger; el pago queda en la reparación; si no pagó en línea, el personal registra el cobro en el local antes de entregar | M |
+| HU-68 | Como cliente quiero conocer la garantía de la reparación | Al entregar un equipo reparado, garantía de 90 días con su fecha de vencimiento visible en la reparación | M |
+| HU-69 | Como cliente quiero un aviso cuando cambia mi reparación | Aviso dentro de la app (HU-53) en cada cambio de estado hecho por el personal, que lleva a la reparación | M |
