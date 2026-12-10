@@ -156,3 +156,85 @@ generan scripts de desarrollo, no código de la aplicación.
 Sin violaciones de la constitución. Las dos decisiones que se apartan de «lo más directo» se justifican en
 `research.md`: usar un carrusel propio con `scroll-snap` en lugar de una librería (R1), y preparar las fotos
 fuera de línea con scripts de desarrollo en lugar de procesarlas al subirlas o al servirlas (R6).
+
+## Ampliación posterior al cierre (constitución 1.2.0, 2026-12-10)
+
+Este apartado se agrega por la vía de mantenimiento. No cambia el alcance ni lo escrito arriba:
+documenta lo que quedó construido, con la evidencia que puede comprobarse en el repositorio.
+
+### Verificación principio por principio con evidencia
+
+| Principio | Evidencia en el repositorio |
+|---|---|
+| XII. Datos personales | no agrega datos personales; el enlace `wa.me` usa el celular ya registrado |
+| XIII. Evidencia | plan, spec y tareas superan las 200 líneas |
+| VIII. Cloudflare | `scripts/fotos/` es solo de desarrollo; al Worker no entra ningún módulo nativo |
+| VII. Integridad | restricciones `CHECK` de la migración `0004` para límites y créditos |
+| VI. Pruebas primero | `tests/unit/gallery-data.test.ts` revisa el manifiesto completo |
+
+### Riesgos y mitigaciones
+
+| Riesgo | Efecto si ocurre | Mitigación | Dónde se comprueba |
+|---|---|---|---|
+| Una foto externa sin crédito | incumplimiento de la licencia | restricción en la base y prueba del manifiesto | `tests/api/gallery-schema.test.ts` |
+| Fotos pesadas en el detalle | carga lenta en el móvil | WebP de 200 KB como máximo y carga diferida | `tests/unit/gallery-data.test.ts` |
+| El número de la tienda no está configurado | enlaces de WhatsApp rotos | los botones no se muestran | `tests/api/store-contact.test.ts` |
+| El botón flotante tapa un control | no se puede pulsar | círculo pequeño y fuera del checkout | `e2e/whatsapp.spec.ts` |
+| El manifiesto y los archivos se desfasan | imágenes rotas | la prueba comprueba que cada archivo exista | `tests/unit/gallery-data.test.ts` |
+
+### Estrategia de pruebas con archivos reales
+
+La galería se prueba en el navegador, porque su valor está en el gesto, el teclado y el foco.
+
+| Archivo | Nivel | Casos declarados | Qué protege |
+|---|---|---|---|
+| `tests/unit/gallery-data.test.ts` | unitaria | 8 | integridad del manifiesto (HU-54, HU-56) |
+| `tests/unit/highlights.test.ts` | unitaria | 5 | límites de frase y destacados (HU-56, HU-57) |
+| `tests/unit/photo-credit.test.ts` | unitaria | 4 | licencias admitidas (HU-58) |
+| `tests/unit/whatsapp.test.ts` | unitaria | 12 | mensajes y número (HU-20, HU-59, HU-60) |
+| `tests/api/gallery-schema.test.ts` | API | 7 | restricciones de la base |
+| `tests/api/main-photo.test.ts` | API | 3 | foto principal (HU-54) |
+| `tests/api/photo-credits.test.ts` | API | 7 | página de créditos (HU-58) |
+| `tests/api/store-contact.test.ts` | API | 6 | contacto público (HU-59) |
+| `tests/api/admin/product-highlights.test.ts` | API | 15 | edición y auditoría (HU-57) |
+| `e2e/galeria.spec.ts` | extremo a extremo | 12 | carrusel (HU-54) |
+| `e2e/galeria-ampliada.spec.ts` | extremo a extremo | 7 | vista ampliada (HU-55) |
+| `e2e/destacados.spec.ts` | extremo a extremo | 4 | destacados (HU-56) |
+| `e2e/admin-destacados.spec.ts` | extremo a extremo | 6 | formulario (HU-57) |
+| `e2e/creditos.spec.ts` | extremo a extremo | 5 | créditos (HU-58) |
+| `e2e/whatsapp.spec.ts` | extremo a extremo | 9 | contacto del cliente (HU-59) |
+| `e2e/admin-whatsapp.spec.ts` | extremo a extremo | 4 | contacto desde el panel (HU-60) |
+| **Total de la feature** | | **114** | |
+
+### Presupuesto de rendimiento y accesibilidad
+
+| Medida | Límite | Cómo se controla |
+|---|---|---|
+| Peso por foto | 200 KB como máximo | `scripts/fotos/preparar.ts` y prueba del manifiesto |
+| Fotos por producto | 8 como máximo | constante `MAX_IMAGES` en `services/images.ts` |
+| Frase y destacados | 90 caracteres; 5 viñetas de 60 | `src/shared/highlights.ts` y `CHECK` en la base |
+| Primera foto | prioridad alta; el resto diferidas | `PhotoCarousel.tsx` |
+| Área táctil | 44 px como mínimo | recorrido manual y `e2e/galeria.spec.ts` |
+
+### Despliegue de lo construido
+
+- Producción: un solo Worker `r-cube` con la web y la API, Hyperdrive `r-cube-db` hacia Neon (São
+  Paulo) con la caché desactivada, cron horario y registros activados.
+- `npm run deploy` compila con `vite build --mode cloudflare`, que usa `wrangler.production.jsonc`;
+  `wrangler.jsonc` queda para desarrollo y pruebas.
+- El enlace público `https://r-cube-store.pages.dev` es un proyecto de Pages
+  (`infra/pages-proxy/`) que reenvía cada petición al Worker por service binding.
+- Migración `0004_galeria_destacados.sql` y datos de demostración con las fotos estáticas de
+  `public/img/productos/galeria/`.
+
+### Ajustes de mantenimiento posteriores
+
+- Se agregaron fotos libres a 10 productos (renumerando sus tarjetas) y se actualizó
+  `src/db/gallery-data.ts` con su autor y licencia.
+- El cambio de tema se anima con un círculo desde el botón (View Transitions) y respeta la
+  preferencia de reducir movimiento (HU-25, `e2e/tema.spec.ts`).
+
+### Deuda conocida y límites
+
+- Algunas fotos principales son las mejores libres que se encontraron, no fotos oficiales.
+- No hay zoom propio: se usa el pellizco del navegador, que no se bloquea.

@@ -69,10 +69,14 @@
 
 ## Mantenimiento
 
-Cambios que no alteran el alcance, según la vía de mantenimiento de la constitución 1.1.0.
+Cambios que no alteran el alcance, según la vía de mantenimiento de la constitución (desde la versión 1.1.0).
 
 | Fecha | Commit o rama | Corrige | Cambio |
 |---|---|---|---|
 | 2026-11-16 | `b64d8c8` | HU-59, SC-007 | La línea del carrito pasa el precio y el tacho a otra fila en pantallas angostas. Entró a `main` antes de existir esta vía; queda regularizado aquí |
 | 2026-11-16 | `b279e93` | RNF-02, SC-007 | Revisión visual de la tienda y del panel en todos los tamaños. Entró a `main` antes de existir esta vía; queda regularizado aquí |
 | 2026-11-20 | `mantenimiento/constitucion-1.1.0` | Gobierno, VI, RNF-04 | Constitución 1.1.0 (vía de mantenimiento, verificación de los RNF medibles, PostgreSQL gestionado), listas de requisitos por dominio en cada feature y matriz de trazabilidad en `docs/requisitos/TRAZABILIDAD.md` |
+| 2026-12-10 | `mantenimiento/fotos-y-tema-circular` | HU-54, HU-58 | Más fotos libres en la galería de 10 productos, con su autor y licencia; las tarjetas se renumeran |
+| 2026-12-10 | `mantenimiento/fotos-y-tema-circular` | HU-25 | El cambio de tema se anima con un círculo desde el botón y respeta la preferencia de reducir movimiento |
+| 2026-12-10 | `mantenimiento/fotos-y-tema-circular` | RNF-10, principio VIII | Configuración de producción en el repositorio (`wrangler.production.jsonc`, `npm run deploy`) y puente de Pages en `infra/pages-proxy/` |
+| 2026-12-10 | `mantenimiento/fotos-y-tema-circular` | Gobierno, principios XII y XIII | Constitución 1.2.0 y planes de las features 001 a 004 ampliados por encima de las 200 líneas |
