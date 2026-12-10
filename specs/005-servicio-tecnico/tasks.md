@@ -214,9 +214,9 @@ todas las historias.
 ### Implementación
 
 - [x] T036 [US6] Rutas de lista, detalle y asignación en `src/worker/routes/workshop.ts` (HU-66, FR-020)
-- [ ] T037 [US6] Menú y guardas por rol en `src/web/admin/AdminLayout.tsx` (el técnico solo ve «Reparaciones»;
+- [x] T037 [US6] Menú y guardas por rol en `src/web/admin/AdminLayout.tsx` (el técnico solo ve «Reparaciones»;
   las demás páginas muestran «No tienes permiso») (HU-66, FR-019)
-- [ ] T038 [US6] Páginas `src/web/admin/pages/Repairs.tsx` y `src/web/admin/pages/RepairDetail.tsx` con filtros,
+- [x] T038 [US6] Páginas `src/web/admin/pages/Repairs.tsx` y `src/web/admin/pages/RepairDetail.tsx` con filtros,
   asignación, acciones válidas y formulario de cotización; confirmación antes de rechazar la recepción y de
   entregar; registrar en `src/web/admin/routes.tsx` (HU-66, HU-63, HU-64)
 

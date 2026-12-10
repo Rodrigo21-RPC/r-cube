@@ -15,6 +15,8 @@ const Settings = lazy(() => import("./pages/Settings"));
 const Audit = lazy(() => import("./pages/Audit"));
 const Reviews = lazy(() => import("./pages/Reviews"));
 const Coupons = lazy(() => import("./pages/Coupons"));
+const Repairs = lazy(() => import("./pages/Repairs"));
+const RepairDetail = lazy(() => import("./pages/RepairDetail"));
 
 /** Rutas del panel /admin, protegidas por AdminLayout (HU-26). */
 export const adminRoute: RouteObject = {
@@ -35,5 +37,7 @@ export const adminRoute: RouteObject = {
     { path: "resenas", element: <Reviews /> },
     { path: "cupones", element: <Coupons /> },
     { path: "auditoria", element: <Audit /> },
+    { path: "reparaciones", element: <Repairs /> },
+    { path: "reparaciones/:code", element: <RepairDetail /> },
   ],
 };
