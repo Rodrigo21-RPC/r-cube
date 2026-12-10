@@ -161,20 +161,20 @@ todas las historias.
 
 ### Pruebas primero
 
-- [ ] T027 [US4] Prueba en `tests/api/workshop.test.ts`: montos calculados en el servidor, precio y diagnóstico
+- [x] T027 [US4] Prueba en `tests/api/workshop.test.ts`: montos calculados en el servidor, precio y diagnóstico
   congelados, `NOT_ENOUGH_STOCK`, cotización sin repuestos ni mano de obra rechazada, repuesto con variantes
   rechazado, cotización no editable y descuento de stock al pasar a «En reparación» con `NEGATIVE_STOCK` si se
   agotó (HU-64, FR-010 a FR-012, SC-004)
-- [ ] T028 [US4] Prueba en `tests/api/workshop.test.ts`: el administrador cambia `diagnosisFeeCents`, queda en
+- [x] T028 [US4] Prueba en `tests/api/workshop.test.ts`: el administrador cambia `diagnosisFeeCents`, queda en
   la auditoría y las cotizaciones anteriores no cambian (HU-64, FR-021)
 
 ### Implementación
 
-- [ ] T029 [US4] `quoteRepair` y consumo de stock con `applyStockChange` (origen `reparacion`) en
+- [x] T029 [US4] `quoteRepair` y consumo de stock con `applyStockChange` (origen `reparacion`) en
   `src/worker/services/repairs.ts` y `src/worker/services/stock.ts` (HU-64, FR-011, FR-012)
-- [ ] T030 [US4] Ruta `PUT /repairs/:code/quote` y repuestos disponibles en `GET /options` de
+- [x] T030 [US4] Ruta `PUT /repairs/:code/quote` y repuestos disponibles en `GET /options` de
   `src/worker/routes/workshop.ts` (HU-64, FR-010)
-- [ ] T031 [US4] Campo `diagnosisFeeCents` en `src/worker/routes/admin/settings.ts` y en
+- [x] T031 [US4] Campo `diagnosisFeeCents` en `src/worker/routes/admin/settings.ts` y en
   `src/web/admin/pages/Settings.tsx` (HU-64, FR-021)
 - [x] T032 [US4] Componente `src/web/components/repair/RepairQuote.tsx` con repuestos, mano de obra,
   diagnóstico, descuento y total (HU-64, HU-65)

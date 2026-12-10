@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
-import { api, resetDb, rowsOf, signInAdmin, signInTechnician, signUp } from "./helpers";
-import { errorCode, move, newRepair, repairRow, toDiagnosing } from "./repair-flow";
+import { api, ids, iphoneVariants, resetDb, rowsOf, signInAdmin, signInTechnician, signUp, withDb } from "./helpers";
+import { errorCode, move, newRepair, quote, repairRow, toDiagnosing } from "./repair-flow";
 
 describe("HU-66: acceso al taller", () => {
   let customer: string;
@@ -86,5 +86,107 @@ describe("HU-63: estados desde el taller", () => {
     const { code } = await newRepair();
     expect((await move(technician, code, "requested", "received", "x".repeat(301))).status).toBe(400);
     expect((await move(technician, "RS-999999", "requested", "received")).status).toBe(404);
+  });
+});
+
+describe("HU-64: diagnóstico y cotización", () => {
+  let technician: string;
+  let code: string;
+
+  beforeEach(async () => {
+    await resetDb();
+    technician = (await signInTechnician()).cookie;
+    code = (await newRepair()).code;
+    await toDiagnosing(technician, code);
+  });
+
+  const parts = [{ productId: ids.p3, quantity: 1 }];
+  const setSql = (q: ReturnType<typeof sql>) => withDb((db) => db.execute(q));
+  const stockOf = async () => Number((await rowsOf(sql`select stock from product where id = ${ids.p3}`))[0]!.stock);
+  /** La decisión del cliente se prueba en HU-65; aquí solo se necesita la reparación aprobada. */
+  const approve = () => setSql(sql`update repair set status = 'approved', approved = true where code = ${code}`);
+
+  it("HU-64: calcula los montos en el servidor y pasa a «Cotizada»", async () => {
+    const res = await quote(technician, code, { parts });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { status: string; quote: Record<string, unknown> };
+    expect(body.status).toBe("quoted");
+    expect(body.quote).toMatchObject({ partsCents: 299900, laborCents: 8000, totalCents: 307900, diagnosisFeeCents: 3000, estimatedDays: 3,
+      parts: [{ name: "Galaxy S23", unitPriceCents: 299900, quantity: 1, lineTotalCents: 299900 }] });
+    expect(await stockOf()).toBe(3);
+  });
+
+  it("HU-64: el precio del repuesto queda fijo y la cotización enviada no se edita", async () => {
+    await quote(technician, code, { parts });
+    await setSql(sql`update product set price_cents = 100000 where id = ${ids.p3}`);
+    const again = await quote(technician, code, { laborCents: 1 });
+    expect(again.status).toBe(409);
+    expect(await errorCode(again)).toBe("INVALID_TRANSITION");
+    expect(await repairRow(code)).toMatchObject({ parts_cents: 299900, total_cents: 307900 });
+  });
+
+  it("HU-64: avisa cuántas unidades quedan y no guarda nada", async () => {
+    const res = await quote(technician, code, { parts: [{ productId: ids.p3, quantity: 4 }] });
+    expect(res.status).toBe(409);
+    const { error } = (await res.json()) as { error: { code: string; message: string } };
+    expect(error.code).toBe("NOT_ENOUGH_STOCK");
+    expect(error.message).toContain("Quedan 3 de Galaxy S23");
+    expect((await repairRow(code)).status).toBe("diagnosing");
+    expect(await rowsOf(sql`select 1 from repair_part`)).toHaveLength(0);
+  });
+
+  it("HU-64: pide al menos un repuesto o mano de obra y un diagnóstico", async () => {
+    const empty = await quote(technician, code, { laborCents: 0 });
+    expect(empty.status).toBe(400);
+    expect(((await empty.json()) as { error: { fields: Record<string, string> } }).error.fields.laborCents).toBeDefined();
+    expect((await quote(technician, code, { diagnosis: "corto" })).status).toBe(400);
+    expect((await quote(technician, code, { estimatedDays: 61 })).status).toBe(400);
+  });
+
+  it("HU-64: no admite como repuesto un producto con variantes o desactivado", async () => {
+    await iphoneVariants();
+    for (const productId of [ids.p10, ids.pOff]) {
+      const res = await quote(technician, code, { parts: [{ productId, quantity: 1 }] });
+      expect(res.status, productId).toBe(400);
+    }
+    const options = (await (await api("/workshop/options", { cookie: technician })).json()) as { parts: { id: string }[] };
+    expect(options.parts.map((p) => p.id).sort()).toEqual([ids.p0, ids.p3].sort());
+  });
+
+  it("HU-64: el stock del repuesto se descuenta al pasar a «En reparación»", async () => {
+    await quote(technician, code, { parts });
+    await approve();
+    expect((await move(technician, code, "approved", "repairing")).status).toBe(200);
+    expect(await stockOf()).toBe(2);
+    const [movement] = await rowsOf(sql`select delta, source, actor_type, repair_id is not null as linked from stock_movement`);
+    expect(movement).toEqual({ delta: -1, source: "reparacion", actor_type: "tecnico", linked: true });
+  });
+
+  it("HU-64: si el repuesto se agotó no se puede empezar y dice cuál falta", async () => {
+    await quote(technician, code, { parts });
+    await approve();
+    await setSql(sql`update product set stock = 0 where id = ${ids.p3}`);
+    const res = await move(technician, code, "approved", "repairing");
+    expect(res.status).toBe(409);
+    const { error } = (await res.json()) as { error: { code: string; message: string } };
+    expect(error.code).toBe("NEGATIVE_STOCK");
+    expect(error.message).toContain("Galaxy S23");
+    expect((await repairRow(code)).status).toBe("approved");
+  });
+
+  it("HU-64: el administrador cambia el costo del diagnóstico, queda en la auditoría y no altera lo ya cotizado", async () => {
+    await quote(technician, code);
+    const admin = (await signInAdmin()).cookie;
+    const current = (await (await api("/admin/settings", { cookie: admin })).json()) as Record<string, unknown>;
+    expect(current.diagnosisFeeCents).toBe(3000);
+    const res = await api("/admin/settings", { method: "PATCH", cookie: admin, json: { ...current, diagnosisFeeCents: 5000 } });
+    expect(res.status).toBe(200);
+    expect((await rowsOf(sql`select detail from audit_log`))[0]!.detail).toContain("Costo del diagnóstico");
+    expect((await repairRow(code)).diagnosis_fee_cents).toBe(3000);
+    const next = (await newRepair()).code;
+    await toDiagnosing(technician, next);
+    await quote(technician, next);
+    expect((await repairRow(next)).diagnosis_fee_cents).toBe(5000);
+    expect((await api("/admin/settings", { method: "PATCH", cookie: admin, json: { ...current, diagnosisFeeCents: 100001 } })).status).toBe(400);
   });
 });

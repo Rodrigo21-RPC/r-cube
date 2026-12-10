@@ -1,12 +1,12 @@
-import { and, asc, eq, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { schema, type Db } from "@db/client";
 import { amountDue, canMove, formatRepairCode, type RepairStatus } from "@shared/repair";
-import type { RepairRequestInput } from "@shared/schemas";
+import type { RepairQuoteInput, RepairRequestInput } from "@shared/schemas";
 import type { PublicRepair, RepairDetail, RepairEventDto, WorkshopRepair } from "@shared/types";
 import { AppError } from "../middleware";
-import type { Tx } from "./stock";
+import { applyStockChange, type Tx } from "./stock";
 
-const { repair, repairEvent, repairPart, correlative, store, user } = schema;
+const { repair, repairEvent, repairPart, correlative, store, user, product, storeSettings } = schema;
 
 /** Número siguiente de una serie, sin saltos: la fila queda bloqueada hasta el commit (principio VII). */
 async function nextNumber(tx: Tx, name: string): Promise<number> {
@@ -191,5 +191,63 @@ export async function moveRepair(
     if (row.status !== input.expectedStatus) throw stale(row.status);
     if (input.to === "quoted" || !canMove(row.status, input.to, "taller", row.quotedAt !== null)) throw invalid();
     await transition(tx, row, input.to, actor, { note: input.note });
+    if (input.to === "repairing") await consumeParts(tx, row.id, actor);
+  });
+}
+
+/** Descuenta los repuestos al empezar la reparación; si falta alguno, no cambia nada (HU-64, FR-012). */
+async function consumeParts(tx: Tx, repairId: string, actor: StaffActor) {
+  const parts = await tx.select().from(repairPart).where(eq(repairPart.repairId, repairId));
+  for (const part of parts) {
+    try {
+      await applyStockChange(tx, { productId: part.productId, delta: -part.quantity, source: "reparacion", repairId, actor });
+    } catch (e) {
+      if (e instanceof AppError && e.code === "NEGATIVE_STOCK")
+        throw new AppError(409, "NEGATIVE_STOCK", `No hay stock suficiente de ${part.productName} para empezar la reparación.`);
+      throw e;
+    }
+  }
+}
+
+/**
+ * Guarda diagnóstico, repuestos y mano de obra y pasa a «Cotizada» (HU-64, FR-010, FR-011). El servidor calcula
+ * los montos y congela el precio de cada repuesto y el costo del diagnóstico; una cotización enviada no se edita.
+ */
+export async function quoteRepair(db: Db, code: string, input: RepairQuoteInput, actor: StaffActor): Promise<void> {
+  const quantities = new Map<string, number>();
+  for (const p of input.parts) quantities.set(p.productId, (quantities.get(p.productId) ?? 0) + p.quantity);
+
+  await db.transaction(async (tx) => {
+    const row = await repairByCode(tx, code);
+    if (!canMove(row.status, "quoted", "taller", false)) throw invalid();
+    const found = quantities.size
+      ? await tx
+          .select({ id: product.id, name: product.name, priceCents: product.priceCents, stock: product.stock })
+          .from(product)
+          .where(and(inArray(product.id, [...quantities.keys()]), eq(product.active, true), eq(product.hasVariants, false)))
+      : [];
+    if (found.length !== quantities.size) {
+      const message = "Uno de los repuestos ya no está disponible; quítalo y elige otro.";
+      throw new AppError(400, "VALIDATION", message, { parts: message });
+    }
+    const lines = found.map((p) => {
+      const quantity = quantities.get(p.id)!;
+      if (quantity > p.stock) throw new AppError(409, "NOT_ENOUGH_STOCK", `Quedan ${p.stock} de ${p.name}.`);
+      return { id: crypto.randomUUID(), repairId: row.id, productId: p.id, productName: p.name, unitPriceCents: p.priceCents, quantity };
+    });
+    const partsCents = lines.reduce((sum, l) => sum + l.unitPriceCents * l.quantity, 0);
+    const [settings] = await tx.select({ fee: storeSettings.diagnosisFeeCents }).from(storeSettings).where(eq(storeSettings.id, 1));
+    if (lines.length) await tx.insert(repairPart).values(lines);
+    await transition(tx, row, "quoted", actor, {
+      set: {
+        diagnosis: input.diagnosis,
+        estimatedDays: input.estimatedDays,
+        laborCents: input.laborCents,
+        partsCents,
+        totalCents: partsCents + input.laborCents,
+        diagnosisFeeCents: settings?.fee ?? 0,
+        quotedAt: new Date(),
+      },
+    });
   });
 }

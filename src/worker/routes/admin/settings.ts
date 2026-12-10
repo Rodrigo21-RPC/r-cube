@@ -19,6 +19,7 @@ const settingsBody = z.object({
   bankAccount: z.string().trim().regex(/^[\d-]{10,20}$/, "De 10 a 20 dígitos y guiones."),
   bankCci: z.string().trim().regex(/^\d{20}$/, "El CCI tiene 20 dígitos."),
   enabledMethods: z.array(z.enum(["card", "yape_plin", "transfer", "whatsapp"])).min(1, "Deja al menos un método de pago activo."),
+  diagnosisFeeCents: z.number().int("Usa céntimos enteros.").min(0, "El costo no puede ser negativo.").max(100_000, "Máximo S/ 1 000.00.").optional(),
 });
 const zoneName = z.string().trim().min(2, "Escribe el nombre de la zona.").max(80);
 const zoneCost = z.number().int("Usa céntimos enteros.").min(0, "El costo no puede ser negativo.").max(100_000);
@@ -32,13 +33,14 @@ async function loadSettings(db: Db): Promise<AdminSettings> {
   return {
     whatsappNumber: s.whatsappNumber, yapeNumber: s.yapeNumber, plinNumber: s.plinNumber, bankName: s.bankName,
     bankHolder: s.bankHolder, bankAccount: s.bankAccount, bankCci: s.bankCci, enabledMethods: s.enabledMethods,
+    diagnosisFeeCents: s.diagnosisFeeCents,
     zones: zones.map((z) => ({ id: z.id, name: z.name, costCents: z.costCents, active: z.active })),
   };
 }
 
 const LABELS: Record<string, string> = {
   whatsappNumber: "WhatsApp", yapeNumber: "Yape", plinNumber: "Plin", bankName: "Banco", bankHolder: "Titular",
-  bankAccount: "Cuenta", bankCci: "CCI", enabledMethods: "Métodos activos",
+  bankAccount: "Cuenta", bankCci: "CCI", enabledMethods: "Métodos activos", diagnosisFeeCents: "Costo del diagnóstico",
 };
 
 /** Configuración de la tienda y zonas de delivery (HU-41). */
@@ -48,7 +50,7 @@ export const settingsRoutes = new Hono<AppEnv>()
     const db = c.get("db");
     const body = c.req.valid("json");
     const current = await loadSettings(db);
-    const changed = (Object.keys(body) as (keyof typeof body)[]).filter((k) => JSON.stringify(body[k]) !== JSON.stringify(current[k]));
+    const changed = (Object.keys(body) as (keyof typeof body)[]).filter((k) => body[k] !== undefined && JSON.stringify(body[k]) !== JSON.stringify(current[k]));
     await db.transaction(async (tx) => {
       await tx.update(storeSettings).set(body).where(eq(storeSettings.id, 1));
       if (changed.length)

@@ -161,6 +161,8 @@ export interface AdminSettings {
   bankAccount: string;
   bankCci: string;
   enabledMethods: PaymentMethodCode[];
+  /** Costo del diagnóstico del servicio técnico (HU-64). */
+  diagnosisFeeCents: number;
   zones: AdminZone[];
 }
 
