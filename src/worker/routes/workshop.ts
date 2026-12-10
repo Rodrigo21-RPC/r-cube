@@ -1,10 +1,26 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
+import { zValidator } from "@hono/zod-validator";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { schema, type Db } from "@db/client";
+import { repairStatusSchema } from "@shared/schemas";
 import type { WorkshopOptions } from "@shared/types";
-import { requireStaff, type AppEnv } from "../middleware";
+import { normalizeRepairCode } from "@shared/repair";
+import { AppError, requireStaff, validationHook, type AppEnv } from "../middleware";
+import { findRepair, moveRepair, toWorkshop, type StaffActor } from "../services/repairs";
 
-const { store, storeSettings, user } = schema;
+const { repair, store, storeSettings, user } = schema;
+
+const codeParam = (c: Context<AppEnv>) => normalizeRepairCode(c.req.param("code") ?? "");
+const actorOf = (c: Context<AppEnv>): StaffActor => {
+  const me = c.get("user")!;
+  return { type: me.role === "tecnico" ? "tecnico" : "administrador", userId: me.id };
+};
+
+async function detail(db: Db, code: string) {
+  const found = await findRepair(db, eq(repair.code, code));
+  if (!found) throw new AppError(404, "NOT_FOUND", "No encontramos esa reparación.");
+  return toWorkshop(found);
+}
 
 async function options(db: Db): Promise<WorkshopOptions> {
   const [stores, technicians, [settings]] = await Promise.all([
@@ -22,4 +38,8 @@ async function options(db: Db): Promise<WorkshopOptions> {
 /** Taller (HU-66): solo técnico y administrador; el resto del panel sigue siendo solo del administrador. */
 export const workshopRoutes = new Hono<AppEnv>()
   .use(requireStaff(["tecnico", "administrador"]))
-  .get("/options", async (c) => c.json(await options(c.get("db"))));
+  .get("/options", async (c) => c.json(await options(c.get("db"))))
+  .post("/repairs/:code/status", zValidator("json", repairStatusSchema, validationHook), async (c) => {
+    await moveRepair(c.get("db"), codeParam(c), c.req.valid("json"), actorOf(c));
+    return c.json(await detail(c.get("db"), codeParam(c)));
+  });

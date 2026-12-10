@@ -139,15 +139,15 @@ todas las historias.
 
 ### Pruebas primero
 
-- [ ] T023 [US3] Prueba en `tests/api/workshop.test.ts`: transiciones válidas, 409 `INVALID_TRANSITION`, 409
+- [x] T023 [US3] Prueba en `tests/api/workshop.test.ts`: transiciones válidas, 409 `INVALID_TRANSITION`, 409
   `STALE_STATUS` si el estado cambió, rechazo de recepción como estado final y evento con autor, rol y nota
   (HU-63, FR-007 a FR-009, SC-003)
 
 ### Implementación
 
-- [ ] T024 [US3] `moveRepair` en `src/worker/services/repairs.ts` con `UPDATE` condicional y evento en la misma
+- [x] T024 [US3] `moveRepair` en `src/worker/services/repairs.ts` con `UPDATE` condicional y evento en la misma
   transacción (HU-63, RN-15)
-- [ ] T025 [US3] Ruta `POST /repairs/:code/status` en `src/worker/routes/workshop.ts` (HU-63)
+- [x] T025 [US3] Ruta `POST /repairs/:code/status` en `src/worker/routes/workshop.ts` (HU-63)
 - [x] T026 [US3] Componentes `src/web/components/repair/RepairTimeline.tsx` y
   `src/web/components/repair/RepairStatusBadge.tsx` con los tokens de color existentes (HU-63)
 

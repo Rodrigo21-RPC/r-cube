@@ -1,6 +1,6 @@
 import { and, asc, eq, sql, type SQL } from "drizzle-orm";
 import { schema, type Db } from "@db/client";
-import { amountDue, formatRepairCode } from "@shared/repair";
+import { amountDue, canMove, formatRepairCode, type RepairStatus } from "@shared/repair";
 import type { RepairRequestInput } from "@shared/schemas";
 import type { PublicRepair, RepairDetail, RepairEventDto, WorkshopRepair } from "@shared/types";
 import { AppError } from "../middleware";
@@ -134,4 +134,62 @@ export function toWorkshop(loaded: LoadedRepair): WorkshopRepair {
     customer: { name: owner.name, email: owner.email, phone: owner.phone ?? "", dni: row.ownerDni },
     technician,
   };
+}
+
+export type StaffActor = { type: "tecnico" | "administrador"; userId: string };
+export type RepairActorDb = StaffActor | { type: "cliente"; userId: string };
+
+const stale = (status: RepairStatus) =>
+  new AppError(409, "STALE_STATUS", "La reparación cambió mientras la mirabas. Revisa su estado actual.", undefined, { status });
+const invalid = () => new AppError(409, "INVALID_TRANSITION", "Ese cambio de estado no está permitido.");
+
+/**
+ * Cambia el estado con un UPDATE condicional (FR-009) y registra el evento en la misma transacción (FR-008).
+ * `set` agrega las columnas que acompañan al cambio.
+ */
+async function transition(
+  tx: Tx,
+  row: RepairRow,
+  to: RepairStatus,
+  actor: RepairActorDb,
+  opts: { note?: string | null; set?: Partial<typeof repair.$inferInsert> } = {},
+) {
+  const [updated] = await tx
+    .update(repair)
+    .set({ ...opts.set, status: to })
+    .where(and(eq(repair.id, row.id), eq(repair.status, row.status)))
+    .returning({ id: repair.id });
+  if (!updated) throw stale(row.status);
+  await tx.insert(repairEvent).values({
+    id: crypto.randomUUID(),
+    repairId: row.id,
+    fromStatus: row.status,
+    toStatus: to,
+    actorType: actor.type,
+    actorUserId: actor.userId,
+    note: opts.note || null,
+    createdAt: new Date(),
+  });
+}
+
+/** La reparación por su código, o 404. */
+export async function repairByCode(db: Tx, code: string): Promise<RepairRow> {
+  const [row] = await db.select().from(repair).where(eq(repair.code, code));
+  if (!row) throw new AppError(404, "NOT_FOUND", "No encontramos esa reparación.");
+  return row;
+}
+
+/** Cambio de estado hecho por el taller (HU-63, RN-15). La cotización y la decisión tienen su propia vía. */
+export async function moveRepair(
+  db: Db,
+  code: string,
+  input: { to: RepairStatus; expectedStatus: RepairStatus; note?: string },
+  actor: StaffActor,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    const row = await repairByCode(tx, code);
+    if (row.status !== input.expectedStatus) throw stale(row.status);
+    if (input.to === "quoted" || !canMove(row.status, input.to, "taller", row.quotedAt !== null)) throw invalid();
+    await transition(tx, row, input.to, actor, { note: input.note });
+  });
 }
