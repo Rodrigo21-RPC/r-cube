@@ -2,11 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import type { Notification, NotificationsSummary } from "@shared/types";
 import { expirePendingOrders } from "@worker/cron";
-import { api, ids, placeOrder, resetDb, rowsOf, signInAdmin, signUp, withDb } from "./helpers";
+import { api, cardPayment, ids, placeOrder, resetDb, rowsOf, signInAdmin, signUp, withDb } from "./helpers";
 
 let admin: Awaited<ReturnType<typeof signInAdmin>>;
 let u: Awaited<ReturnType<typeof signUp>>;
-const card = { method: "card", cardNumber: "4111111111111111", expMonth: 12, expYear: 2030, cvv: "123" };
 
 beforeEach(async () => {
   await resetDb();
@@ -60,7 +59,7 @@ describe("HU-53, FR-029: se avisa cuando el administrador o el sistema cambian e
   });
 
   it("HU-53: un cambio de estado que falla no deja aviso", async () => {
-    const { number } = await placeOrder(u.cookie, [{ productId: ids.p3 }], { payment: card });
+    const { number } = await placeOrder(u.cookie, [{ productId: ids.p3 }], { payment: await cardPayment(u.cookie) });
     const res = await status(number!, "shipped", "paid"); // paid → shipped no es una transición válida
     expect(res.status).toBe(409);
     const stale = await status(number!, "preparing", "pending_payment"); // el estado cambió mientras se revisaba
@@ -70,7 +69,7 @@ describe("HU-53, FR-029: se avisa cuando el administrador o el sistema cambian e
 
   it("HU-53: cada cliente recibe solo los avisos de sus pedidos", async () => {
     const other = await signUp();
-    await placeOrder(u.cookie, [{ productId: ids.p3 }], { payment: card });
+    await placeOrder(u.cookie, [{ productId: ids.p3 }], { payment: await cardPayment(u.cookie) });
     await status((await rowsOf(sql`select number from orders`))[0]!.number as string, "preparing", "paid");
     expect((await summary(other.cookie)).unread).toBe(0);
     expect((await summary()).unread).toBe(1);

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { registerCustomer } from "./admin-session";
+import { registerCustomer, confirmCode, fillGateway } from "./admin-session";
 
 const pick = (page: Page, value: string) => page.locator("label").filter({ hasText: new RegExp(`^${value}(Agotado)?$`) }).click();
 
@@ -49,12 +49,11 @@ test.describe("HU-44, HU-49, SC-001: variantes y cupones en la compra", () => {
     await expect(page.getByText(/Cupón/).first()).toBeVisible();
     await expect(page.getByText("BIENVENIDO10").first()).toBeVisible();
     await page.getByRole("radio", { name: "Recojo en tienda" }).check();
-    await page.getByRole("radio", { name: "Tarjeta" }).check();
-    await expect(page.getByRole("button", { name: /Confirmar pedido por S\/ 629\.10/ })).toBeVisible(); // 699.00 − 10 %
-    await page.getByLabel("Número de tarjeta").fill("4111 1111 1111 1111");
-    await page.getByLabel("Vencimiento (MM/AA)").fill("1230");
-    await page.getByLabel("CVV").fill("123");
-    await page.getByRole("button", { name: /Confirmar pedido/ }).click();
+    await page.getByRole("radio", { name: /Pago seguro/ }).check();
+    await page.getByRole("button", { name: "Continuar al pago seguro" }).click();
+    await expect(page.getByRole("dialog").getByRole("button", { name: /Pagar S\/ 629\.10/ })).toBeVisible(); // 699.00 − 10 %
+    await fillGateway(page);
+    await confirmCode(page);
     await expect(page).toHaveURL(/\/pedido\/RC-\d{6}\/confirmacion/);
     await expect(page.getByText(/64 GB · Gris/)).toBeVisible();
     await expect(page.getByText("Cupón BIENVENIDO10")).toBeVisible();

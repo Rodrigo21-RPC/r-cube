@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
+import { cardDetail } from "@shared/gateway";
 import { formatPEN } from "@shared/money";
 import { STATUS_LABEL, type OrderStatus } from "@shared/order-status";
 import { PAYMENT_LABEL } from "@shared/types";
@@ -119,7 +120,7 @@ export default function OrderDetail() {
           <Card><TotalsBox totals={o.totals} showShipping couponCode={o.couponCode} /></Card>
           <Card>
             <p className="text-xs uppercase tracking-wide text-muted">Pago</p>
-            <p>{PAYMENT_LABEL[o.payment.method]}{o.payment.cardLast4 ? ` terminada en ${o.payment.cardLast4}` : ""}</p>
+            <p>{PAYMENT_LABEL[o.payment.method]}{cardDetail(o.payment)}</p>
             {o.payment.operationCode && <p className="tabular text-sm text-muted">Operación {o.payment.operationCode}</p>}
           </Card>
         </div>

@@ -50,6 +50,13 @@
       "when": 1796946020785,
       "tag": "0006_correlativo_pedidos",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797000057351,
+      "tag": "0007_pasarela_pago",
+      "breakpoints": true
     }
   ]
 }

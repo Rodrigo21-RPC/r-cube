@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { registerCustomer, technicianCookies } from "./admin-session";
+import { registerCustomer, technicianCookies, confirmCode, fillGateway } from "./admin-session";
 
 /** Cambia el estado desde el detalle del taller y espera a verlo en la línea de tiempo. */
 async function workshopAction(page: Page, button: string, status: string) {
@@ -77,14 +77,12 @@ test.describe("HU-61 a HU-69: servicio técnico", () => {
     await workshopAction(tp, "Pasar a En reparación", "En reparación");
     await workshopAction(tp, "Marcar lista para recoger", "Lista para recoger");
 
-    // HU-67: pago con la tarjeta de prueba.
+    // HU-67, HU-76: pago en la pasarela y comprobante.
     await page.reload();
-    await page.getByLabel("Número de tarjeta").fill("4111 1111 1111 1111");
-    await page.getByLabel("Mes").fill("12");
-    await page.getByLabel("Año").fill("2030");
-    await page.getByLabel("CVV").fill("123");
     await page.getByRole("button", { name: /^Pagar S\// }).click();
-    await expect(page.getByText(/Pagado con tarjeta terminada en 1111/)).toBeVisible();
+    await fillGateway(page);
+    await confirmCode(page);
+    await expect(page.getByText(/Pagado con tarjeta · Visa •••• 6176/)).toBeVisible();
 
     // HU-68: entrega con garantía de 90 días.
     await tp.reload();

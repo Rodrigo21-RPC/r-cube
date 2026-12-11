@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import type { OrderDetail, OrderSummary } from "@shared/types";
-import { api, ids, resetDb, signUp, withDb } from "./helpers";
+import { api, cardPayment, ids, resetDb, signUp, withDb } from "./helpers";
 
 beforeEach(resetDb);
 
@@ -45,10 +45,10 @@ describe("HU-22: lista de mis pedidos", () => {
 describe("HU-23: detalle con línea de tiempo", () => {
   it("HU-23: muestra productos, montos, pago, entrega y eventos", async () => {
     const u = await signUp();
-    const o = await buy(u.cookie, ids.p10, 1, { method: "card", cardNumber: "4111111111111111", expMonth: 12, expYear: 2030, cvv: "123" });
+    const o = await buy(u.cookie, ids.p10, 1, await cardPayment(u.cookie));
     const d = (await (await api(`/orders/${o.number}`, { cookie: u.cookie })).json()) as OrderDetail;
     expect(d.items[0]).toMatchObject({ name: "iPhone 15 Pro", quantity: 1, unitPriceCents: 499900 });
-    expect(d.payment).toMatchObject({ method: "card", cardLast4: "1111" });
+    expect(d.payment).toMatchObject({ method: "card", cardLast4: "6176" });
     expect(d.events).toEqual([expect.objectContaining({ fromStatus: null, toStatus: "paid", actor: "cliente" })]);
     expect(d.canCancel).toBe(true);
   });

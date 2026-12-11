@@ -16,6 +16,7 @@ import { adminRoutes } from "./routes/admin";
 import { workshopRoutes } from "./routes/workshop";
 import { repairRoutes } from "./routes/repairs";
 import { mediaRoutes } from "./routes/media";
+import { paymentGatewayRoutes } from "./routes/payments";
 import { expirePendingOrders } from "./cron";
 
 const app = new Hono<AppEnv>().basePath("/api");
@@ -38,6 +39,7 @@ app
   .route("/notifications", notificationRoutes)
   .route("/cart", cartRoutes)
   .route("/checkout", checkoutRoutes)
+  .route("/payments", paymentGatewayRoutes)
   .route("/orders", orderRoutes)
   .route("/admin", adminRoutes)
   .route("/workshop", workshopRoutes)

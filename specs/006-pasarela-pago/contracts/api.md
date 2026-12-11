@@ -22,7 +22,7 @@ Yape de la pasarela: `{ method: "yape_plin", phone, operationCode }` con celular
 
 ## POST /api/repairs/:code/pay
 
-Entrada: `{ intentId, code }`. Mismos errores; `CONT` responde 402 `PAYMENT_PENDING` sin registrar nada.
+Entrada: `{ intentId, code }`. Mismos errores; `CONT` responde 402 `CARD_PENDING` sin registrar nada.
 
 ## Detalle de pedido y de reparación
 

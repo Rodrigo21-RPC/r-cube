@@ -1,3 +1,4 @@
+import type { CardBrand } from "./gateway";
 /** Tipos de respuesta de la API (contracts/api.md), compartidos por el Worker y la web. */
 import type { CouponErrorCode } from "./coupon";
 import type { OrderStatus, DeliveryMethod } from "./order-status";
@@ -163,7 +164,16 @@ export interface OrderDetail extends OrderSummary {
   }[];
   couponCode: string | null;
   totals: Required<Totals>;
-  payment: { method: PaymentMethodCode; status: string; cardLast4: string | null; operationCode: string | null };
+  payment: {
+    method: PaymentMethodCode;
+    status: string;
+    cardLast4: string | null;
+    operationCode: string | null;
+    cardBrand: CardBrand | null;
+    installments: number | null;
+    operationNumber: string | null;
+    paidAt: string | null;
+  };
   events: OrderEventDto[];
   canCancel: boolean;
 }
@@ -323,7 +333,15 @@ export interface PublicRepair {
 export interface RepairDetail extends PublicRepair {
   issue: string;
   accessories: string;
-  payment: { method: "card" | "local"; amountCents: number; cardLast4: string | null; paidAt: string } | null;
+  payment: {
+    method: "card" | "local";
+    amountCents: number;
+    cardLast4: string | null;
+    paidAt: string;
+    cardBrand: CardBrand | null;
+    installments: number | null;
+    operationNumber: string | null;
+  } | null;
   deliveredAt: string | null;
 }
 

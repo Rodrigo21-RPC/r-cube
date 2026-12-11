@@ -3,21 +3,20 @@ import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { schema, type Db } from "@db/client";
+import { holderResult } from "@shared/gateway";
 import { normalizeRepairCode } from "@shared/repair";
 import { repairLookupSchema, repairRequestSchema } from "@shared/schemas";
 import type { RepairOptions, RepairSummary } from "@shared/types";
 import { AppError, requireCustomer, validationHook, type AppEnv } from "../middleware";
 import { allowAttempt } from "../services/rate-limit";
 import { createRepair, decideRepair, findRepair, payRepair, toDetail, toPublic } from "../services/repairs";
-import { simulateCard } from "../services/payments";
+import { verifyIntent } from "../services/payment-intents";
 
 const { repair, store, storeSettings } = schema;
 
-const cardBody = z.object({
-  cardNumber: z.string().max(30),
-  expMonth: z.number({ error: "Escribe el mes." }).int(),
-  expYear: z.number({ error: "Escribe el año." }).int(),
-  cvv: z.string().max(4),
+const payBody = z.object({
+  intentId: z.string({ error: "Vuelve a escribir tu tarjeta." }).min(1).max(60),
+  code: z.string({ error: "Escribe el código de verificación." }).regex(/^\d{6}$/, "El código tiene 6 dígitos."),
 });
 
 /** Consultas sin sesión permitidas por dirección y por minuto (FR-006). */
@@ -81,15 +80,15 @@ export const repairRoutes = new Hono<AppEnv>()
     await decideRepair(db, row, c.req.valid("json").approve, userId);
     return c.json(toDetail(await ownRepair(db, userId, row.code)));
   })
-  /** Pago en línea con la tarjeta de prueba de la tienda (HU-67, HU-16). */
-  .post("/:code/pay", requireCustomer, zValidator("json", cardBody, validationHook), async (c) => {
+  /** Pago en línea de una reparación con la pasarela de prueba (HU-67, HU-76). */
+  .post("/:code/pay", requireCustomer, zValidator("json", payBody, validationHook), async (c) => {
     const db = c.get("db");
     const userId = c.get("user")!.id;
     const { row } = await ownRepair(db, userId, c.req.param("code"));
     const body = c.req.valid("json");
-    const result = simulateCard({ number: body.cardNumber, expMonth: body.expMonth, expYear: body.expYear, cvv: body.cvv });
-    if (result.status === "invalid") throw new AppError(400, "VALIDATION", result.message, { [result.field]: result.message });
-    if (result.status !== "approved") throw new AppError(402, "CARD_REJECTED", result.message);
-    await payRepair(db, row, "card", result.last4);
+    const intent = await verifyIntent(db, userId, { purpose: "repair", repairId: row.id }, body.intentId, body.code);
+    if (holderResult(intent.holder).outcome !== "approved")
+      throw new AppError(402, "CARD_PENDING", "El pago quedó pendiente y no se registró. Intenta con otra tarjeta o paga en el local.");
+    await payRepair(db, row, "card", intent);
     return c.json(toDetail(await ownRepair(db, userId, row.code)));
   });

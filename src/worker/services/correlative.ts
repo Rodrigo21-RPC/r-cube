@@ -6,7 +6,7 @@ import type { Tx } from "./stock";
 const { correlative } = schema;
 
 /** Número siguiente de una serie, sin saltos: la fila queda bloqueada hasta el commit (principio VII). */
-export async function nextNumber(tx: Tx, name: "order" | "repair"): Promise<number> {
+export async function nextNumber(tx: Tx, name: "order" | "repair" | "operation"): Promise<number> {
   const [row] = await tx
     .update(correlative)
     .set({ lastValue: sql`${correlative.lastValue} + 1` })
@@ -15,3 +15,6 @@ export async function nextNumber(tx: Tx, name: "order" | "repair"): Promise<numb
   if (!row) throw new AppError(503, "NOT_CONFIGURED", "La tienda aún no está configurada.");
   return row.value;
 }
+
+/** Número de operación del comprobante: OP-000001 (HU-76). */
+export const operationNumber = async (tx: Tx) => `OP-${String(await nextNumber(tx, "operation")).padStart(6, "0")}`;

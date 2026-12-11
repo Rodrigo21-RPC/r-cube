@@ -4,7 +4,8 @@ import { amountDue, canMove, formatRepairCode, warrantyUntil, type RepairStatus 
 import type { RepairQuoteInput, RepairRequestInput } from "@shared/schemas";
 import type { PublicRepair, RepairDetail, RepairEventDto, WorkshopRepair } from "@shared/types";
 import { AppError } from "../middleware";
-import { nextNumber } from "./correlative";
+import { nextNumber, operationNumber } from "./correlative";
+import { consumeIntent, type PaymentIntent } from "./payment-intents";
 import { notifyRepairStatus } from "./notifications";
 import { applyStockChange, type Tx } from "./stock";
 
@@ -112,7 +113,7 @@ export function toDetail(loaded: LoadedRepair): RepairDetail {
     timeline: base.timeline.map((t, i) => ({ ...t, author: events[i]!.author })),
     issue: row.issue,
     accessories: row.accessories,
-    payment: row.paidAt ? { method: row.payMethod!, amountCents: row.paidCents, cardLast4: row.cardLast4, paidAt: row.paidAt.toISOString() } : null,
+    payment: row.paidAt ? { method: row.payMethod!, amountCents: row.paidCents, cardLast4: row.cardLast4, paidAt: row.paidAt.toISOString(), cardBrand: row.cardBrand, installments: row.installments, operationNumber: row.operationNumber } : null,
     deliveredAt: row.deliveredAt?.toISOString() ?? null,
   };
 }
@@ -263,7 +264,7 @@ export async function decideRepair(db: Db, row: RepairRow, approve: boolean, use
 }
 
 /** Lo que corresponde cobrar según la decisión del cliente (FR-014). */
-const pendingCents = (r: RepairRow) =>
+export const pendingCents = (r: RepairRow) =>
   amountDue({ totalCents: r.totalCents, diagnosisFeeCents: r.diagnosisFeeCents, quoted: r.quotedAt !== null, approved: r.approved });
 
 const nothingToPay = () => new AppError(409, "NOTHING_TO_PAY", "Esta reparación no tiene un pago pendiente.");
@@ -272,13 +273,21 @@ const nothingToPay = () => new AppError(409, "NOTHING_TO_PAY", "Esta reparación
  * Registra el pago de una reparación lista (HU-67). El UPDATE condicional deja un solo pago aunque el cliente
  * pague en línea mientras el personal cobra en el local.
  */
-export async function payRepair(db: Db, row: RepairRow, method: "card" | "local", cardLast4: string | null = null): Promise<void> {
+export async function payRepair(db: Db, row: RepairRow, method: "card" | "local", card?: PaymentIntent): Promise<void> {
   const cents = pendingCents(row);
   if (row.status !== "ready" || row.paidAt !== null || cents <= 0) throw nothingToPay();
-  const [updated] = await db
-    .update(repair)
-    .set({ paidAt: new Date(), paidCents: cents, payMethod: method, cardLast4 })
-    .where(and(eq(repair.id, row.id), eq(repair.status, "ready"), isNull(repair.paidAt)))
-    .returning({ id: repair.id });
-  if (!updated) throw nothingToPay();
+  await db.transaction(async (tx) => {
+    // Verificación, número de operación y cobro juntos: si algo falla no queda nada (principio VII).
+    if (card) await consumeIntent(tx, card.id);
+    const [updated] = await tx
+      .update(repair)
+      .set({
+        paidAt: new Date(), paidCents: cents, payMethod: method, cardLast4: card?.last4 ?? null,
+        cardBrand: card?.brand ?? null, installments: card?.installments ?? null,
+        operationNumber: card ? await operationNumber(tx) : null,
+      })
+      .where(and(eq(repair.id, row.id), eq(repair.status, "ready"), isNull(repair.paidAt)))
+      .returning({ id: repair.id });
+    if (!updated) throw nothingToPay();
+  });
 }

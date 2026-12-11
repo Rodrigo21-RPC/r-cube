@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import type { AdminOrderDetail, AdminOrderRow, Page } from "@shared/admin-types";
 import { limaToday } from "@shared/coupon";
-import { api, ids, resetDb, rowsOf, signInAdmin, signUp, withDb } from "../helpers";
+import { api, cardPayment, ids, resetDb, rowsOf, signInAdmin, signUp, withDb } from "../helpers";
 
 let admin: Awaited<ReturnType<typeof signInAdmin>>;
 let numbers: { pickup: string; delivery: string; pending: string };
@@ -11,11 +11,12 @@ async function buy(cookie: string, delivery: Record<string, unknown>, payment: R
   await api(`/cart/items/${ids.p10}`, { method: "PUT", cookie, json: { quantity: 1 } });
   const cart = (await (await api("/cart", { cookie })).json()) as { totals: { totalCents: number } };
   const extra = delivery.method === "delivery" ? 1500 : 0;
-  const res = await api("/checkout/orders", { method: "POST", cookie, json: { delivery, payment, expectedTotalCents: cart.totals.totalCents + extra } });
+  const res = await api("/checkout/orders", { method: "POST", cookie, json: { delivery, payment: payment === card ? await cardPayment(cookie) : payment, expectedTotalCents: cart.totals.totalCents + extra } });
   return ((await res.json()) as { order: { number: string } }).order.number;
 }
 
-const card = { method: "card", cardNumber: "4111111111111111", expMonth: 12, expYear: 2030, cvv: "123" };
+/** Marca de «pagar con tarjeta»: `buy` la cambia por una verificación real de la pasarela. */
+const card = { method: "card" };
 const delivery = { method: "delivery", zoneId: ids.zone, name: "Ana Pérez", phone: "987654321", address: "Av. Larco 743", district: "Miraflores" };
 
 beforeEach(async () => {

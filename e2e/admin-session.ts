@@ -66,7 +66,7 @@ export async function buyByApi(page: Page, productId: string, opts: { variantId?
   const res = await page.request.post("/api/checkout/orders", {
     data: {
       delivery: { method: "pickup" },
-      payment: { method: "card", cardNumber: "4111111111111111", expMonth: 12, expYear: 2030, cvv: "123" },
+      payment: await cardByApi(page),
       expectedTotalCents: cart.totals.totalCents,
     },
   });
@@ -94,4 +94,33 @@ export function technicianCookies(browser: Browser): Promise<Cookies> {
     await page.getByRole("button", { name: "Ingresar al panel" }).click();
     await expect(page.getByRole("heading", { name: "Reparaciones", exact: true })).toBeVisible();
   });
+}
+
+/** Pasa la tarjeta de prueba por la pasarela con la sesión de `page` y devuelve el pago listo (HU-74). */
+export async function cardByApi(page: Page) {
+  const res = await page.request.post("/api/payments/card", {
+    data: { number: "4009175332806176", holder: "APRO", expMonth: 11, expYear: 2030, cvv: "123", documentType: "DNI", document: "70112233", installments: 1 },
+  });
+  expect(res.status(), await res.text()).toBe(201);
+  const { intentId, testCode } = (await res.json()) as { intentId: string; testCode: string };
+  return { method: "card", intentId, code: testCode };
+}
+
+/** Escribe la tarjeta en el diálogo «Pago seguro» y la envía (HU-70). */
+export async function fillGateway(page: Page, { number = "4009 1753 3280 6176", holder = "APRO" } = {}) {
+  const dialog = page.getByRole("dialog", { name: "Pago seguro" });
+  await dialog.getByLabel("Número de tarjeta").fill(number);
+  await dialog.getByLabel("Nombre del titular").fill(holder);
+  await dialog.getByLabel("Vencimiento (MM/AA)").fill("1130");
+  await dialog.getByLabel("CVV").fill("123");
+  await dialog.getByLabel("Número de documento").fill("70112233");
+  await dialog.getByRole("button", { name: /^Pagar S\// }).click();
+}
+
+/** Escribe el código que muestra la pantalla de prueba y confirma (HU-74). */
+export async function confirmCode(page: Page) {
+  const dialog = page.getByRole("dialog", { name: "Pago seguro" });
+  const code = await dialog.getByTestId("codigo-prueba").innerText();
+  await dialog.getByLabel("Código de verificación").fill(code);
+  await dialog.getByRole("button", { name: "Confirmar pago" }).click();
 }

@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Building2, CreditCard, MessageCircle, ShieldCheck, Smartphone, Store, Truck } from "lucide-react";
 import { formatPEN, orderTotals } from "@shared/money";
-import { isValidLuhn, onlyDigits } from "@shared/luhn";
 import { PAYMENT_LABEL, type CheckoutOptions, type OrderDetail, type PaymentMethodCode } from "@shared/types";
 import { apiFetch, ApiError, queryClient } from "@web/api";
 import { useSession } from "@web/auth";
@@ -12,6 +11,7 @@ import { useCart } from "@web/cart/useCart";
 import { useTitle } from "@web/hooks/useTitle";
 import { EmptyState, ErrorState, LoadingBlock } from "@web/components/States";
 import { CouponBox } from "@web/components/CouponBox";
+import { SecurePayment, type GatewayPayment } from "@web/components/SecurePayment";
 import { TotalsBox } from "@web/components/TotalsBox";
 import { Button } from "@web/components/ui/button";
 import { Field, Input, Select } from "@web/components/ui/form";
@@ -66,7 +66,7 @@ function CheckoutForm({
   const [addressChoice, setAddressChoice] = useState(o.addresses.find((a) => a.isDefault)?.id ?? "otra");
   const manual = addressChoice === "otra";
   const [pay, setPay] = useState<PaymentMethodCode | null>(o.methods[0] ?? null);
-  const [card, setCard] = useState({ number: "", expiry: "", cvv: "" });
+  const [gateway, setGateway] = useState(false);
   const [operationCode, setOperationCode] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -92,19 +92,48 @@ function CheckoutForm({
       }
     }
     if (!pay) e["payment.method"] = "Elige un método de pago.";
-    if (pay === "card") {
-      if (!isValidLuhn(card.number)) e["payment.cardNumber"] = "El número de tarjeta no es válido.";
-      const m = card.expiry.match(/^(\d{2})\/(\d{2})$/);
-      const now = new Date();
-      const month = m ? Number(m[1]) : 0;
-      const year = m ? 2000 + Number(m[2]) : 0;
-      if (!m || month < 1 || month > 12 || year * 12 + month - 1 < now.getFullYear() * 12 + now.getMonth())
-        e["payment.expiry"] = "Usa el formato MM/AA y una fecha no vencida.";
-      if (!/^\d{3}$/.test(card.cvv)) e["payment.cvv"] = "El CVV tiene 3 dígitos.";
-    }
     if (pay === "yape_plin" && !/^\d{6,12}$/.test(operationCode.trim()))
       e["payment.operationCode"] = "El código de operación tiene de 6 a 12 dígitos.";
     return e;
+  }
+
+  /** Crea el pedido; los errores los resuelve `fail`, también los que vengan de la pasarela. */
+  async function place(payment: GatewayPayment | { method: PaymentMethodCode; operationCode?: string }) {
+    const delivery =
+      method === "pickup" ? { method } : manual ? { method, ...addr } : { method, zoneId: addr.zoneId, addressId: addressChoice };
+    const res = await apiFetch<{ order: OrderDetail; whatsappUrl?: string }>("/checkout/orders", {
+      method: "POST",
+      json: { delivery, payment, expectedTotalCents: totals.totalCents, ...(quote.coupon ? { couponCode: quote.coupon.code } : {}) },
+    });
+    await queryClient.invalidateQueries({ queryKey: ["cart"] });
+    if (res.whatsappUrl) {
+      try {
+        sessionStorage.setItem(`wa-${res.order.number}`, res.whatsappUrl);
+      } catch {
+        // Sin almacenamiento: el botón de la confirmación usa el estado de la navegación.
+      }
+      window.open(res.whatsappUrl, "_blank", "noopener");
+    }
+    navigate(`/pedido/${res.order.number}/confirmacion`, { state: { whatsappUrl: res.whatsappUrl }, replace: true });
+  }
+
+  async function fail(x: unknown) {
+    setGateway(false);
+    if (!(x instanceof ApiError)) return setFormError("No pudimos completar el pedido. Intenta de nuevo.");
+    if (x.code === "STOCK") {
+      toast.error(x.message);
+      navigate("/carrito");
+      return;
+    }
+    if (x.code === "PRICE_CHANGED") await cart.quote.refetch();
+    // El cupón dejó de valer entre el carrito y el pago: se explica y se puede continuar sin cupón (HU-49).
+    if (x.code.startsWith("COUPON_")) {
+      setFormError(`${x.message}. Puedes quitar el cupón y continuar con tu pedido.`);
+      await cart.quote.refetch();
+      return;
+    }
+    setErrors(x.fields);
+    setFormError(x.message);
   }
 
   async function submit(ev: FormEvent) {
@@ -116,56 +145,25 @@ function CheckoutForm({
       requestAnimationFrame(() => document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
       return;
     }
-    const [mm, yy] = card.expiry.split("/");
+    if (pay === "card") return setGateway(true);
     const payment =
-      pay === "card"
-        ? { method: "card", cardNumber: onlyDigits(card.number), expMonth: Number(mm), expYear: 2000 + Number(yy), cvv: card.cvv }
-        : pay === "yape_plin"
-          ? { method: pay, operationCode: operationCode.trim() }
-          : pay === "transfer"
-            ? { method: pay, operationCode: operationCode.trim() || undefined }
-            : { method: pay };
-    const delivery =
-      method === "pickup" ? { method } : manual ? { method, ...addr } : { method, zoneId: addr.zoneId, addressId: addressChoice };
+      pay === "yape_plin"
+        ? { method: pay, operationCode: operationCode.trim() }
+        : pay === "transfer"
+          ? { method: pay, operationCode: operationCode.trim() || undefined }
+          : { method: pay! };
     setSending(true);
     try {
-      const res = await apiFetch<{ order: OrderDetail; whatsappUrl?: string }>("/checkout/orders", {
-        method: "POST",
-        json: { delivery, payment, expectedTotalCents: totals.totalCents, ...(quote.coupon ? { couponCode: quote.coupon.code } : {}) },
-      });
-      await queryClient.invalidateQueries({ queryKey: ["cart"] });
-      if (res.whatsappUrl) {
-        try {
-          sessionStorage.setItem(`wa-${res.order.number}`, res.whatsappUrl);
-        } catch {
-          // Sin almacenamiento: el botón de la confirmación usa el estado de la navegación.
-        }
-        window.open(res.whatsappUrl, "_blank", "noopener");
-      }
-      navigate(`/pedido/${res.order.number}/confirmacion`, { state: { whatsappUrl: res.whatsappUrl }, replace: true });
+      await place(payment);
     } catch (x) {
-      if (x instanceof ApiError) {
-        if (x.code === "STOCK") {
-          toast.error(x.message);
-          navigate("/carrito");
-          return;
-        }
-        if (x.code === "PRICE_CHANGED") await cart.quote.refetch();
-        // El cupón dejó de valer entre el carrito y el pago: se explica y se puede continuar sin cupón (HU-49).
-        if (x.code.startsWith("COUPON_")) {
-          setFormError(`${x.message}. Puedes quitar el cupón y continuar con tu pedido.`);
-          await cart.quote.refetch();
-          return;
-        }
-        setErrors(x.fields);
-        setFormError(x.message);
-      } else setFormError("No pudimos completar el pedido. Intenta de nuevo.");
+      await fail(x);
     } finally {
       setSending(false);
     }
   }
 
   return (
+    <>
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <h1 className="text-[28px] font-semibold tracking-tight">Pagar</h1>
       {formError && (
@@ -266,7 +264,7 @@ function CheckoutForm({
                     <label key={m} className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-4 ${pay === m ? "border-accent" : "border-border"}`}>
                       <input type="radio" name="pago" className="size-4 accent-[var(--accent)]" checked={pay === m} onChange={() => { setPay(m); setOperationCode(""); }} />
                       <Icon aria-hidden className="size-5" />
-                      <span className="font-medium">{PAYMENT_LABEL[m]}</span>
+                      <span className="font-medium">{m !== "card" ? PAYMENT_LABEL[m] : o.methods.includes("yape_plin") ? "Pago seguro (tarjeta o Yape)" : "Pago seguro (tarjeta)"}</span>
                     </label>
                   );
                 })}
@@ -274,25 +272,9 @@ function CheckoutForm({
               {err("payment.method") && <p role="alert" className="text-sm text-danger">{err("payment.method")}</p>}
 
               {pay === "card" && (
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="sm:col-span-3">
-                    <Field label="Número de tarjeta" hint="Prueba: 4111 1111 1111 1111 aprueba; 4000 0000 0000 0002 rechaza" error={err("payment.cardNumber")}>
-                      {(p) => <Input {...p} inputMode="numeric" autoComplete="cc-number" placeholder="0000 0000 0000 0000" value={card.number} onChange={(e) => setCard({ ...card, number: e.target.value.replace(/[^\d ]/g, "").slice(0, 23) })} />}
-                    </Field>
-                  </div>
-                  <Field label="Vencimiento (MM/AA)" error={err("payment.expiry")}>
-                    {(p) => (
-                      <Input {...p} inputMode="numeric" autoComplete="cc-exp" placeholder="MM/AA" value={card.expiry}
-                        onChange={(e) => {
-                          const d = e.target.value.replace(/\D/g, "").slice(0, 4);
-                          setCard({ ...card, expiry: d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d });
-                        }} />
-                    )}
-                  </Field>
-                  <Field label="CVV" error={err("payment.cvv")}>
-                    {(p) => <Input {...p} inputMode="numeric" autoComplete="cc-csc" type="password" placeholder="123" value={card.cvv} onChange={(e) => setCard({ ...card, cvv: e.target.value.replace(/\D/g, "").slice(0, 3) })} />}
-                  </Field>
-                </div>
+                <p className="text-[15px] text-muted">
+                  Al continuar se abre «Pago seguro» para pagar con tu tarjeta{o.methods.includes("yape_plin") ? " o con Yape" : ""}.
+                </p>
               )}
               {pay === "yape_plin" && (
                 <div className="grid gap-4 sm:grid-cols-[180px_1fr] sm:items-start">
@@ -343,11 +325,16 @@ function CheckoutForm({
           <CouponBox quote={quote} signedIn busy={sending} />
           <TotalsBox totals={totals} showShipping couponCode={quote.coupon?.code} />
           <Button type="submit" size="lg" disabled={sending || !pay}>
-            {sending ? "Procesando…" : pay === "whatsapp" ? "Coordinar por WhatsApp" : `Confirmar pedido por ${formatPEN(totals.totalCents)}`}
+            {sending ? "Procesando…" : pay === "whatsapp" ? "Coordinar por WhatsApp" : pay === "card" ? "Continuar al pago seguro" : `Confirmar pedido por ${formatPEN(totals.totalCents)}`}
           </Button>
           <Link to="/carrito" className="text-center text-sm text-accent hover:underline">Volver al carrito</Link>
         </Card>
       </div>
     </form>
+    {/* Fuera del formulario: el envío de la pasarela no debe subir al del checkout. */}
+    {gateway && (
+      <SecurePayment amountCents={totals.totalCents} allowYape={o.methods.includes("yape_plin")} onClose={() => setGateway(false)} onConfirm={place} onFail={fail} />
+    )}
+    </>
   );
 }

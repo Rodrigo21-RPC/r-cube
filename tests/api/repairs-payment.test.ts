@@ -1,12 +1,21 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { warrantyUntil } from "@shared/repair";
-import { api, resetDb, rowsOf, signInTechnician, signUp, withDb } from "./helpers";
+import { api, cardPayment, resetDb, rowsOf, signInTechnician, signUp, withDb } from "./helpers";
 import { decide, errorCode, move, newRepair, quote, repairRow, toDiagnosing } from "./repair-flow";
 
-const card = { cardNumber: "4111111111111111", expMonth: 12, expYear: 2030, cvv: "123" };
-const pay = (cookie: string, code: string, over: Partial<typeof card> = {}) =>
-  api(`/repairs/${code}/pay`, { method: "POST", cookie, json: { ...card, ...over } });
+const confirm = (cookie: string, code: string, body: { intentId: string; code: string }) =>
+  api(`/repairs/${code}/pay`, { method: "POST", cookie, json: { intentId: body.intentId, code: body.code } });
+/** Pasa la tarjeta por la pasarela para esa reparación y confirma el pago. */
+const pay = async (cookie: string, code: string, over: Record<string, unknown> = {}) =>
+  confirm(cookie, code, await cardPayment(cookie, { repairCode: code, ...over }));
+/** Solo el primer paso, para los casos que la pasarela rechaza antes de la verificación. */
+const gateway = (cookie: string, code: string, over: Record<string, unknown> = {}) =>
+  api("/payments/card", {
+    method: "POST",
+    cookie,
+    json: { repairCode: code, number: "4009175332806176", holder: "APRO", expMonth: 11, expYear: 2030, cvv: "123", documentType: "DNI", document: "70112233", installments: 1, ...over },
+  });
 const collect = (cookie: string, code: string) => api(`/workshop/repairs/${code}/collect`, { method: "POST", cookie, json: {} });
 
 let technician: string;
@@ -30,23 +39,27 @@ beforeEach(async () => {
 });
 
 describe("HU-67: pagar la reparación", () => {
-  it("HU-67: paga en línea con la tarjeta de prueba y guarda solo 4 dígitos", async () => {
+  it("HU-67, HU-76: paga en línea con la pasarela y guarda el comprobante con solo 4 dígitos", async () => {
     const { code, owner } = await ready();
-    const res = await pay(owner, code);
+    const res = await pay(owner, code, { installments: 6 });
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ paid: true, payment: { method: "card", amountCents: 8000, cardLast4: "1111" } });
+    expect(await res.json()).toMatchObject({
+      paid: true,
+      payment: { method: "card", amountCents: 8000, cardBrand: "visa", cardLast4: "6176", installments: 6, operationNumber: "OP-000001" },
+    });
     const text = JSON.stringify(await rowsOf(sql`select * from repair`));
-    expect(text).not.toContain("4111111111111111");
+    expect(text).not.toContain("4009175332806176");
     expect(text).not.toContain('"123"');
   });
 
-  it("HU-67: la tarjeta rechazada o mal escrita no registra el pago", async () => {
+  it("HU-67, HU-72: rechazada, pendiente o mal escrita no registra el pago", async () => {
     const { code, owner } = await ready();
-    const rejected = await pay(owner, code, { cardNumber: "4000000000000002" });
+    const rejected = await pay(owner, code, { holder: "FUND" });
     expect(rejected.status).toBe(402);
     expect(await errorCode(rejected)).toBe("CARD_REJECTED");
-    for (const [over, field] of [[{ cardNumber: "1234" }, "cardNumber"], [{ expYear: 2001 }, "expiry"], [{ cvv: "1" }, "cvv"]] as const) {
-      const res = await pay(owner, code, over);
+    expect(await errorCode(await pay(owner, code, { holder: "CONT" }))).toBe("CARD_PENDING");
+    for (const [over, field] of [[{ number: "1234" }, "number"], [{ expYear: 2001 }, "expMonth"], [{ cvv: "1" }, "cvv"]] as const) {
+      const res = await gateway(owner, code, over);
       expect(res.status, field).toBe(400);
       expect(((await res.json()) as { error: { fields: Record<string, string> } }).error.fields[field]).toBeDefined();
     }
@@ -55,11 +68,11 @@ describe("HU-67: pagar la reparación", () => {
 
   it("HU-67: solo se paga cuando está lista, una vez, y solo el dueño", async () => {
     const { code, customer } = await newRepair();
-    expect(await errorCode(await pay(customer.cookie, code))).toBe("NOTHING_TO_PAY");
+    expect(await errorCode(await gateway(customer.cookie, code))).toBe("NOTHING_TO_PAY");
     const other = await ready();
-    expect((await pay((await signUp()).cookie, other.code)).status).toBe(404);
+    expect((await gateway((await signUp()).cookie, other.code)).status).toBe(404);
     await pay(other.owner, other.code);
-    const again = await pay(other.owner, other.code);
+    const again = await gateway(other.owner, other.code);
     expect(again.status).toBe(409);
     expect(await errorCode(again)).toBe("NOTHING_TO_PAY");
   });
@@ -76,14 +89,15 @@ describe("HU-67: pagar la reparación", () => {
 
   it("HU-67: dos cobros a la vez dejan un solo pago", async () => {
     const { code, owner } = await ready();
-    const results = await Promise.all([pay(owner, code), collect(technician, code)]);
+    const intent = await cardPayment(owner, { repairCode: code });
+    const results = await Promise.all([confirm(owner, code, intent), collect(technician, code)]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
   });
 
   it("HU-67: si rechazó y el diagnóstico es S/ 0.00 no hay nada que pagar", async () => {
     await withDb((db) => db.execute(sql`update store_settings set diagnosis_fee_cents = 0`));
     const { code, owner } = await ready(false);
-    expect(await errorCode(await pay(owner, code))).toBe("NOTHING_TO_PAY");
+    expect(await errorCode(await gateway(owner, code))).toBe("NOTHING_TO_PAY");
     expect((await move(technician, code, "ready", "delivered")).status).toBe(200);
   });
 });

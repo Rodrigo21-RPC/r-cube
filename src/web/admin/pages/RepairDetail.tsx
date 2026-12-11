@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
+import { cardDetail } from "@shared/gateway";
 import { formatPEN } from "@shared/money";
 import { deviceTypeLabel, nextStatuses, type RepairStatus } from "@shared/repair";
 import type { WorkshopOptions, WorkshopRepair } from "@shared/types";
@@ -151,7 +152,7 @@ export default function RepairDetail() {
             )}
             {r.payment && (
               <p className="text-success">
-                Pagado {formatPEN(r.payment.amountCents)} {r.payment.method === "card" ? `con tarjeta terminada en ${r.payment.cardLast4}` : "en el local"}.
+                Pagado {formatPEN(r.payment.amountCents)} {r.payment.method === "card" ? `con tarjeta${cardDetail(r.payment)}` : "en el local"}.
               </p>
             )}
             {r.warrantyUntil && <p>Garantía hasta el {formatDay(r.warrantyUntil)}.</p>}

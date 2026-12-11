@@ -1,14 +1,16 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { schema, type Db } from "@db/client";
 import { couponDiscount } from "@shared/coupon";
+import type { CardBrand } from "@shared/gateway";
 import { orderTotals } from "@shared/money";
 import { CANCELLABLE_BY_CUSTOMER, type OrderStatus } from "@shared/order-status";
 import type { OrderDetail, PaymentMethodCode } from "@shared/types";
 import { AppError } from "../middleware";
 import { applyStockChange, recordMovement, type Tx } from "./stock";
 import { couponAppError, couponProblem, redeemCoupon, releaseCoupon } from "./coupons";
-import { nextNumber } from "./correlative";
+import { nextNumber, operationNumber } from "./correlative";
 import { notifyOrderStatus } from "./notifications";
+import { consumeIntent } from "./payment-intents";
 import { lockProduct, syncProductFromVariants } from "./variants";
 
 const { orders, orderItem, payment, orderEvent, product, productVariant, cartItem, deliveryZone, storeSettings, coupon } = schema;
@@ -30,7 +32,14 @@ export interface NewOrder {
   delivery:
     | { method: "pickup" }
     | { method: "delivery"; zoneId: string; shippingCents: number; name: string; phone: string; address: string; district: string; reference?: string };
-  payment: { method: PaymentMethodCode; status: "approved" | "pending"; cardLast4?: string; operationCode?: string };
+  payment: {
+    method: PaymentMethodCode;
+    status: "approved" | "pending";
+    cardLast4?: string;
+    operationCode?: string;
+    /** Solo con tarjeta: la verificación se consume en la misma transacción (HU-74, HU-76). */
+    card?: { intentId: string; brand: CardBrand; installments: number };
+  };
   /** Cupón ya validado al cotizar; se vuelve a validar y canjear dentro de la transacción (FR-023). */
   coupon?: { id: string; code: string; discountCents: number };
 }
@@ -41,6 +50,8 @@ export interface NewOrder {
  */
 export async function createOrder(db: Db, input: NewOrder): Promise<string> {
   return db.transaction(async (tx) => {
+    const card = input.payment.card;
+    if (card) await consumeIntent(tx, card.intentId);
     const sold: { productId: string; variantId: string | null; quantity: number; after: number }[] = [];
     // Orden estable por producto: dos pedidos con los mismos productos nunca se bloquean entre sí.
     for (const l of [...input.lines].sort((a, b) => a.productId.localeCompare(b.productId) || (a.variantId ?? "").localeCompare(b.variantId ?? ""))) {
@@ -137,6 +148,9 @@ export async function createOrder(db: Db, input: NewOrder): Promise<string> {
       amountCents: totals.totalCents,
       cardLast4: input.payment.cardLast4 ?? null,
       operationCode: input.payment.operationCode ?? null,
+      cardBrand: card?.brand ?? null,
+      installments: card?.installments ?? null,
+      operationNumber: card ? await operationNumber(tx) : null,
     });
     await tx.insert(orderEvent).values({
       id: crypto.randomUUID(),
@@ -263,6 +277,10 @@ export async function loadOrderDetail(db: Db, number: string, userId?: string): 
       status: pay?.status ?? "pending",
       cardLast4: pay?.cardLast4 ?? null,
       operationCode: pay?.operationCode ?? null,
+      cardBrand: pay?.cardBrand ?? null,
+      installments: pay?.installments ?? null,
+      operationNumber: pay?.operationNumber ?? null,
+      paidAt: pay?.createdAt.toISOString() ?? null,
     },
     events: events.map((e) => ({
       fromStatus: (e.fromStatus as OrderStatus | null) ?? null,
