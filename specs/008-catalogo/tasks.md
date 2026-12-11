@@ -144,7 +144,10 @@ datos nuevos usan los nombres de campo de las plantillas.
 - [x] T033 Ejecutar `npm run trazabilidad` y revisar que HU-89 a HU-91 tengan prueba
 - [X] T034 Ejecutar `npm run check` en verde
 - [X] T035 Ejecutar `npm run test:e2e` en un puerto propio y en verde
-- [ ] T036 Recorrer `quickstart.md` en claro y oscuro
+- [X] T036 Recorrer `quickstart.md` en claro y oscuro. Sobre la web publicada (11 de diciembre de 2026, solo lectura): 8 categorías
+  en la portada, 3 productos en cada categoría nueva, secciones del iPhone 15 Pro y lista sin subtítulos de la pasta
+  térmica, sin desplazamiento lateral a 320 px, en ambos temas. El alta con plantilla (HU-91) la cubren las pruebas
+  de navegador, porque no se crean datos en producción.
 - [x] T037 Revisar el diff (sin secretos y sin el cambio local de `wrangler.jsonc`), commit y push de la rama
 
 ## Dependencies
