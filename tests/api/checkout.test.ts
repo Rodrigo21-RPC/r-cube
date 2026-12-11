@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import type { CheckoutOptions, OrderDetail } from "@shared/types";
 import { taxableBase } from "@shared/money";
-import { api, ids, makeAdmin, resetDb, signUp, withDb } from "./helpers";
+import { api, cardPayment, ids, makeAdmin, resetDb, signUp, withDb } from "./helpers";
 
 beforeEach(resetDb);
 
@@ -12,7 +12,8 @@ const stockOf = async (id: string) => Number((await rows(sql`select stock from p
 
 const pickup = { method: "pickup" };
 const delivery = { method: "delivery", zoneId: ids.zone, name: "Ana Pérez", phone: "987654321", address: "Av. Larco 743", district: "Miraflores", reference: "" };
-const goodCard = { method: "card", cardNumber: "4111 1111 1111 1111", expMonth: 12, expYear: 2030, cvv: "123" };
+/** Marca de «pagar con tarjeta aprobada»: `order` la cambia por una verificación real de la pasarela. */
+const goodCard = { method: "card" };
 
 async function customerWithCart(items: [string, number][] = [[ids.p10, 1]]) {
   const u = await signUp();
@@ -23,10 +24,11 @@ async function customerWithCart(items: [string, number][] = [[ids.p10, 1]]) {
 async function order(cookie: string, body: Record<string, unknown>) {
   const cart = (await (await api("/cart", { cookie })).json()) as { totals: { totalCents: number } };
   const zoneCost = (body.delivery as { method: string }).method === "delivery" ? 1500 : 0;
+  const payment = body.payment === goodCard ? await cardPayment(cookie) : body.payment;
   return api("/checkout/orders", {
     method: "POST",
     cookie,
-    json: { expectedTotalCents: cart.totals.totalCents + zoneCost, ...body },
+    json: { expectedTotalCents: cart.totals.totalCents + zoneCost, ...body, payment },
   });
 }
 
@@ -87,39 +89,30 @@ describe("HU-14, HU-15: entrega", () => {
   });
 });
 
-describe("HU-16: tarjeta simulada", () => {
-  it("HU-16, HU-21: 4111 aprueba, el pedido queda Pagado y el stock baja", async () => {
+describe("HU-16: pago con tarjeta", () => {
+  it("HU-16, HU-21: la tarjeta aprobada, el pedido queda Pagado y el stock baja", async () => {
     const u = await customerWithCart([[ids.p10, 2]]);
     const res = await order(u.cookie, { delivery: pickup, payment: goodCard });
     expect(res.status).toBe(201);
     const { order: o } = (await res.json()) as { order: OrderDetail };
     expect(o.status).toBe("paid");
     expect(o.number).toBe("RC-000001");
-    expect(o.payment).toMatchObject({ method: "card", cardLast4: "1111" });
+    expect(o.payment).toMatchObject({ method: "card", cardLast4: "6176" });
     expect(await stockOf(ids.p10)).toBe(8);
   });
 
-  it("RNF-06: nunca se guarda el número completo ni el CVV", async () => {
+  it("HU-16: un titular con rechazo responde 402, sin pedido, sin cambio de stock y con el carrito intacto", async () => {
     const u = await customerWithCart();
-    await order(u.cookie, { delivery: pickup, payment: { ...goodCard, cvv: "987" } });
-    const dump = JSON.stringify(await rows(sql`select * from payment`)) + JSON.stringify(await rows(sql`select * from orders`));
-    expect(dump).not.toContain("4111111111111111");
-    expect(dump).not.toContain("4111 1111 1111 1111");
-    expect(dump).not.toContain("987");
-  });
-
-  it("HU-16: 4000…0002 rechaza con 402, sin pedido, sin cambio de stock y con el carrito intacto", async () => {
-    const u = await customerWithCart();
-    const res = await order(u.cookie, { delivery: pickup, payment: { ...goodCard, cardNumber: "4000 0000 0000 0002" } });
+    const res = await order(u.cookie, { delivery: pickup, payment: await cardPayment(u.cookie, { holder: "OTHE" }) });
     expect(res.status).toBe(402);
     expect((await rows(sql`select id from orders`)).length).toBe(0);
     expect(await stockOf(ids.p10)).toBe(10);
     expect((await rows(sql`select id from cart_item`)).length).toBe(1);
   });
 
-  it("HU-16: tarjeta con datos inválidos responde 400 por campo", async () => {
+  it("HU-16, HU-73: los datos de una tarjeta ya no entran por el checkout", async () => {
     const u = await customerWithCart();
-    const res = await order(u.cookie, { delivery: pickup, payment: { ...goodCard, cvv: "1" } });
+    const res = await order(u.cookie, { delivery: pickup, payment: { method: "card", cardNumber: "4009175332806176", expMonth: 11, expYear: 2030, cvv: "123" } });
     expect(res.status).toBe(400);
   });
 });
@@ -194,7 +187,7 @@ describe("HU-21, RN-01 a RN-07: integridad del pedido", () => {
 
   it("HU-13: si el total esperado difiere responde 409 PRICE_CHANGED sin crear pedido", async () => {
     const u = await customerWithCart();
-    const res = await api("/checkout/orders", { method: "POST", cookie: u.cookie, json: { delivery: pickup, payment: goodCard, expectedTotalCents: 100 } });
+    const res = await api("/checkout/orders", { method: "POST", cookie: u.cookie, json: { delivery: pickup, payment: { method: "transfer" }, expectedTotalCents: 100 } });
     expect(res.status).toBe(409);
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe("PRICE_CHANGED");
     expect((await rows(sql`select id from orders`)).length).toBe(0);
@@ -216,7 +209,7 @@ describe("HU-21, RN-01 a RN-07: integridad del pedido", () => {
 
   it("HU-21: carrito vacío responde 400", async () => {
     const u = await signUp();
-    const res = await api("/checkout/orders", { method: "POST", cookie: u.cookie, json: { delivery: pickup, payment: goodCard, expectedTotalCents: 0 } });
+    const res = await api("/checkout/orders", { method: "POST", cookie: u.cookie, json: { delivery: pickup, payment: { method: "transfer" }, expectedTotalCents: 0 } });
     expect(res.status).toBe(400);
   });
 

@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
+import { cardDetail } from "@shared/gateway";
 import { formatPEN } from "@shared/money";
 import { STATUS_LABEL } from "@shared/order-status";
 import { PAYMENT_LABEL, type OrderDetail as Detail } from "@shared/types";
@@ -153,7 +154,7 @@ export default function OrderDetail() {
             <dl className="flex flex-col gap-3 text-[15px]">
               <div>
                 <dt className="text-muted">Pago</dt>
-                <dd>{PAYMENT_LABEL[o.payment.method]}{o.payment.cardLast4 ? ` terminada en ${o.payment.cardLast4}` : ""}</dd>
+                <dd>{PAYMENT_LABEL[o.payment.method]}{cardDetail(o.payment)}</dd>
                 {o.payment.operationCode && <dd className="tabular text-sm text-muted">Operación {o.payment.operationCode}</dd>}
               </div>
               <div>

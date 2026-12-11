@@ -349,6 +349,9 @@ export const payment = pgTable("payment", {
   amountCents: integer("amount_cents").notNull(),
   cardLast4: text("card_last4"),
   operationCode: text("operation_code"),
+  cardBrand: text("card_brand", { enum: ["visa", "mastercard", "amex"] }),
+  installments: integer("installments"),
+  operationNumber: text("operation_number").unique(),
   createdAt: createdAt(),
 });
 
@@ -623,6 +626,9 @@ export const repair = pgTable(
     paidCents: integer("paid_cents").notNull().default(0),
     payMethod: text("pay_method", { enum: ["card", "local"] }),
     cardLast4: text("card_last4"),
+    cardBrand: text("card_brand", { enum: ["visa", "mastercard", "amex"] }),
+    installments: integer("installments"),
+    operationNumber: text("operation_number").unique(),
     deliveredAt: timestamp("delivered_at", { withTimezone: true }),
     warrantyUntil: date("warranty_until", { mode: "string" }),
     createdAt: createdAt(),
@@ -671,4 +677,27 @@ export const repairEvent = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("repair_event_repair_idx").on(t.repairId, t.createdAt)],
+);
+
+/** Intento de pago con tarjeta a la espera del código de verificación (HU-74). */
+export const paymentIntent = pgTable(
+  "payment_intent",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    purpose: text("purpose", { enum: ["order", "repair"] }).notNull(),
+    repairId: text("repair_id").references(() => repair.id, { onDelete: "cascade" }),
+    brand: text("brand", { enum: ["visa", "mastercard", "amex"] }).notNull(),
+    last4: text("last4").notNull(),
+    installments: integer("installments").notNull(),
+    holder: text("holder", { enum: ["APRO", "CONT", "OTHE", "FUND", "SECU", "EXPI", "CALL", "OTRO"] }).notNull(),
+    code: text("code").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    status: text("status", { enum: ["open", "used", "cancelled"] }).notNull().default("open"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [check("payment_intent_attempts_range", sql`${t.attempts} between 0 and 3`)],
 );

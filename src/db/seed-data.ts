@@ -99,7 +99,7 @@ export async function runSeed(db: Db, passwords: { admin: string; customer: stri
     notification, review, favorite, address, coupon, product_variant,
     product, brand, category, delivery_zone, store_settings, session, account, verification,
     repair_event, repair_part, repair, store, rate_limit, "user" RESTART IDENTITY CASCADE`);
-  await db.execute(sql`UPDATE correlative SET last_value = 0 WHERE name = 'repair'`);
+  await db.execute(sql`UPDATE correlative SET last_value = 0 WHERE name IN ('repair', 'operation')`);
 
   await db.insert(s.category).values(CATEGORIES.map((c, i) => ({ ...c, sortOrder: i + 1 })));
   await db.insert(s.brand).values(BRANDS.map((name) => ({ id: `brand-${slugify(name)}`, name, slug: slugify(name) })));

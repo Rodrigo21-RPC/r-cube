@@ -40,12 +40,13 @@ Tienda en línea de dispositivos electrónicos con un solo vendedor (R Cube), co
 | RN-13 | Si el administrador rechaza un pago de Yape, Plin o transferencia, el pedido pasa a Cancelado con el motivo del rechazo y devuelve el stock |
 | RN-14 | Los montos se guardan en céntimos enteros; la base imponible es el total dividido entre 1,18 redondeado al céntimo y el IGV es la diferencia entre el total y la base |
 | RN-15 | Una reparación solo cambia de estado por transiciones válidas; el costo del diagnóstico se descuenta del total si el cliente aprueba la cotización y es lo único que paga si la rechaza; no se entrega con saldo pendiente; la garantía de una reparación entregada es de 90 días |
+| RN-16 | La pasarela de prueba solo acepta las tarjetas de prueba publicadas; el resultado lo decide el nombre del titular (APRO, CONT, OTHE, FUND, SECU, EXPI, CALL); de la tarjeta solo se guardan la marca y los 4 últimos dígitos |
 
 ## 4. Métodos de pago (todos simulados, sin dinero real)
 
 | Método | Comportamiento | Estado inicial del pedido |
 |---|---|---|
-| Tarjeta | Aprueba o rechaza al instante según el número de prueba; rechazo no crea pedido | Pagado |
+| Tarjeta | Pasarela de prueba con verificación; el nombre del titular decide el resultado (RN-16); un rechazo no crea pedido | Pagado, o Pendiente de pago con CONT |
 | Yape o Plin | Muestra QR y número de ejemplo; el cliente escribe el código de operación | Pendiente de pago |
 | Transferencia bancaria | Muestra datos de cuenta de ejemplo y monto | Pendiente de pago |
 | WhatsApp | Abre `wa.me` con el resumen del pedido para coordinar con la tienda | Pendiente de pago |

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { confirmCode, fillGateway } from "./admin-session";
 
 const unique = () => `e2e${Date.now()}${Math.floor(Math.random() * 1000)}@prueba.pe`;
 
@@ -17,7 +18,7 @@ async function register(page: Page, email: string) {
 }
 
 test.describe("HU-11 a HU-21: compra completa", () => {
-  test("HU-16, HU-21: visitante agrega, se registra, paga con 4111 y ve su pedido Pagado", async ({ page }) => {
+  test("HU-16, HU-21: visitante agrega, se registra, paga en la pasarela y ve su pedido Pagado", async ({ page }) => {
     await addProduct(page, "kit-de-herramientas-de-precision-32-en-1");
     await addProduct(page, "pasta-termica-4-g");
     await expect(page.getByRole("link", { name: /Carrito, 2 unidades/ })).toBeVisible();
@@ -36,20 +37,19 @@ test.describe("HU-11 a HU-21: compra completa", () => {
     await page.getByLabel("Dirección").fill("Av. Arequipa 2450");
     await page.getByLabel("Distrito").fill("Lince");
     await expect(page.getByText("Pago simulado, no se cobra dinero real.")).toBeVisible();
-    await page.getByRole("radio", { name: "Tarjeta" }).check();
+    await page.getByRole("radio", { name: /Pago seguro/ }).check();
+    await page.getByRole("button", { name: "Continuar al pago seguro" }).click();
 
-    // HU-16: primero un rechazo, sin pedido y con el carrito intacto.
-    await page.getByLabel("Número de tarjeta").fill("4000 0000 0000 0002");
-    await page.getByLabel("Vencimiento (MM/AA)").fill("1230");
-    await page.getByLabel("CVV").fill("123");
-    await page.getByRole("button", { name: /Confirmar pedido/ }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "rechazado" })).toBeVisible();
+    // HU-16, HU-72: primero un rechazo, sin pedido y con el carrito intacto.
+    await fillGateway(page, { holder: "OTHE" });
+    await confirmCode(page);
+    await expect(page.getByRole("dialog").getByRole("alert").filter({ hasText: "rechazado" })).toBeVisible();
 
-    await page.getByLabel("Número de tarjeta").fill("4111 1111 1111 1111");
-    await page.getByRole("button", { name: /Confirmar pedido/ }).click();
+    await fillGateway(page);
+    await confirmCode(page);
     await expect(page).toHaveURL(/\/pedido\/RC-\d{6}\/confirmacion/);
     await expect(page.getByText("Pagado")).toBeVisible();
-    await expect(page.getByText(/terminada en 1111/)).toBeVisible();
+    await expect(page.getByText(/Visa •••• 6176/)).toBeVisible();
     await expect(page.getByRole("link", { name: /Carrito, 0 unidades/ })).toBeVisible();
   });
 

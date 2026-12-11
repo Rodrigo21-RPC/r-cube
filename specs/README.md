@@ -7,6 +7,7 @@
 | 003 Experiencia avanzada | HU-43 a HU-53 | Cerrada: fusionada en `main` |
 | 004 Galería y destacados | HU-54 a HU-60 | Cerrada: fusionada en `main` |
 | 005 Servicio técnico | HU-61 a HU-69 | Cerrada: fusionada en `main` |
+| 006 Pasarela de pago de prueba | HU-70 a HU-76 | Cerrada: fusionada en `main` |
 
 ## Feature 001
 
@@ -80,6 +81,21 @@
   reparación, no al cotizar; la consulta sin sesión no muestra nombres y tiene límite de intentos.
 - Pruebas: `tests/unit/repair.test.ts`, `tests/api/repairs*.test.ts`, `tests/api/workshop.test.ts` y
   `e2e/reparaciones.spec.ts`.
+
+## Feature 006
+
+- Artefactos: `specs/006-pasarela-pago/` (spec con clarificaciones, plan, research, data-model, contrato,
+  quickstart y tasks).
+- Diálogo «Pago seguro» con marca reconocida (HU-70), cuotas (HU-71), resultado según el titular (HU-72),
+  solo tarjetas de prueba (HU-73), código de verificación (HU-74), Yape (HU-75) y comprobante (HU-76), para
+  pedidos y reparaciones.
+- Decisiones de diseño: la verificación vive en `payment_intent` (3 intentos, 10 minutos, un solo uso) y se
+  consume en la misma transacción que crea el pedido; el número de operación sale del correlativo sin saltos;
+  la pasarela está detrás de la interfaz `PaymentGateway` para cambiarla por un proveedor real.
+- Pruebas: `tests/unit/gateway.test.ts`, `tests/api/gateway.test.ts` y `e2e/pasarela.spec.ts`.
+- Excepción a la puerta 6 de la constitución, decidida por el responsable: antes de fusionar se ejecutaron las
+  pruebas de navegador de la feature; la batería completa corre al integrar las features pendientes y en cada
+  subida a `main`.
 
 ## Mantenimiento
 

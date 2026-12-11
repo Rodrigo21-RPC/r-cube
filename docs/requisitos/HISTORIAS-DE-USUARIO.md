@@ -44,7 +44,7 @@ Tienda en línea de dispositivos electrónicos (celulares, laptops, tablets y ac
 |---|---|---|---|
 | HU-14 | Como cliente quiero elegir cómo recibir mi pedido | Opciones: recojo en tienda (sin costo) o delivery con costo fijo según la zona configurada; el costo se suma al total antes de pagar | A |
 | HU-15 | Como cliente quiero indicar la dirección de entrega | Se precarga con la del perfil; campos: nombre, teléfono, dirección, distrito y referencia; obligatorios si hay delivery | A |
-| HU-16 | Como cliente quiero pagar con tarjeta para recibir mi pedido enseguida | Pasarela simulada en modo de prueba; 4111 1111 1111 1111 aprueba y 4000 0000 0000 0002 rechaza; validación del número (Luhn), vencimiento y CVV; nunca se guarda el número completo ni el CVV; aviso «Pago simulado, no se cobra dinero real»; si aprueba, el pedido pasa a Pagado | A |
+| HU-16 | Como cliente quiero pagar con tarjeta para recibir mi pedido enseguida | Pasarela simulada en modo de prueba (HU-70 a HU-76); nunca se guarda el número completo ni el CVV; aviso «Pago simulado, no se cobra dinero real»; si aprueba, el pedido pasa a Pagado | A |
 | HU-17 | Como cliente quiero pagar con Yape o Plin | Muestra el QR y el número de ejemplo de R Cube y pide el código de operación; el pedido queda en «Pendiente de pago» hasta que el administrador lo confirme; aviso de modo de prueba | A |
 | HU-18 | Como cliente quiero pagar por transferencia bancaria | Muestra los datos de la cuenta de la tienda (de ejemplo) y el monto; el pedido queda en «Pendiente de pago» hasta confirmación del administrador | A |
 | HU-19 | Retirada | Se retiró el pago contra entrega: todo pedido se paga por adelantado (RN-11). El número se conserva para no alterar la numeración | No aplica |
@@ -150,3 +150,19 @@ Pantallas de referencia en `docs/diseno/005-servicio-tecnico/`.
 | HU-67 | Como cliente quiero pagar la reparación en línea cuando está lista | Botón «Pagar» con el pago de prueba de la tienda cuando la reparación está Lista para recoger; el pago queda en la reparación; si no pagó en línea, el personal registra el cobro en el local antes de entregar | M |
 | HU-68 | Como cliente quiero conocer la garantía de la reparación | Al entregar un equipo reparado, garantía de 90 días con su fecha de vencimiento visible en la reparación | M |
 | HU-69 | Como cliente quiero un aviso cuando cambia mi reparación | Aviso dentro de la app (HU-53) en cada cambio de estado hecho por el personal, que lleva a la reparación | M |
+
+---
+
+## Feature 006: Pasarela de pago de prueba
+
+Pantallas de referencia en `docs/diseno/006-pasarela-pago/`.
+
+| ID | Historia | Criterios de aceptación | P |
+|---|---|---|---|
+| HU-70 | Como cliente quiero pagar con tarjeta en una pasarela segura con un flujo como el de las pasarelas reales | Pantalla «Pago seguro» indicada como modo de prueba; número, nombre del titular, vencimiento, CVV, tipo y número de documento; reconoce la marca (Visa, Mastercard, American Express) y muestra su ícono; valida el número (algoritmo de Luhn), que el vencimiento sea futuro y la longitud del CVV; errores por campo | A |
+| HU-71 | Como cliente quiero elegir en cuántas cuotas pago | Opciones 1, 3, 6, 9 y 12 cuotas con el monto de cada cuota y el total; sin intereses; American Express y débito solo en 1 cuota | M |
+| HU-72 | Como cliente quiero saber al instante si mi pago fue aprobado, quedó pendiente o fue rechazado | El resultado depende del nombre del titular, como en los entornos de prueba de las pasarelas: APRO aprobado, CONT pendiente, OTHE, FUND, SECU, EXPI y CALL rechazado con su mensaje propio; aprobado deja el pedido en Pagado; pendiente, en Pendiente de pago; un rechazo no crea pedido pagado y permite reintentar con otra tarjeta | A |
+| HU-73 | Como cliente quiero que la pasarela nunca exponga una tarjeta real | Solo acepta las tarjetas de prueba publicadas en la ayuda de la pasarela; cualquier otro número se rechaza con «Esta pasarela es de prueba: usa una tarjeta de prueba»; nunca se guarda el número completo ni el CVV, solo la marca y los 4 últimos dígitos | A |
+| HU-74 | Como cliente quiero una verificación de seguridad antes de confirmar el pago | Después de enviar la tarjeta aparece una verificación con un código de 6 dígitos que la pantalla de prueba muestra; 3 intentos; «Cancelar» vuelve al pago sin cobrar | M |
+| HU-75 | Como cliente quiero pagar con Yape dentro de la misma pasarela | Celular de 9 dígitos y código de aprobación de 6 dígitos; el pedido queda en Pendiente de pago y se confirma en «Pagos por confirmar» (HU-36) | M |
+| HU-76 | Como cliente quiero un comprobante del pago | Número de operación, fecha y hora, medio (por ejemplo «Visa •••• 6176»), cuotas y monto; visible en la confirmación, en Mis pedidos y para el administrador en el detalle del pedido | A |

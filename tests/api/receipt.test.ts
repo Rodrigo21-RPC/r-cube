@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import type { OrderDetail, Receipt } from "@shared/types";
-import { api, ids, iphoneVariants, placeOrder, resetDb, signUp, withDb } from "./helpers";
+import { api, cardPayment, ids, iphoneVariants, placeOrder, resetDb, signUp, withDb } from "./helpers";
 
 let u: Awaited<ReturnType<typeof signUp>>;
 beforeEach(async () => {
@@ -35,15 +35,15 @@ describe("HU-52, FR-027: comprobante de un pedido", () => {
     const { number } = await placeOrder(u.cookie, [{ productId: ids.p10, variantId: ids.variants.v256, quantity: 2 }], {
       delivery: "delivery",
       couponCode: "BIENVENIDO10",
-      payment: { method: "card", cardNumber: "4111111111111111", expMonth: 12, expYear: 2030, cvv: "123" },
+      payment: await cardPayment(u.cookie),
     });
     const before = (await (await receipt(number!)).json()) as Receipt;
     expect(before.items[0]).toMatchObject({ variantLabel: "256 GB · Negro", sku: "IP15-256-NG", quantity: 2 });
     expect(before.couponCode).toBe("BIENVENIDO10");
     expect(before.totals).toMatchObject({ subtotalCents: 999800, shippingCents: 1500, discountCents: 99980, totalCents: 999800 + 1500 - 99980 });
     expect(before.totals.taxableBaseCents + before.totals.igvCents).toBe(before.totals.totalCents);
-    expect(before.payment).toMatchObject({ method: "card", cardLast4: "1111", status: "approved" });
-    expect(JSON.stringify(before)).not.toMatch(/4111111111111111/); // nunca el número completo (RNF-06)
+    expect(before.payment).toMatchObject({ method: "card", cardLast4: "6176", status: "approved" });
+    expect(JSON.stringify(before)).not.toMatch(/4009175332806176/); // nunca el número completo (RNF-06)
 
     // RN-07: cambiar precios o el cupón después no altera el comprobante.
     await withDb((db) => db.execute(sql`update product_variant set price_cents = 1000; update coupon set value = 50`));

@@ -3,12 +3,13 @@ import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { and, asc, eq } from "drizzle-orm";
 import { schema } from "@db/client";
+import { holderResult } from "@shared/gateway";
 import { orderTotals } from "@shared/money";
 import { PAYMENT_LABEL, type CheckoutOptions } from "@shared/types";
 import { whatsappUrl } from "@shared/whatsapp";
 import { AppError, requireCustomer, validationHook, type AppEnv } from "../middleware";
 import { quoteCart } from "../services/pricing";
-import { simulateCard } from "../services/payments";
+import { verifyIntent } from "../services/payment-intents";
 import { createOrder, loadOrderDetail } from "../services/orders";
 import { findAddress, listAddresses } from "../services/addresses";
 import { couponAppError, findCoupon } from "../services/coupons";
@@ -38,16 +39,17 @@ const deliverySchema = z.discriminatedUnion("method", [
   }),
 ]);
 const paymentSchema = z.discriminatedUnion("method", [
+  // La tarjeta ya pasó por la pasarela: aquí llega la verificación y su código (HU-74).
   z.object({
     method: z.literal("card"),
-    cardNumber: z.string().max(30),
-    expMonth: z.number().int(),
-    expYear: z.number().int(),
-    cvv: z.string().max(4),
+    intentId: z.string({ error: "Vuelve a escribir tu tarjeta." }).min(1).max(60),
+    code: z.string({ error: "Escribe el código de verificación." }).regex(/^\d{6}$/, "El código tiene 6 dígitos."),
   }),
   z.object({
     method: z.literal("yape_plin"),
     operationCode: z.string({ error: "Escribe el código de operación." }).trim().regex(/^\d{6,12}$/, "El código de operación tiene de 6 a 12 dígitos."),
+    /** Yape dentro de la pasarela: celular y código de aprobación de 6 dígitos; el celular no se guarda (HU-75). */
+    phone: phone.optional(),
   }),
   z.object({ method: z.literal("transfer"), operationCode: z.string().trim().max(30).optional() }),
   z.object({ method: z.literal("whatsapp") }),
@@ -143,13 +145,19 @@ export const checkoutRoutes = new Hono<AppEnv>()
 
     const couponRow = quote.coupon && body.couponCode ? await findCoupon(db, body.couponCode) : undefined;
 
-    // La tarjeta se decide antes de la transacción: un rechazo no crea nada (HU-16).
+    if (body.payment.method === "yape_plin" && body.payment.phone && body.payment.operationCode.length !== 6)
+      throw new AppError(400, "VALIDATION", "El código de aprobación tiene 6 dígitos.", { "payment.operationCode": "El código de aprobación tiene 6 dígitos." });
+
+    // La verificación se comprueba antes de la transacción: un rechazo no crea nada (HU-72, HU-74).
     let pay: Parameters<typeof createOrder>[1]["payment"];
     if (body.payment.method === "card") {
-      const r = simulateCard({ number: body.payment.cardNumber, expMonth: body.payment.expMonth, expYear: body.payment.expYear, cvv: body.payment.cvv });
-      if (r.status === "invalid") throw new AppError(400, "VALIDATION", r.message, { [`payment.${r.field}`]: r.message });
-      if (r.status !== "approved") throw new AppError(402, "CARD_REJECTED", r.message);
-      pay = { method: "card", status: "approved", cardLast4: r.last4 };
+      const intent = await verifyIntent(db, userId, { purpose: "order" }, body.payment.intentId, body.payment.code);
+      pay = {
+        method: "card",
+        status: holderResult(intent.holder).outcome === "approved" ? "approved" : "pending",
+        cardLast4: intent.last4,
+        card: { intentId: intent.id, brand: intent.brand, installments: intent.installments },
+      };
     } else {
       pay = { method: body.payment.method, status: "pending", operationCode: "operationCode" in body.payment ? body.payment.operationCode || undefined : undefined };
     }

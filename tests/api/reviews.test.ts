@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import type { Review, ReviewsPage } from "@shared/types";
-import { api, deliverOrder, ids, placeOrder, resetDb, rowsOf, signUp, withDb } from "./helpers";
+import { api, cardPayment, deliverOrder, ids, placeOrder, resetDb, rowsOf, signUp, withDb } from "./helpers";
 
 let u: Awaited<ReturnType<typeof signUp>>;
 
@@ -34,7 +34,7 @@ describe("HU-46, RN-09: quién puede reseñar", () => {
     const none = await post(u.cookie, { rating: 5 });
     expect(none.status).toBe(403);
     expect((await codeOf(none)).code).toBe("NOT_DELIVERED");
-    await placeOrder(u.cookie, [{ productId: ids.p3 }], { payment: { method: "card", cardNumber: "4111111111111111", expMonth: 12, expYear: 2030, cvv: "123" } });
+    await placeOrder(u.cookie, [{ productId: ids.p3 }], { payment: await cardPayment(u.cookie) });
     expect((await post(u.cookie, { rating: 5 })).status).toBe(403); // Pagado, no Entregado
     expect(await rowsOf(sql`select 1 from review`)).toEqual([]);
   });

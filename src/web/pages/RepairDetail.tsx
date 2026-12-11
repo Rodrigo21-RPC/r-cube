@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
+import { cardDetail } from "@shared/gateway";
 import { formatPEN } from "@shared/money";
 import type { RepairDetail as Repair } from "@shared/types";
 import { apiFetch, ApiError, queryClient } from "@web/api";
@@ -11,9 +12,9 @@ import { useSession } from "@web/auth";
 import { useTitle } from "@web/hooks/useTitle";
 import { RepairQuote } from "@web/components/repair/RepairQuote";
 import { RepairView } from "@web/components/repair/RepairView";
+import { SecurePayment, type GatewayPayment } from "@web/components/SecurePayment";
 import { EmptyState, ErrorState, LoadingBlock } from "@web/components/States";
 import { Button } from "@web/components/ui/button";
-import { Field, Input } from "@web/components/ui/form";
 import { Card } from "@web/components/ui/misc";
 
 /** Aprobar o rechazar la cotización, con confirmación (HU-65). */
@@ -50,61 +51,34 @@ function Decision({ repair }: { repair: Repair }) {
   );
 }
 
-/** Pago con la tarjeta de prueba cuando el equipo está listo (HU-67). */
-function PayForm({ repair }: { repair: Repair }) {
-  const [card, setCard] = useState({ cardNumber: "", expMonth: "", expYear: "", cvv: "" });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+/** Pago en la pasarela cuando el equipo está listo (HU-67, HU-70). */
+function PayCard({ repair }: { repair: Repair }) {
+  const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof card, v: string) => setCard((s) => ({ ...s, [k]: v }));
 
-  async function pay(e: FormEvent) {
-    e.preventDefault();
-    setErrors({});
-    setMessage(null);
-    setBusy(true);
-    try {
-      const updated = await apiFetch<Repair>(`/repairs/${repair.code}/pay`, {
-        method: "POST",
-        json: { cardNumber: card.cardNumber, expMonth: Number(card.expMonth) || 0, expYear: Number(card.expYear) || 0, cvv: card.cvv },
-      });
-      queryClient.setQueryData(["repair", repair.code], updated);
-      toast.success("Pago registrado.");
-    } catch (x) {
-      if (x instanceof ApiError) {
-        setErrors(x.fields);
-        setMessage(Object.keys(x.fields).length ? null : x.message);
-        await queryClient.invalidateQueries({ queryKey: ["repair", repair.code] });
-      } else setMessage("No se pudo procesar el pago.");
-    } finally {
-      setBusy(false);
-    }
+  async function confirm(payment: GatewayPayment) {
+    const updated = await apiFetch<Repair>(`/repairs/${repair.code}/pay`, { method: "POST", json: payment });
+    queryClient.setQueryData(["repair", repair.code], updated);
+    toast.success("Pago registrado.");
+  }
+
+  async function fail(x: unknown) {
+    setOpen(false);
+    setMessage(x instanceof ApiError ? x.message : "No se pudo procesar el pago.");
+    await queryClient.invalidateQueries({ queryKey: ["repair", repair.code] });
   }
 
   return (
-    <Card>
+    <Card className="flex flex-col gap-3">
       <h2 className="text-[17px] font-semibold">Pagar la reparación</h2>
-      <p className="mb-3 text-sm text-muted">Modo de prueba: no se cobra dinero real. Usa 4111 1111 1111 1111. También puedes pagar en el local.</p>
-      <form onSubmit={pay} noValidate className="grid grid-cols-3 gap-3">
-        <div className="col-span-3">
-          <Field label="Número de tarjeta" error={errors.cardNumber}>
-            {(p) => <Input {...p} inputMode="numeric" autoComplete="cc-number" value={card.cardNumber} onChange={(e) => set("cardNumber", e.target.value)} />}
-          </Field>
-        </div>
-        <Field label="Mes" error={errors.expiry ?? errors.expMonth}>
-          {(p) => <Input {...p} inputMode="numeric" autoComplete="cc-exp-month" placeholder="MM" value={card.expMonth} onChange={(e) => set("expMonth", e.target.value)} />}
-        </Field>
-        <Field label="Año" error={errors.expYear}>
-          {(p) => <Input {...p} inputMode="numeric" autoComplete="cc-exp-year" placeholder="AAAA" value={card.expYear} onChange={(e) => set("expYear", e.target.value)} />}
-        </Field>
-        <Field label="CVV" error={errors.cvv}>
-          {(p) => <Input {...p} inputMode="numeric" autoComplete="cc-csc" value={card.cvv} onChange={(e) => set("cvv", e.target.value)} />}
-        </Field>
-        {message && <p role="alert" className="col-span-3 text-sm text-danger">{message}</p>}
-        <div className="col-span-3">
-          <Button type="submit" size="lg" disabled={busy}>{busy ? "Procesando…" : `Pagar ${formatPEN(repair.amountDueCents)}`}</Button>
-        </div>
-      </form>
+      <p className="text-sm text-muted">Modo de prueba: no se cobra dinero real. También puedes pagar en el local.</p>
+      {message && <p role="alert" className="text-sm text-danger">{message}</p>}
+      <div>
+        <Button size="lg" onClick={() => { setMessage(null); setOpen(true); }}>Pagar {formatPEN(repair.amountDueCents)}</Button>
+      </div>
+      {open && (
+        <SecurePayment amountCents={repair.amountDueCents} repairCode={repair.code} allowYape={false} onClose={() => setOpen(false)} onConfirm={confirm} onFail={fail} />
+      )}
     </Card>
   );
 }
@@ -144,10 +118,10 @@ export default function RepairDetail() {
             {repair.status === "quoted" && <Decision repair={repair} />}
           </RepairQuote>
         )}
-        {repair.status === "ready" && !repair.paid && repair.amountDueCents > 0 && <PayForm repair={repair} />}
+        {repair.status === "ready" && !repair.paid && repair.amountDueCents > 0 && <PayCard repair={repair} />}
         {repair.payment && (
           <Card className="text-success">
-            Pagado {repair.payment.method === "card" ? `con tarjeta terminada en ${repair.payment.cardLast4}` : "en el local"}: {formatPEN(repair.payment.amountCents)}.
+            Pagado {repair.payment.method === "card" ? `con tarjeta${cardDetail(repair.payment)}` : "en el local"}: {formatPEN(repair.payment.amountCents)}.
           </Card>
         )}
         <Card className="flex flex-col gap-2">

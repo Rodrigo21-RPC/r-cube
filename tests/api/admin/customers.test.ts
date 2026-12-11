@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import type { CustomerDetail, CustomerRow, Page } from "@shared/admin-types";
-import { api, ids, resetDb, rowsOf, signIn, signInAdmin, signUp } from "../helpers";
+import { api, cardPayment, ids, resetDb, rowsOf, signIn, signInAdmin, signUp } from "../helpers";
 
 let admin: Awaited<ReturnType<typeof signInAdmin>>;
 let mateo: Awaited<ReturnType<typeof signUp>>;
@@ -17,7 +17,7 @@ beforeEach(async () => {
   admin = await signInAdmin();
   mateo = await signUp({ name: "Mateo Quispe", email: "mateo@prueba.pe" });
   await signUp({ name: "Lucía Huamán", email: "lucia@prueba.pe" });
-  await buy(mateo.cookie, { method: "card", cardNumber: "4111111111111111", expMonth: 12, expYear: 2030, cvv: "123" });
+  await buy(mateo.cookie, await cardPayment(mateo.cookie));
   await buy(mateo.cookie, { method: "transfer" }); // pendiente: no suma al total gastado
 });
 

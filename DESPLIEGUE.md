@@ -69,6 +69,9 @@ pedidos impagos con más de 24 horas (RN-12).
    npm run deploy
    npm run db:seed:servicio
    ```
+   La migración `0006_correlativo_pedidos` pasa la numeración de pedidos al correlativo y elimina la
+   secuencia que usaba la versión anterior; la `0007_pasarela_pago` agrega las verificaciones de pago y los
+   datos del comprobante. En ambos casos, `npm run db:migrate` y enseguida `npm run deploy`.
 6. **Fotos de la galería.** Las fotos de demostración están en `public/img/productos/galeria/` (formato WebP,
    unos 10 MB en total) y viajan con el build como archivos estáticos del Worker: no hace falta subirlas a
    R2. R2 sigue guardando solo las fotos que sube el administrador. Mantener visible el enlace «Créditos de
@@ -89,7 +92,7 @@ pedidos impagos con más de 24 horas (RN-12).
 |---|---|
 | `GET <URL>/api/health` | `{"ok":true}` (el Worker llega a la base) |
 | Abrir `<URL>/` | Portada con categorías, ofertas, más vendidos y novedades |
-| Comprar con la tarjeta `4111 1111 1111 1111` | Pedido `RC-…` en estado Pagado |
+| Comprar con «Pago seguro»: Visa `4009 1753 3280 6176`, titular `APRO`, 11/30, CVV 123 | Pedido `RC-…` en estado Pagado, con número de operación `OP-…` |
 | Comprar con `4000 0000 0000 0002` | Rechazo sin pedido |
 | Panel de Cloudflare → Worker → Triggers | Cron `0 * * * *` activo |
 | Entrar a `<URL>/admin` con `admin@rcube.pe` | Resumen con ventas, pedidos pendientes y stock bajo |

@@ -5,7 +5,7 @@ vendedor y experiencia tipo Amazon. Proyecto del laboratorio IS-388 Construcció
 Software, desarrollado con Spec-Driven Development y GitHub Spec Kit.
 
 - **Tienda:** catálogo con búsqueda y filtros, detalle, carrito, cuenta, checkout con 4 métodos de
-  pago simulados (tarjeta, Yape o Plin, transferencia y WhatsApp) y Mis pedidos.
+  pago simulados (pasarela de prueba con tarjeta, cuotas y verificación, Yape o Plin, transferencia y WhatsApp) y Mis pedidos.
 - **Servicio técnico:** el cliente pide la reparación de su equipo, la consulta con su código (con o sin
   sesión), aprueba o rechaza la cotización, paga y recibe 90 días de garantía y avisos en cada cambio. El rol
   técnico entra al panel solo al módulo Reparaciones; los repuestos usados se descuentan del stock.

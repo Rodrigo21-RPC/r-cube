@@ -5,9 +5,9 @@ No se edita a mano: se vuelve a generar después de cada feature o mantenimiento
 
 ## Resumen
 
-- Historias activas: 68 (más 1 retirada).
-- Historias con al menos una tarea: 68.
-- Historias con al menos una prueba automática: 68.
+- Historias activas: 75 (más 1 retirada).
+- Historias con al menos una tarea: 75.
+- Historias con al menos una prueba automática: 75.
 - Historias sin prueba automática: ninguna.
 
 ## Historias de usuario
@@ -29,7 +29,7 @@ No se edita a mano: se vuelve a generar después de cada feature o mantenimiento
 | HU-13 | 001 | A | 5 de 5 | `tests/api/cart.test.ts`, `tests/api/checkout.test.ts`, `tests/api/variants-cart.test.ts` | `e2e/compra.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-14 | 001 | A | 4 de 4 | `tests/api/checkout.test.ts` | `e2e/compra.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-15 | 001 | A | 4 de 4 | `tests/api/checkout.test.ts` | `e2e/compra.spec.ts`, `e2e/responsivo.spec.ts` |
-| HU-16 | 001 | A | 8 de 8 | `tests/api/checkout.test.ts`, `tests/unit/luhn.test.ts`, `tests/unit/payments.test.ts` | `e2e/compra.spec.ts`, `e2e/responsivo.spec.ts` |
+| HU-16 | 001 | A | 13 de 13 | `tests/api/checkout.test.ts`, `tests/unit/luhn.test.ts` | `e2e/compra.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-17 | 001 | A | 4 de 4 | `tests/api/checkout.test.ts` | `e2e/compra.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-18 | 001 | A | 4 de 4 | `tests/api/checkout.test.ts` | `e2e/compra.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-19 | 001 | Retirada | No aplica | No aplica | No aplica |
@@ -62,7 +62,7 @@ No se edita a mano: se vuelve a generar después de cada feature o mantenimiento
 | HU-46 | 003 | A | 8 de 8 | `tests/api/reviews.test.ts`, `tests/api/seed.test.ts` | `e2e/extras-cliente.spec.ts` |
 | HU-47 | 003 | M | 8 de 8 | `tests/api/admin/reviews.test.ts` | `e2e/admin-extras.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-48 | 003 | M | 10 de 10 | `tests/api/addresses.test.ts`, `tests/api/seed.test.ts` | `e2e/extras-cliente.spec.ts`, `e2e/responsivo.spec.ts` |
-| HU-49 | 003 | M | 10 de 10 | `tests/api/coupons.test.ts`, `tests/api/seed.test.ts`, `tests/unit/coupon.test.ts` | `e2e/variantes-compra.spec.ts` |
+| HU-49 | 003 | M | 11 de 11 | `tests/api/coupons.test.ts`, `tests/api/seed.test.ts`, `tests/unit/coupon.test.ts` | `e2e/variantes-compra.spec.ts` |
 | HU-50 | 003 | M | 8 de 8 | `tests/api/admin/coupons.test.ts`, `tests/api/seed.test.ts`, `tests/unit/coupon.test.ts` | `e2e/admin-extras.spec.ts`, `e2e/responsivo.spec.ts` |
 | HU-51 | 003 | M | 7 de 7 | `tests/api/related.test.ts` | `e2e/extras-cliente.spec.ts` |
 | HU-52 | 003 | M | 7 de 7 | `tests/api/receipt.test.ts` | `e2e/extras-cliente.spec.ts`, `e2e/responsivo.spec.ts` |
@@ -80,9 +80,16 @@ No se edita a mano: se vuelve a generar después de cada feature o mantenimiento
 | HU-64 | 005 | A | 16 de 16 | `tests/api/workshop.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
 | HU-65 | 005 | A | 13 de 13 | `tests/api/repairs.test.ts`, `tests/api/workshop.test.ts`, `tests/unit/repair.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
 | HU-66 | 005 | A | 19 de 19 | `tests/api/seed.test.ts`, `tests/api/workshop.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts`, `e2e/responsivo.spec.ts` |
-| HU-67 | 005 | M | 10 de 10 | `tests/api/repairs-payment.test.ts`, `tests/unit/repair.test.ts` | `e2e/reparaciones.spec.ts` |
+| HU-67 | 005 | M | 15 de 15 | `tests/api/repairs-payment.test.ts`, `tests/unit/repair.test.ts` | `e2e/reparaciones.spec.ts` |
 | HU-68 | 005 | M | 12 de 12 | `tests/api/repairs-payment.test.ts`, `tests/api/seed.test.ts`, `tests/unit/repair.test.ts` | `e2e/accesibilidad.spec.ts`, `e2e/reparaciones.spec.ts` |
 | HU-69 | 005 | M | 13 de 13 | `tests/api/repairs.test.ts`, `tests/api/workshop.test.ts`, `tests/unit/repair.test.ts` | `e2e/reparaciones.spec.ts` |
+| HU-70 | 006 | A | 13 de 15 | `tests/api/gateway.test.ts`, `tests/unit/gateway.test.ts` | `e2e/pasarela.spec.ts` |
+| HU-71 | 006 | M | 10 de 12 | `tests/api/gateway.test.ts`, `tests/unit/gateway.test.ts` | `e2e/pasarela.spec.ts` |
+| HU-72 | 006 | A | 11 de 13 | `tests/api/gateway.test.ts`, `tests/api/repairs-payment.test.ts`, `tests/unit/gateway.test.ts` | `e2e/compra.spec.ts`, `e2e/pasarela.spec.ts` |
+| HU-73 | 006 | A | 10 de 12 | `tests/api/checkout.test.ts`, `tests/api/gateway.test.ts`, `tests/unit/gateway.test.ts` | `e2e/pasarela.spec.ts` |
+| HU-74 | 006 | M | 14 de 16 | `tests/api/gateway.test.ts`, `tests/api/repairs-payment.test.ts` | `e2e/pasarela.spec.ts` |
+| HU-75 | 006 | M | 8 de 10 | `tests/api/gateway.test.ts` | `e2e/pasarela.spec.ts` |
+| HU-76 | 006 | A | 16 de 18 | `tests/api/gateway.test.ts`, `tests/api/repairs-payment.test.ts`, `tests/unit/gateway.test.ts` | `e2e/pasarela.spec.ts`, `e2e/reparaciones.spec.ts` |
 
 ## Requisitos no funcionales
 
@@ -93,7 +100,7 @@ No se edita a mano: se vuelve a generar después de cada feature o mantenimiento
 | RNF-03 | Accesibilidad | `e2e/accesibilidad.spec.ts` | Sin observación |
 | RNF-04 | Rendimiento | `tests/api/volume.test.ts` | Parcial: se mide la API del catálogo con 1 000 productos (menos de 300 ms). La carga completa de la página en móvil (SC-003, 2,5 s) y las 200 personas simultáneas (SC-008) no tienen medición automática. |
 | RNF-05 | Seguridad | `tests/api/admin/access.test.ts`, `tests/api/auth.test.ts`, `tests/api/photo-credits.test.ts`, `tests/unit/csv.test.ts` | Sin observación |
-| RNF-06 | Privacidad de pagos | `tests/api/checkout.test.ts`, `tests/api/receipt.test.ts`, `tests/unit/payments.test.ts` | Sin observación |
+| RNF-06 | Privacidad de pagos | `tests/api/receipt.test.ts` | Sin observación |
 | RNF-07 | Integridad de datos | `tests/api/cart.test.ts` | Sin observación |
 | RNF-08 | Calidad | `tests/unit/traceability.test.ts` | Sin observación |
 | RNF-09 | Trazabilidad | `tests/unit/traceability.test.ts` | Esta matriz, generada con `npm run trazabilidad`. |

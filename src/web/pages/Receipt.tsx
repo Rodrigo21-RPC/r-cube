@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Printer } from "lucide-react";
+import { cardDetail } from "@shared/gateway";
 import { formatPEN } from "@shared/money";
 import { STATUS_LABEL } from "@shared/order-status";
 import { PAYMENT_LABEL, type Receipt } from "@shared/types";
@@ -107,7 +108,7 @@ export default function ReceiptPage() {
 
         <p>
           <span className="font-medium">Pago:</span> {PAYMENT_LABEL[r.payment.method]}
-          {r.payment.cardLast4 ? ` terminada en ${r.payment.cardLast4}` : ""}
+          {cardDetail(r.payment)}
           {r.payment.operationCode ? ` · Operación ${r.payment.operationCode}` : ""}
         </p>
         <footer className="border-t border-border pt-3 text-sm text-muted">

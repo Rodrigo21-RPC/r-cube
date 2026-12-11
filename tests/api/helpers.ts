@@ -309,3 +309,18 @@ export async function signInTechnician(name = "Técnico Pruebas") {
   await withDb((db) => db.execute(sql`UPDATE "user" SET role = 'tecnico' WHERE id = ${u.user.id}`));
   return u;
 }
+
+/** Pasa una tarjeta de prueba por la pasarela y devuelve el pago listo para confirmar (HU-74). */
+export async function cardPayment(cookie: string, over: Record<string, unknown> = {}) {
+  const res = await api("/payments/card", {
+    method: "POST",
+    cookie,
+    json: {
+      number: "4009175332806176", holder: "APRO", expMonth: 11, expYear: 2030, cvv: "123",
+      documentType: "DNI", document: "70112233", installments: 1, ...over,
+    },
+  });
+  if (res.status !== 201) throw new Error(`la pasarela respondió ${res.status}: ${await res.text()}`);
+  const { intentId, testCode } = (await res.json()) as { intentId: string; testCode: string };
+  return { method: "card" as const, intentId, code: testCode };
+}
