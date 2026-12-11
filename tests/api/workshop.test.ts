@@ -200,8 +200,8 @@ describe("HU-66: lista, filtros y asignación", () => {
     const tech = await signInTechnician("Ana Soto");
     technician = tech.cookie;
     techId = tech.user.id;
-    await withDb((db) => db.execute(sql`insert into store (id, name, address, district, hours, phone, sort_order)
-      values ('local-2', 'R Cube Los Olivos', 'Av. Dos 200', 'Los Olivos', '10 a 20', '987000333', 2)`));
+    await withDb((db) => db.execute(sql`insert into store (id, name, address, district, hours, phone, sort_order, series_number)
+      values ('local-2', 'R Cube Los Olivos', 'Av. Dos 200', 'Los Olivos', '10 a 20', '987000333', 2, 2)`));
     for (let i = 0; i < 21; i++) await newRepair({ storeId: i < 3 ? "local-2" : ids.store });
     await move(technician, "RS-000001", "requested", "received");
   });
