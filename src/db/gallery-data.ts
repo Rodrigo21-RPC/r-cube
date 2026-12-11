@@ -31,6 +31,147 @@ export interface GalleryEntry {
 }
 
 export const GALLERY: Record<string, GalleryEntry> = {
+  "apple-watch-series-7-45-mm": {
+    tagline: "Tu salud a la vista en una caja de 45 mm",
+    highlights: ["Pantalla siempre activa", "Hasta 18 horas de batería", "Resiste 50 m bajo el agua"],
+    photos: [
+      { url: "/img/productos/galeria/apple-watch-series-7-45-mm-1.webp", alt: "Apple Watch Series 7 con correa morada sobre una mesa clara", origin: "externa", source: "File:Apple Watch Series 7; January 2022 (02).jpg", credit: { author: "MIKI Yoshihito", license: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Apple_Watch_Series_7;_January_2022_(02).jpg", title: "Apple Watch Series 7; January 2022 (02).jpg" } },
+      { url: "/img/productos/galeria/apple-watch-series-7-45-mm-2.webp", alt: "Sensores en la parte trasera del Apple Watch Series 7", origin: "externa", source: "File:Apple Watch Series 7; January 2022 (03).jpg", credit: { author: "MIKI Yoshihito", license: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Apple_Watch_Series_7;_January_2022_(03).jpg", title: "Apple Watch Series 7; January 2022 (03).jpg" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/apple-watch-series-7-45-mm-3.webp", alt: "Tarjeta de características de Apple Watch Series 7 45 mm: Pantalla Retina OLED siempre activa, Tamaño de caja 45 mm, Sensores Ritmo cardíaco y oxígeno en sangre, GPS Integrado", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/apple-watch-series-7-45-mm-4.webp", alt: "Tarjeta de destacados de Apple Watch Series 7 45 mm: Tu salud a la vista en una caja de 45 mm. Pantalla siempre activa, Hasta 18 horas de batería, Resiste 50 m bajo el agua.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/apple-watch-series-7-45-mm-5.webp", alt: "Tarjeta de compra segura de Apple Watch Series 7 45 mm: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
+  "samsung-galaxy-watch-46-mm": {
+    tagline: "Bisel giratorio y batería de 472 mAh",
+    highlights: ["Caja de 46 mm", "GPS integrado", "Pantalla de 1,3 pulgadas"],
+    photos: [
+      { url: "/img/productos/galeria/samsung-galaxy-watch-46-mm-1.webp", alt: "Samsung Galaxy Watch en la muñeca mostrando la hora", origin: "externa", source: "File:SAMSUNG Galaxy Watch (2).jpg", credit: { author: "Dinkun Chen", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:SAMSUNG_Galaxy_Watch_(2).jpg", title: "SAMSUNG Galaxy Watch (2).jpg" } },
+      { url: "/img/productos/galeria/samsung-galaxy-watch-46-mm-2.webp", alt: "Samsung Galaxy Watch con la pantalla apagada en la muñeca", origin: "externa", source: "File:SAMSUNG Galaxy Watch (3).jpg", credit: { author: "Dinkun Chen", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:SAMSUNG_Galaxy_Watch_(3).jpg", title: "SAMSUNG Galaxy Watch (3).jpg" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/samsung-galaxy-watch-46-mm-3.webp", alt: "Tarjeta de características de Samsung Galaxy Watch 46 mm: Pantalla AMOLED de 1,3 pulgadas, Tamaño de caja 46 mm, Sensores Ritmo cardíaco, GPS Integrado", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/samsung-galaxy-watch-46-mm-4.webp", alt: "Tarjeta de destacados de Samsung Galaxy Watch 46 mm: Bisel giratorio y batería de 472 mAh. Caja de 46 mm, GPS integrado, Pantalla de 1,3 pulgadas.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/samsung-galaxy-watch-46-mm-5.webp", alt: "Tarjeta de compra segura de Samsung Galaxy Watch 46 mm: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
+  "xiaomi-smart-band-7": {
+    tagline: "Hasta 14 días de batería en solo 13,5 g",
+    highlights: ["Pantalla de 1,62 pulgadas", "Bluetooth 5.2", "Resiste 50 m bajo el agua"],
+    photos: [
+      { url: "/img/productos/galeria/xiaomi-smart-band-7-1.webp", alt: "Pulsera Xiaomi Smart Band 7 con la pantalla encendida", origin: "externa", source: "File:Xiaomi Smart Band 7.jpg", credit: { author: "Maksdroider", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Xiaomi_Smart_Band_7.jpg", title: "Xiaomi Smart Band 7.jpg" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/xiaomi-smart-band-7-2.webp", alt: "Tarjeta de características de Xiaomi Smart Band 7: Pantalla AMOLED de 1,62 pulgadas, Sensores Ritmo cardíaco y oxígeno en sangre, Batería Hasta 14 días, Conectividad Bluetooth 5.2", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/xiaomi-smart-band-7-3.webp", alt: "Tarjeta de destacados de Xiaomi Smart Band 7: Hasta 14 días de batería en solo 13,5 g. Pantalla de 1,62 pulgadas, Bluetooth 5.2, Resiste 50 m bajo el agua.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/xiaomi-smart-band-7-4.webp", alt: "Tarjeta de compra segura de Xiaomi Smart Band 7: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
+  "sony-wh-1000xm3": {
+    tagline: "Silencio a tu alrededor durante 30 horas",
+    highlights: ["Cancelación de ruido activa", "Hasta 30 horas de batería", "Carga por USB-C"],
+    photos: [
+      { url: "/img/productos/galeria/sony-wh-1000xm3-1.webp", alt: "Audífonos Sony WH-1000XM3 negros vistos desde arriba", origin: "externa", source: "File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg", credit: { author: "www.digitalpush.net", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg", title: "Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg" } },
+      { url: "/img/productos/galeria/sony-wh-1000xm3-2.webp", alt: "Audífonos Sony WH-1000XM3 apoyados sobre una mesa", origin: "externa", source: "File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.4.jpg", credit: { author: "www.digitalpush.net", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.4.jpg", title: "Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.4.jpg" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/sony-wh-1000xm3-3.webp", alt: "Tarjeta de características de Sony WH-1000XM3: Tipo Diadema inalámbrica, Cancelación de ruido Activa, Batería Hasta 30 horas, Carga USB-C", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/sony-wh-1000xm3-4.webp", alt: "Tarjeta de destacados de Sony WH-1000XM3: Silencio a tu alrededor durante 30 horas. Cancelación de ruido activa, Hasta 30 horas de batería, Carga por USB-C.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/sony-wh-1000xm3-5.webp", alt: "Tarjeta de compra segura de Sony WH-1000XM3: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
+  "apple-airpods-pro": {
+    tagline: "Cancelación de ruido en tamaño de bolsillo",
+    highlights: ["Hasta 24 horas con el estuche", "Resistencia IPX4", "Bluetooth 5.0"],
+    photos: [
+      { url: "/img/productos/galeria/apple-airpods-pro-1.webp", alt: "AirPods Pro dentro de su estuche abierto", origin: "externa", source: "File:AirPods Pro case.jpg", credit: { author: "— aconcagua (talk)", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:AirPods_Pro_case.jpg", title: "AirPods Pro case.jpg" } },
+      { url: "/img/productos/galeria/apple-airpods-pro-2.webp", alt: "AirPods Pro en su caja", origin: "externa", source: "File:AirPods Pro.jpg", credit: { author: "Ssu", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:AirPods_Pro.jpg", title: "AirPods Pro.jpg" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/apple-airpods-pro-3.webp", alt: "Tarjeta de características de Apple AirPods Pro: Tipo Internos inalámbricos, Cancelación de ruido Activa, Batería Hasta 24 horas con el estuche, Conectividad Bluetooth 5.0", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/apple-airpods-pro-4.webp", alt: "Tarjeta de destacados de Apple AirPods Pro: Cancelación de ruido en tamaño de bolsillo. Hasta 24 horas con el estuche, Resistencia IPX4, Bluetooth 5.0.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/apple-airpods-pro-5.webp", alt: "Tarjeta de compra segura de Apple AirPods Pro: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
+  "jbl-charge-4": {
+    tagline: "Música y energía durante 20 horas",
+    highlights: ["Potencia de 30 W", "Resistencia IPX7", "Carga tu celular"],
+    photos: [
+      { url: "/img/productos/galeria/jbl-charge-4-1.webp", alt: "Parlante JBL Charge 4 negro visto de frente", origin: "externa", source: "File:JBL Charge 4 2v2.jpg", credit: { author: "Singlespeedfahrer", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:JBL_Charge_4_2v2.jpg", title: "JBL Charge 4 2v2.jpg" } },
+      { url: "/img/productos/galeria/jbl-charge-4-2.webp", alt: "Parlante JBL Charge 4 visto de costado", origin: "externa", source: "File:JBL Charge 4 1v2.jpg", credit: { author: "Singlespeedfahrer", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:JBL_Charge_4_1v2.jpg", title: "JBL Charge 4 1v2.jpg" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/jbl-charge-4-3.webp", alt: "Tarjeta de características de JBL Charge 4: Tipo Parlante portátil, Potencia 30 W, Batería Hasta 20 horas, Carga USB-C", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/jbl-charge-4-4.webp", alt: "Tarjeta de destacados de JBL Charge 4: Música y energía durante 20 horas. Potencia de 30 W, Resistencia IPX7, Carga tu celular.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/jbl-charge-4-5.webp", alt: "Tarjeta de compra segura de JBL Charge 4: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
+  "monitor-dell-s3423dwc": {
+    tagline: "34 pulgadas curvas para trabajar sin cambiar de ventana",
+    highlights: ["Resolución 3440 x 1440", "Frecuencia de 100 Hz", "Un solo cable USB-C"],
+    photos: [
+      { url: "/img/productos/galeria/monitor-dell-s3423dwc-1.webp", alt: "Monitor curvo Dell S3423DWC visto de frente", origin: "externa", source: "File:Dell S3423DWC unboxing, front.png", credit: { author: "XALIRATE", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Dell_S3423DWC_unboxing,_front.png", title: "Dell S3423DWC unboxing, front.png" } },
+      { url: "/img/productos/galeria/monitor-dell-s3423dwc-2.webp", alt: "Monitor curvo Dell S3423DWC visto en ángulo", origin: "externa", source: "File:Dell S3423DWC unboxing, front angled.png", credit: { author: "XALIRATE", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Dell_S3423DWC_unboxing,_front_angled.png", title: "Dell S3423DWC unboxing, front angled.png" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/monitor-dell-s3423dwc-3.webp", alt: "Tarjeta de características de Monitor Dell S3423DWC: Tamaño de pantalla 34 pulgadas curva, Resolución 3440 x 1440, Frecuencia 100 Hz, Panel VA", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/monitor-dell-s3423dwc-4.webp", alt: "Tarjeta de destacados de Monitor Dell S3423DWC: 34 pulgadas curvas para trabajar sin cambiar de ventana. Resolución 3440 x 1440, Frecuencia de 100 Hz, Un solo cable USB-C.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/monitor-dell-s3423dwc-5.webp", alt: "Tarjeta de compra segura de Monitor Dell S3423DWC: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
+  "monitor-benq-xl2420t-24": {
+    tagline: "Juego fluido a 120 Hz en 24 pulgadas",
+    highlights: ["Resolución 1920 x 1080", "Frecuencia de 120 Hz", "Entrada DisplayPort"],
+    photos: [
+      { url: "/img/productos/galeria/monitor-benq-xl2420t-24-1.webp", alt: "Dos monitores BenQ XL de 24 pulgadas sobre un escritorio", origin: "externa", source: "File:BenQ monitors (XL2420T XL2410T).jpg", credit: { author: "Laineema", license: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:BenQ_monitors_(XL2420T_XL2410T).jpg", title: "BenQ monitors (XL2420T XL2410T).jpg" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/monitor-benq-xl2420t-24-2.webp", alt: "Tarjeta de características de Monitor BenQ XL2420T 24: Tamaño de pantalla 24 pulgadas, Resolución 1920 x 1080, Frecuencia 120 Hz, Panel TN", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/monitor-benq-xl2420t-24-3.webp", alt: "Tarjeta de destacados de Monitor BenQ XL2420T 24: Juego fluido a 120 Hz en 24 pulgadas. Resolución 1920 x 1080, Frecuencia de 120 Hz, Entrada DisplayPort.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/monitor-benq-xl2420t-24-4.webp", alt: "Tarjeta de compra segura de Monitor BenQ XL2420T 24: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
+  "monitor-benq-fp93gx-19": {
+    tagline: "19 pulgadas para escritorios pequeños",
+    highlights: ["Resolución 1280 x 1024", "Entradas DVI y VGA", "Garantía de 6 meses"],
+    photos: [
+      { url: "/img/productos/galeria/monitor-benq-fp93gx-19-1.webp", alt: "Monitor BenQ FP93GX visto de frente", origin: "externa", source: "File:BenQ FP93GX-9246.jpg", credit: { author: "Raimond Spekking", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:BenQ_FP93GX-9246.jpg", title: "BenQ FP93GX-9246.jpg" } },
+      { url: "/img/productos/galeria/monitor-benq-fp93gx-19-2.webp", alt: "Monitor BenQ FP93GX visto en ángulo", origin: "externa", source: "File:BenQ FP93GX-9247.jpg", credit: { author: "Raimond Spekking", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:BenQ_FP93GX-9247.jpg", title: "BenQ FP93GX-9247.jpg" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/monitor-benq-fp93gx-19-3.webp", alt: "Tarjeta de características de Monitor BenQ FP93GX 19: Tamaño de pantalla 19 pulgadas, Resolución 1280 x 1024, Frecuencia 75 Hz, Panel TN", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/monitor-benq-fp93gx-19-4.webp", alt: "Tarjeta de destacados de Monitor BenQ FP93GX 19: 19 pulgadas para escritorios pequeños. Resolución 1280 x 1024, Entradas DVI y VGA, Garantía de 6 meses.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/monitor-benq-fp93gx-19-5.webp", alt: "Tarjeta de compra segura de Monitor BenQ FP93GX 19: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
+  "mac-mini-m1": {
+    tagline: "El chip M1 en una caja de 1,2 kg",
+    highlights: ["8 GB de RAM", "SSD de 256 GB", "Wi-Fi 6"],
+    photos: [
+      { url: "/img/productos/galeria/mac-mini-m1-1.webp", alt: "Mac mini M1 de color oscuro con sus puertos traseros", origin: "externa", source: "File:Mac mini 2020 (A1) rear view.jpg", credit: { author: "Gerd Fahrenhorst", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Mac_mini_2020_(A1)_rear_view.jpg", title: "Mac mini 2020 (A1) rear view.jpg" } },
+      { url: "/img/productos/galeria/mac-mini-m1-2.webp", alt: "Puertos traseros del Mac mini M1", origin: "externa", source: "File:Mac mini 2020 (M1) Anschlüsse.jpg", credit: { author: "Gerd Fahrenhorst", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Mac_mini_2020_(M1)_Anschl%C3%BCsse.jpg", title: "Mac mini 2020 (M1) Anschlüsse.jpg" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/mac-mini-m1-3.webp", alt: "Tarjeta de características de Mac mini M1: Procesador Apple M1 de 8 núcleos, RAM 8 GB, SSD 256 GB, GPU 8 núcleos integrada", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/mac-mini-m1-4.webp", alt: "Tarjeta de destacados de Mac mini M1: El chip M1 en una caja de 1,2 kg. 8 GB de RAM, SSD de 256 GB, Wi-Fi 6.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/mac-mini-m1-5.webp", alt: "Tarjeta de compra segura de Mac mini M1: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
+  "imac-24-m1": {
+    tagline: "Pantalla de 24 pulgadas y equipo en una sola pieza",
+    highlights: ["Pantalla Retina 4.5K", "8 GB de RAM", "Incluye teclado y mouse"],
+    photos: [
+      { url: "/img/productos/galeria/imac-24-m1-1.webp", alt: "iMac azul de 24 pulgadas con su teclado", origin: "externa", source: "File:M1 iMac blue model (cropped & brighter).jpg", credit: { author: "Jelican9", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:M1_iMac_blue_model_(cropped_%26_brighter).jpg", title: "M1 iMac blue model (cropped & brighter).jpg" } },
+      { url: "/img/productos/galeria/imac-24-m1-2.webp", alt: "iMac verde de 24 pulgadas con teclado y mouse", origin: "externa", source: "File:M1 iMac Green model.jpg", credit: { author: "KKPCW", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:M1_iMac_Green_model.jpg", title: "M1 iMac Green model.jpg" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/imac-24-m1-3.webp", alt: "Tarjeta de características de iMac 24 M1: Procesador Apple M1 de 8 núcleos, RAM 8 GB, SSD 256 GB, GPU 7 núcleos integrada", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/imac-24-m1-4.webp", alt: "Tarjeta de destacados de iMac 24 M1: Pantalla de 24 pulgadas y equipo en una sola pieza. Pantalla Retina 4.5K, 8 GB de RAM, Incluye teclado y mouse.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/imac-24-m1-5.webp", alt: "Tarjeta de compra segura de iMac 24 M1: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
+  "intel-nuc-8-core-i5": {
+    tagline: "Un Core i5 que cabe en la palma",
+    highlights: ["8 GB de RAM", "SSD de 256 GB", "Salida HDMI"],
+    photos: [
+      { url: "/img/productos/galeria/intel-nuc-8-core-i5-1.webp", alt: "Mini PC Intel NUC 8 negra vista de frente", origin: "externa", source: "File:Intel NUC8.jpg", credit: { author: "Laserlicht", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Intel_NUC8.jpg", title: "Intel NUC8.jpg" } },
+      // tarjetas (las genera scripts/fotos/tarjetas.ts)
+      { url: "/img/productos/galeria/intel-nuc-8-core-i5-2.webp", alt: "Tarjeta de características de Intel NUC 8 Core i5: Procesador Intel Core i5-8259U, RAM 8 GB, SSD 256 GB, GPU Intel Iris Plus 655", origin: "tarjeta", card: "caracteristicas" },
+      { url: "/img/productos/galeria/intel-nuc-8-core-i5-3.webp", alt: "Tarjeta de destacados de Intel NUC 8 Core i5: Un Core i5 que cabe en la palma. 8 GB de RAM, SSD de 256 GB, Salida HDMI.", origin: "tarjeta", card: "destacados" },
+      { url: "/img/productos/galeria/intel-nuc-8-core-i5-4.webp", alt: "Tarjeta de compra segura de Intel NUC 8 Core i5: pago con tarjeta, Yape o Plin, transferencia o WhatsApp; delivery por zona o recojo en tienda; precios con IGV incluido.", origin: "tarjeta", card: "compra" },
+    ],
+  },
   "iphone-15-pro-256-gb": {
     tagline: "Diseño en titanio, chip A17 Pro y cámara de 48 MP para fotos que se ven increíbles",
     highlights: [

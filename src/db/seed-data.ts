@@ -17,22 +17,39 @@ const CATEGORIES = [
   { id: "cat-laptops", name: "Laptops", slug: "laptops" },
   { id: "cat-tablets", name: "Tablets", slug: "tablets" },
   { id: "cat-accesorios", name: "Accesorios y repuestos", slug: "accesorios-y-repuestos" },
+  { id: "cat-smartwatches", name: "Smartwatches", slug: "smartwatches" },
+  { id: "cat-audio", name: "Audio", slug: "audio" },
+  { id: "cat-monitores", name: "Monitores", slug: "monitores" },
+  { id: "cat-pc", name: "PC de escritorio", slug: "pc-de-escritorio" },
 ];
 
 const BRANDS = [
   "Apple", "Samsung", "Xiaomi", "Motorola", "Google", "Huawei", "Sony", "OnePlus", "Nothing",
-  "Lenovo", "HP", "Dell", "Asus", "Acer", "MSI", "Microsoft", "Kingston", "Fairphone", "R Cube Pro",
+  "Lenovo", "HP", "Dell", "Asus", "Acer", "MSI", "Microsoft", "Kingston", "Fairphone", "R Cube Pro", "JBL", "BenQ", "Intel",
 ];
 const slugify = (t: string) =>
   t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 export type P = {
-  name: string; brand: string; cat: "celulares" | "laptops" | "tablets" | "accesorios";
+  name: string; brand: string; cat: "celulares" | "laptops" | "tablets" | "accesorios" | "smartwatches" | "audio" | "monitores" | "pc-de-escritorio";
   price: number; before?: number; stock: number; img?: string; active?: boolean;
   desc: string; specs: [string, string][];
 };
 
 export const PRODUCTS: P[] = [
+  // Surtido de la feature 008 (HU-89). Va primero para que las «novedades» sigan siendo las de siempre.
+  { name: "Apple Watch Series 7 45 mm", brand: "Apple", cat: "smartwatches", price: 1499, before: 1799, stock: 9, desc: "Reloj con pantalla Retina siempre activa, oxígeno en sangre y resistencia al agua.", specs: [["Pantalla", "Retina OLED siempre activa"], ["Tamaño de caja", "45 mm"], ["Sensores", "Ritmo cardíaco y oxígeno en sangre"], ["GPS", "Integrado"], ["Batería", "Hasta 18 horas"], ["Compatibilidad", "iPhone"], ["Resistencia", "50 m bajo el agua"]] },
+  { name: "Samsung Galaxy Watch 46 mm", brand: "Samsung", cat: "smartwatches", price: 799, stock: 4, desc: "Reloj redondo con bisel giratorio, GPS y batería para varios días.", specs: [["Pantalla", "AMOLED de 1,3 pulgadas"], ["Tamaño de caja", "46 mm"], ["Sensores", "Ritmo cardíaco"], ["GPS", "Integrado"], ["Batería", "472 mAh"], ["Compatibilidad", "Android e iPhone"], ["Resistencia", "50 m bajo el agua"]] },
+  { name: "Xiaomi Smart Band 7", brand: "Xiaomi", cat: "smartwatches", price: 179, stock: 35, desc: "Pulsera ligera con pantalla AMOLED y hasta 14 días de batería.", specs: [["Pantalla", "AMOLED de 1,62 pulgadas"], ["Sensores", "Ritmo cardíaco y oxígeno en sangre"], ["Batería", "Hasta 14 días"], ["Conectividad", "Bluetooth 5.2"], ["Resistencia", "50 m bajo el agua"], ["Peso", "13,5 g"]] },
+  { name: "Sony WH-1000XM3", brand: "Sony", cat: "audio", price: 999, before: 1299, stock: 7, desc: "Audífonos de diadema con cancelación de ruido y hasta 30 horas de batería.", specs: [["Tipo", "Diadema inalámbrica"], ["Cancelación de ruido", "Activa"], ["Batería", "Hasta 30 horas"], ["Carga", "USB-C"], ["Conectividad", "Bluetooth 4.2, NFC y cable de 3,5 mm"], ["Peso", "255 g"]] },
+  { name: "Apple AirPods Pro", brand: "Apple", cat: "audio", price: 849, stock: 14, desc: "Audífonos internos con cancelación activa de ruido y estuche de carga.", specs: [["Tipo", "Internos inalámbricos"], ["Cancelación de ruido", "Activa"], ["Batería", "Hasta 24 horas con el estuche"], ["Conectividad", "Bluetooth 5.0"], ["Compatibilidad", "iPhone, iPad y Mac"], ["Resistencia", "IPX4"]] },
+  { name: "JBL Charge 4", brand: "JBL", cat: "audio", price: 499, before: 599, stock: 0, desc: "Parlante portátil resistente al agua que también carga tu celular.", specs: [["Tipo", "Parlante portátil"], ["Potencia", "30 W"], ["Batería", "Hasta 20 horas"], ["Carga", "USB-C"], ["Conectividad", "Bluetooth 4.2 y cable de 3,5 mm"], ["Resistencia", "IPX7"]] },
+  { name: "Monitor Dell S3423DWC", brand: "Dell", cat: "monitores", price: 2399, stock: 5, desc: "Monitor curvo ultraancho de 34 pulgadas con conexión USB-C.", specs: [["Tamaño de pantalla", "34 pulgadas curva"], ["Resolución", "3440 x 1440"], ["Frecuencia", "100 Hz"], ["Panel", "VA"], ["Puertos", "2 HDMI, USB-C y USB"], ["Garantía", "12 meses"]] },
+  { name: "Monitor BenQ XL2420T 24", brand: "BenQ", cat: "monitores", price: 899, before: 1099, stock: 6, desc: "Monitor para juegos de 24 pulgadas con imagen fluida a 120 Hz.", specs: [["Tamaño de pantalla", "24 pulgadas"], ["Resolución", "1920 x 1080"], ["Frecuencia", "120 Hz"], ["Panel", "TN"], ["Puertos", "HDMI, DisplayPort, DVI y VGA"], ["Garantía", "12 meses"]] },
+  { name: "Monitor BenQ FP93GX 19", brand: "BenQ", cat: "monitores", price: 249, stock: 2, desc: "Monitor compacto de 19 pulgadas para oficina, con entradas DVI y VGA.", specs: [["Tamaño de pantalla", "19 pulgadas"], ["Resolución", "1280 x 1024"], ["Frecuencia", "75 Hz"], ["Panel", "TN"], ["Puertos", "DVI y VGA"], ["Garantía", "6 meses"]] },
+  { name: "Mac mini M1", brand: "Apple", cat: "pc-de-escritorio", price: 2899, before: 3299, stock: 8, desc: "Computadora de escritorio compacta con chip M1; monitor y teclado aparte.", specs: [["Procesador", "Apple M1 de 8 núcleos"], ["RAM", "8 GB"], ["SSD", "256 GB"], ["GPU", "8 núcleos integrada"], ["Puertos", "2 Thunderbolt, 2 USB-A y HDMI"], ["Conectividad", "Wi-Fi 6 y Bluetooth 5.0"], ["Peso", "1,2 kg"]] },
+  { name: "iMac 24 M1", brand: "Apple", cat: "pc-de-escritorio", price: 5999, stock: 3, desc: "Todo en uno con pantalla Retina 4.5K de 24 pulgadas, teclado y mouse.", specs: [["Procesador", "Apple M1 de 8 núcleos"], ["RAM", "8 GB"], ["SSD", "256 GB"], ["GPU", "7 núcleos integrada"], ["Conectividad", "Wi-Fi 6 y Bluetooth 5.0"], ["Contenido de la caja", "Teclado y mouse"]] },
+  { name: "Intel NUC 8 Core i5", brand: "Intel", cat: "pc-de-escritorio", price: 1799, stock: 11, desc: "Mini PC con procesador Core i5 para oficina y estudio.", specs: [["Procesador", "Intel Core i5-8259U"], ["RAM", "8 GB"], ["SSD", "256 GB"], ["GPU", "Intel Iris Plus 655"], ["Puertos", "USB 3.1, HDMI y Ethernet"], ["Conectividad", "Wi-Fi y Bluetooth 5.0"], ["Garantía", "12 meses"]] },
   { name: "iPhone 15 Pro 256 GB", brand: "Apple", cat: "celulares", price: 4899, before: 5299, stock: 12, img: "celular-iphone-15-pro.jpg", desc: "Diseño en titanio, chip A17 Pro y cámara principal de 48 MP con zoom óptico de 3x.", specs: [["Pantalla", "6,1 pulgadas"], ["Almacenamiento", "256 GB"], ["Cámara", "48 MP"], ["Batería", "Hasta 23 h de video"]] },
   { name: "iPhone 13 Pro 128 GB", brand: "Apple", cat: "celulares", price: 2999, stock: 4, img: "iphone-13-pro.jpg", desc: "Pantalla ProMotion de 120 Hz y triple cámara para foto y video profesional.", specs: [["Pantalla", "6,1 pulgadas"], ["Almacenamiento", "128 GB"], ["Cámara", "12 MP triple"]] },
   { name: "iPhone SE 64 GB", brand: "Apple", cat: "celulares", price: 1699, stock: 9, img: "celular-iphone-se.jpg", desc: "Compacto, con Touch ID y el rendimiento del chip A15 Bionic.", specs: [["Pantalla", "4,7 pulgadas"], ["Almacenamiento", "64 GB"], ["Cámara", "12 MP"]] },
@@ -94,18 +111,8 @@ function galleryOf(name: string) {
   return entry;
 }
 
-export async function runSeed(db: Db, passwords: { admin: string; customer: string; staff?: string }) {
-  await db.execute(sql`TRUNCATE TABLE audit_log, stock_movement, order_event, payment, order_item, orders, cart_item, product_image,
-    notification, review, favorite, address, coupon, product_variant,
-    product, brand, category, delivery_zone, store_settings, session, account, verification,
-    repair_event, repair_part, repair, store, rate_limit, "user" RESTART IDENTITY CASCADE`);
-  await db.execute(sql`UPDATE correlative SET last_value = 0 WHERE name = 'repair'`);
-
-  await db.insert(s.category).values(CATEGORIES.map((c, i) => ({ ...c, sortOrder: i + 1 })));
-  await db.insert(s.brand).values(BRANDS.map((name) => ({ id: `brand-${slugify(name)}`, name, slug: slugify(name) })));
-
-  const base = new Date("2026-06-01T15:00:00Z").getTime();
-  const products = PRODUCTS.map((p, i) => ({
+function productRow(p: P, i: number) {
+  return {
     id: `prod-${slugify(p.name)}`,
     slug: slugify(p.name),
     name: p.name,
@@ -120,25 +127,66 @@ export async function runSeed(db: Db, passwords: { admin: string; customer: stri
     searchText: buildSearchText(p.name, p.brand, p.desc),
     tagline: galleryOf(p.name).tagline,
     highlights: galleryOf(p.name).highlights,
-    createdAt: new Date(base + i * 86_400_000),
+    createdAt: new Date(new Date("2026-06-01T15:00:00Z").getTime() + i * 86_400_000),
+  };
+}
+
+/** Fotos de la galería desde el manifiesto (feature 004): id `img-<id del producto>-<n>`, posición n - 1. */
+function imageRows(productId: string, name: string) {
+  return galleryOf(name).photos.map((ph, n) => ({
+    id: `img-${productId}-${n + 1}`,
+    productId,
+    url: ph.url,
+    alt: ph.alt,
+    position: n,
+    origin: ph.origin,
+    creditAuthor: ph.credit?.author ?? "",
+    creditLicense: ph.credit?.license ?? "",
+    creditUrl: ph.credit?.url ?? "",
   }));
-  await db.insert(s.product).values(products);
-  // Fotos de la galería desde el manifiesto (feature 004): id `img-<id del producto>-<n>`, posición n - 1.
-  await db.insert(s.productImage).values(
-    products.flatMap((p, i) =>
-      galleryOf(PRODUCTS[i]!.name).photos.map((ph, n) => ({
-        id: `img-${p.id}-${n + 1}`,
-        productId: p.id,
-        url: ph.url,
-        alt: ph.alt,
-        position: n,
-        origin: ph.origin,
-        creditAuthor: ph.credit?.author ?? "",
-        creditLicense: ph.credit?.license ?? "",
-        creditUrl: ph.credit?.url ?? "",
-      })),
-    ),
+}
+
+const NEW_CATEGORIES = new Set(["smartwatches", "audio", "monitores", "pc-de-escritorio"]);
+
+/**
+ * Agrega el surtido de la feature 008 a una base que ya tiene datos, sin borrar nada (HU-89). Solo inserta lo que
+ * falta y devuelve cuántos productos creó. Las marcas se resuelven por su dirección por si ya existían.
+ */
+export async function seedCatalog(db: Db): Promise<number> {
+  const rows = PRODUCTS.map(productRow);
+  const wanted = PRODUCTS.flatMap((p, i) => (NEW_CATEGORIES.has(p.cat) ? [{ source: p, row: rows[i]! }] : []));
+  await db.insert(s.category).values(CATEGORIES.map((c, i) => ({ ...c, sortOrder: i + 1 })).filter((c) => NEW_CATEGORIES.has(c.slug))).onConflictDoNothing();
+  await db.insert(s.brand).values([...new Set(wanted.map((w) => w.source.brand))].map((name) => ({ id: `brand-${slugify(name)}`, name, slug: slugify(name) }))).onConflictDoNothing();
+  const brandIds = new Map((await db.select({ id: s.brand.id, slug: s.brand.slug }).from(s.brand)).map((b) => [b.slug, b.id]));
+  const categoryIds = new Map((await db.select({ id: s.category.id, slug: s.category.slug }).from(s.category)).map((c) => [c.slug, c.id]));
+
+  const created = await db
+    .insert(s.product)
+    .values(wanted.map((w) => ({ ...w.row, brandId: brandIds.get(slugify(w.source.brand))!, categoryId: categoryIds.get(w.source.cat)! })))
+    .onConflictDoNothing()
+    .returning({ id: s.product.id, name: s.product.name, stock: s.product.stock });
+  if (created.length === 0) return 0;
+  await db.insert(s.productImage).values(created.flatMap((p) => imageRows(p.id, p.name)));
+  const withStock = created.filter((p) => p.stock > 0);
+  await db.insert(s.stockMovement).values(
+    withStock.map((p) => ({ id: `mov-${p.id}-0`, productId: p.id, delta: p.stock, stockBefore: 0, stockAfter: p.stock, source: "inicial" as const, reason: "Stock inicial de demostración", actorType: "sistema" as const })),
   );
+  return created.length;
+}
+
+export async function runSeed(db: Db, passwords: { admin: string; customer: string; staff?: string }) {
+  await db.execute(sql`TRUNCATE TABLE audit_log, stock_movement, order_event, payment, order_item, orders, cart_item, product_image,
+    notification, review, favorite, address, coupon, product_variant,
+    product, brand, category, delivery_zone, store_settings, session, account, verification,
+    repair_event, repair_part, repair, store, rate_limit, "user" RESTART IDENTITY CASCADE`);
+  await db.execute(sql`UPDATE correlative SET last_value = 0 WHERE name = 'repair'`);
+
+  await db.insert(s.category).values(CATEGORIES.map((c, i) => ({ ...c, sortOrder: i + 1 })));
+  await db.insert(s.brand).values(BRANDS.map((name) => ({ id: `brand-${slugify(name)}`, name, slug: slugify(name) })));
+
+  const products = PRODUCTS.map(productRow);
+  await db.insert(s.product).values(products);
+  await db.insert(s.productImage).values(products.flatMap((p, i) => imageRows(p.id, PRODUCTS[i]!.name)));
 
   await seedVariants(db);
 

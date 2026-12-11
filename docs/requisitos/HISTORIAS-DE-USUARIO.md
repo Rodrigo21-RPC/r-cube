@@ -150,3 +150,13 @@ Pantallas de referencia en `docs/diseno/005-servicio-tecnico/`.
 | HU-67 | Como cliente quiero pagar la reparación en línea cuando está lista | Botón «Pagar» con el pago de prueba de la tienda cuando la reparación está Lista para recoger; el pago queda en la reparación; si no pagó en línea, el personal registra el cobro en el local antes de entregar | M |
 | HU-68 | Como cliente quiero conocer la garantía de la reparación | Al entregar un equipo reparado, garantía de 90 días con su fecha de vencimiento visible en la reparación | M |
 | HU-69 | Como cliente quiero un aviso cuando cambia mi reparación | Aviso dentro de la app (HU-53) en cada cambio de estado hecho por el personal, que lleva a la reparación | M |
+
+---
+
+## Feature 008: Catálogo y presentación profesional
+
+| ID | Historia | Criterios de aceptación | P |
+|---|---|---|---|
+| HU-89 | Como visitante quiero encontrar más tipos de dispositivos electrónicos | Categorías nuevas Smartwatches, Audio, Monitores y PC de escritorio, además de Celulares, Laptops, Tablets y Accesorios; se ven en la portada y en el filtro del catálogo; al menos 3 productos de demostración en cada categoría nueva | A |
+| HU-90 | Como visitante quiero ver la ficha técnica de un producto ordenada por secciones | Los datos se agrupan según la plantilla de su categoría (en celulares: Pantalla, Rendimiento, Cámaras, Batería, Conectividad y General); las secciones sin datos no se muestran; un dato que la plantilla no contempla aparece en «Otras características» | A |
+| HU-91 | Como administrador quiero cargar la ficha técnica con la plantilla de la categoría | El formulario del producto muestra los campos de la plantilla de su categoría agrupados por sección y permite agregar datos propios; al guardar, la tienda muestra la ficha; el servidor rechaza datos repetidos; el cambio queda en la auditoría | A |

@@ -13,7 +13,7 @@ if (!url || !admin || !customer) {
 const { db, close } = createDb(url);
 try {
   await runSeed(db, { admin, customer, staff: process.env.SEED_STAFF_PASSWORD });
-  console.log("Datos de demostración cargados: 38 productos (37 activos), 7 usuarios, 8 pedidos, 3 locales y 3 reparaciones.");
+  console.log("Datos de demostración cargados: 50 productos (49 activos), 7 usuarios, 8 pedidos, 3 locales y 3 reparaciones.");
 } finally {
   await close();
 }

@@ -7,6 +7,7 @@
 | 003 Experiencia avanzada | HU-43 a HU-53 | Cerrada: fusionada en `main` |
 | 004 Galería y destacados | HU-54 a HU-60 | Cerrada: fusionada en `main` |
 | 005 Servicio técnico | HU-61 a HU-69 | Cerrada: fusionada en `main` |
+| 008 Catálogo y presentación | HU-89 a HU-91 | En su rama `008-catalogo`, por fusionar |
 
 ## Feature 001
 
@@ -80,6 +81,16 @@
   reparación, no al cotizar; la consulta sin sesión no muestra nombres y tiene límite de intentos.
 - Pruebas: `tests/unit/repair.test.ts`, `tests/api/repairs*.test.ts`, `tests/api/workshop.test.ts` y
   `e2e/reparaciones.spec.ts`.
+
+## Feature 008
+
+- Artefactos: `specs/008-catalogo/` (spec, plan, research, data-model, contrato, quickstart y tasks).
+- Categorías Smartwatches, Audio, Monitores y PC de escritorio con 12 productos de demostración (HU-89), ficha
+  técnica por secciones según la categoría (HU-90) y su carga con plantilla en el panel (HU-91).
+- Decisiones de diseño: las plantillas viven en `src/shared/spec-templates.ts` y los datos siguen como pares de
+  nombre y valor, sin migración. `npm run db:seed:catalogo` agrega el surtido a una base con datos.
+- HU-70 a HU-88 quedan reservadas para las features de pago y de locales; al fusionar se renumera o se restaura la
+  secuencia y se ajusta `tests/unit/traceability.test.ts`.
 
 ## Mantenimiento
 

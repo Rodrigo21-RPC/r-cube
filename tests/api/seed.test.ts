@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
-import { runSeed, seedWorkshop } from "@db/seed-data";
+import { runSeed, seedCatalog, seedWorkshop } from "@db/seed-data";
 import { withDb } from "./helpers";
 
 const passwords = { admin: "admin-prueba-123", customer: "cliente-prueba-123" };
@@ -35,7 +35,7 @@ describe("FR-035, FR-036: datos de demostración", () => {
     const first = await counts();
     expect(first.active).toBeGreaterThanOrEqual(24);
     expect(first.inactive).toBeGreaterThanOrEqual(1);
-    expect(first.categoryNames).toEqual(["Celulares", "Laptops", "Tablets", "Accesorios y repuestos"]);
+    expect(first.categoryNames).toEqual(["Celulares", "Laptops", "Tablets", "Accesorios y repuestos", "Smartwatches", "Audio", "Monitores", "PC de escritorio"]);
     expect(first.brands).toBeGreaterThanOrEqual(6);
     expect(first.admins).toBe(1);
     expect(first.customers).toBe(5);
@@ -47,6 +47,33 @@ describe("FR-035, FR-036: datos de demostración", () => {
 
     await withDb((db) => runSeed(db, passwords));
     expect(await counts()).toEqual(first);
+  });
+
+  it("HU-89: cada categoría nueva tiene al menos 3 productos activos", async () => {
+    await withDb((db) => runSeed(db, passwords));
+    const rows = await withDb(async (db) =>
+      (await db.execute(sql`select c.slug, count(*)::int n from product p join category c on c.id = p.category_id
+        where p.active and c.slug in ('smartwatches', 'audio', 'monitores', 'pc-de-escritorio') group by c.slug`)) as unknown as { slug: string; n: number }[],
+    );
+    expect(rows).toHaveLength(4);
+    for (const r of rows) expect(r.n, r.slug).toBeGreaterThanOrEqual(3);
+  });
+
+  it("HU-89: la carga del surtido agrega lo que falta sin borrar pedidos y es repetible", async () => {
+    await withDb((db) => runSeed(db, passwords));
+    const full = await counts();
+    // Una base como la publicada antes de la feature 008: sin las categorías nuevas.
+    await withDb(async (db) => {
+      const nuevos = sql`select p.id from product p join category c on c.id = p.category_id where c.slug in ('smartwatches', 'audio', 'monitores', 'pc-de-escritorio')`;
+      await db.execute(sql`delete from stock_movement where product_id in (${nuevos})`);
+      await db.execute(sql`delete from product_image where product_id in (${nuevos})`);
+      await db.execute(sql`delete from product where id in (${nuevos})`);
+      await db.execute(sql`delete from category where slug in ('smartwatches', 'audio', 'monitores', 'pc-de-escritorio')`);
+    });
+    expect(await withDb((db) => seedCatalog(db))).toBe(12);
+    expect(await counts()).toEqual(full);
+    expect(await withDb((db) => seedCatalog(db))).toBe(0);
+    expect(await counts()).toEqual(full);
   });
 
   it("FR-028: el historial de stock de cada producto suma su stock actual", async () => {
@@ -154,7 +181,7 @@ describe("FR-036, SC-009: fotos de demostración de la feature 004", () => {
     ).toEqual([]);
   });
 
-  it("HU-54, FR-025, FR-026: los 37 productos activos tienen de 4 a 6 fotos, con exactamente 3 tarjetas", async () => {
+  it("HU-54, FR-025, FR-026: los 49 productos activos tienen de 4 a 6 fotos, con exactamente 3 tarjetas", async () => {
     await withDb((db) => runSeed(db, passwords));
     expect(
       await rows(sql`select p.slug from product p join product_image i on i.product_id = p.id where p.active
@@ -162,7 +189,7 @@ describe("FR-036, SC-009: fotos de demostración de la feature 004", () => {
         having count(i.id) < 4 or count(i.id) > 6 or count(*) filter (where i.origin = 'tarjeta') <> 3
           or count(*) filter (where i.origin <> 'tarjeta') not between 1 and 3`),
     ).toEqual([]);
-    expect(Number((await rows(sql`select count(*) n from product where active`))[0]!.n)).toBe(37);
+    expect(Number((await rows(sql`select count(*) n from product where active`))[0]!.n)).toBe(49);
   });
 
   it("FR-021: ninguna foto externa de la demostración queda sin autor, licencia y enlace", async () => {
