@@ -43,6 +43,13 @@
       "when": 1796935363008,
       "tag": "0005_servicio_tecnico",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796946020785,
+      "tag": "0006_correlativo_pedidos",
+      "breakpoints": true
     }
   ]
 }

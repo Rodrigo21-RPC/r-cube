@@ -8,7 +8,6 @@ import {
   index,
   integer,
   jsonb,
-  pgSequence,
   pgTable,
   primaryKey,
   text,
@@ -279,8 +278,6 @@ export const storeSettings = pgTable("store_settings", {
 });
 
 // ---------------------------------------------------------------- Pedidos
-
-export const orderNumberSeq = pgSequence("order_number_seq", { startWith: 1 });
 
 export type OrderStatusDb = "pending_payment" | "paid" | "preparing" | "shipped" | "delivered" | "cancelled";
 

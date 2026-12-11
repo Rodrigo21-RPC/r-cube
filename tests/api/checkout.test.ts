@@ -168,6 +168,21 @@ describe("HU-21, RN-01 a RN-07: integridad del pedido", () => {
     expect([a.order.number, b.order.number]).toEqual(["RC-000001", "RC-000002"]);
   });
 
+  it("principio VII, RN-03: un pedido que falla a medias no deja hueco en la numeración", async () => {
+    const u = await customerWithCart();
+    await withDb(async (db) => {
+      await db.execute(sql`create or replace function fail_payment() returns trigger language plpgsql as $$ begin raise exception 'fallo de prueba'; end $$`);
+      await db.execute(sql`create trigger fail_payment before insert on payment for each row execute function fail_payment()`);
+    });
+    try {
+      expect((await order(u.cookie, { delivery: pickup, payment: goodCard })).status).toBe(500);
+    } finally {
+      await withDb((db) => db.execute(sql`drop function fail_payment() cascade`));
+    }
+    const { order: o } = (await (await order(u.cookie, { delivery: pickup, payment: goodCard })).json()) as { order: OrderDetail };
+    expect(o.number).toBe("RC-000001");
+  });
+
   it("RN-04, RN-14: totales y desglose calculados en el servidor", async () => {
     const u = await customerWithCart([[ids.p10, 1], [ids.p3, 2]]);
     const { order: o } = (await (await order(u.cookie, { delivery, payment: goodCard })).json()) as { order: OrderDetail };

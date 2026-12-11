@@ -1,24 +1,14 @@
-import { and, asc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, type SQL } from "drizzle-orm";
 import { schema, type Db } from "@db/client";
 import { amountDue, canMove, formatRepairCode, warrantyUntil, type RepairStatus } from "@shared/repair";
 import type { RepairQuoteInput, RepairRequestInput } from "@shared/schemas";
 import type { PublicRepair, RepairDetail, RepairEventDto, WorkshopRepair } from "@shared/types";
 import { AppError } from "../middleware";
+import { nextNumber } from "./correlative";
 import { notifyRepairStatus } from "./notifications";
 import { applyStockChange, type Tx } from "./stock";
 
-const { repair, repairEvent, repairPart, correlative, store, user, product, storeSettings } = schema;
-
-/** Número siguiente de una serie, sin saltos: la fila queda bloqueada hasta el commit (principio VII). */
-async function nextNumber(tx: Tx, name: string): Promise<number> {
-  const [row] = await tx
-    .update(correlative)
-    .set({ lastValue: sql`${correlative.lastValue} + 1` })
-    .where(eq(correlative.name, name))
-    .returning({ value: correlative.lastValue });
-  if (!row) throw new AppError(503, "NOT_CONFIGURED", "La tienda aún no está configurada.");
-  return row.value;
-}
+const { repair, repairEvent, repairPart, store, user, product, storeSettings } = schema;
 
 /** Crea la solicitud con su código y el primer evento en una sola transacción (HU-61, FR-001 a FR-003). */
 export async function createRepair(db: Db, userId: string, input: RepairRequestInput): Promise<string> {
