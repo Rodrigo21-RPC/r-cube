@@ -4,6 +4,7 @@ import type { StockSource } from "@db/schema";
 import { AppError } from "../middleware";
 import type { Actor } from "./orders";
 import { lockProduct, syncProductFromVariants } from "./variants";
+import { giveStock, takeStock, type Allocation } from "./store-stock";
 
 /** Conexión o transacción de Drizzle. */
 export type Tx = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -19,7 +20,11 @@ export interface StockChange {
   orderId?: string | null;
   repairId?: string | null;
   reason?: string | null;
-  actor: Actor | { type: "tecnico"; userId: string };
+  actor: Actor | { type: "tecnico" | "cajero"; userId: string };
+  /** Local del que sale o al que entra (HU-78); sin él, la entrada va al principal y la salida se reparte. */
+  storeId?: string | null;
+  /** Local del que sale primero (repuestos de una reparación). */
+  preferStoreId?: string | null;
 }
 
 /**
@@ -48,7 +53,7 @@ export async function applyStockChange(tx: Tx, change: StockChange): Promise<{ b
     }
     await syncProductFromVariants(tx, change.productId);
     const before = row.after - change.delta;
-    await recordMovement(tx, { ...change, before, after: row.after });
+    await recordByStore(tx, change, before, row.after);
     return { before, after: row.after };
   }
 
@@ -67,8 +72,29 @@ export async function applyStockChange(tx: Tx, change: StockChange): Promise<{ b
     throw new AppError(409, "NEGATIVE_STOCK", "El ajuste dejaría el stock en negativo.");
   }
   const before = row.after - change.delta;
-  await recordMovement(tx, { ...change, before, after: row.after });
+  await recordByStore(tx, change, before, row.after);
   return { before, after: row.after };
+}
+
+/** Reparte el cambio ya aplicado al total entre los locales y deja un movimiento por local afectado. */
+async function recordByStore(tx: Tx, change: StockChange, before: number, after: number) {
+  const allocations: Allocation[] | null =
+    change.delta < 0
+      ? await takeStock(tx, change, -change.delta, after, { storeId: change.storeId, preferStoreId: change.preferStoreId })
+      : [{ storeId: await giveStock(tx, change, change.storeId, change.delta), quantity: change.delta }];
+  if (!allocations) throw new AppError(409, "NEGATIVE_STOCK", "Ese local no tiene unidades suficientes.");
+  await recordAllocations(tx, change, before, allocations);
+}
+
+/** Un movimiento por local, encadenando el stock anterior y el nuevo. */
+export async function recordAllocations(tx: Tx, change: StockChange, before: number, allocations: Allocation[]) {
+  const sign = Math.sign(change.delta);
+  let current = before;
+  for (const a of allocations) {
+    const delta = sign * a.quantity;
+    await recordMovement(tx, { ...change, delta, storeId: a.storeId, before: current, after: current + delta });
+    current += delta;
+  }
 }
 
 /** Inserta el movimiento de un cambio de stock ya aplicado (ventas, que actualizan el stock antes de crear el pedido). */
@@ -87,5 +113,6 @@ export async function recordMovement(tx: Tx, m: StockChange & { before: number; 
     reason: m.reason ?? null,
     actorType: m.actor.type,
     actorUserId: m.actor.userId,
+    storeId: m.storeId ?? null,
   });
 }

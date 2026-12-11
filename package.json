@@ -24,6 +24,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file-if-exists=.env src/db/seed.ts",
     "db:seed:servicio": "tsx --env-file-if-exists=.env src/db/seed-workshop.ts",
+    "db:seed:locales": "tsx --tsconfig tsconfig.worker.json --env-file-if-exists=.env src/db/seed-locales.ts",
     "fotos:buscar": "tsx scripts/fotos/buscar.ts",
     "fotos:agregar": "tsx scripts/fotos/agregar.ts",
     "fotos:preparar": "tsx scripts/fotos/preparar.ts",
@@ -49,6 +50,7 @@
     "react-router": "^8.5.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
+    "uqr": "^0.1.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },

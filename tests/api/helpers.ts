@@ -49,7 +49,7 @@ export async function resetDb() {
     await db.execute(sql`UPDATE correlative SET last_value = 0`);
     await db.insert(schema.store).values({
       id: ids.store, name: "R Cube Miraflores", address: "Av. Ejemplo 123", district: "Miraflores",
-      hours: "Lunes a sábado de 10:00 a 20:00", phone: "987000222", isMain: true, sortOrder: 1,
+      hours: "Lunes a sábado de 10:00 a 20:00", phone: "987000222", isMain: true, sortOrder: 1, seriesNumber: 1,
     });
     await db.insert(schema.category).values([
       { id: ids.catPhones, name: "Celulares", slug: "celulares", sortOrder: 1 },

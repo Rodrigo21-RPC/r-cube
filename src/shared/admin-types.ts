@@ -110,6 +110,8 @@ export interface StockMovementDto {
   orderNumber: string | null;
   repairCode: string | null;
   reason: string | null;
+  /** Local afectado; null es el principal (HU-78). */
+  storeName: string | null;
   actor: string;
   createdAt: string;
 }

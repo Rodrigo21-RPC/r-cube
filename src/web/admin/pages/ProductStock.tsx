@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { AdminProduct, Page, StockMovementDto } from "@shared/admin-types";
+import type { ProductStoreStock } from "@shared/pos";
 import { apiFetch, ApiError, queryClient } from "@web/api";
 import { formatDate } from "@web/components/StatusBadge";
 import { ErrorState, LoadingBlock } from "@web/components/States";
@@ -27,6 +28,11 @@ export function ProductStock({ product, variantId, onVariantChange }: { product:
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [storeId, setStoreId] = useState("");
+  const places = useQuery({
+    queryKey: ["admin", "store-stock", product.id],
+    queryFn: () => apiFetch<ProductStoreStock>(`/admin/products/${product.id}/store-stock`),
+  });
   const h = useQuery({
     queryKey: ["admin", "stock", product.id, page],
     queryFn: () => apiFetch<Page<StockMovementDto>>(`/admin/products/${product.id}/stock-movements?page=${page}`),
@@ -39,7 +45,7 @@ export function ProductStock({ product, variantId, onVariantChange }: { product:
     try {
       await apiFetch(`/admin/products/${product.id}/stock-adjustments`, {
         method: "POST",
-        json: { delta: Number(delta), reason, ...(hasVariants ? { variantId: variantId || undefined } : {}) },
+        json: { delta: Number(delta), reason, ...(storeId ? { storeId } : {}), ...(hasVariants ? { variantId: variantId || undefined } : {}) },
       });
       setDelta("");
       setReason("");
@@ -55,6 +61,26 @@ export function ProductStock({ product, variantId, onVariantChange }: { product:
   return (
     <Card className="flex flex-col gap-4">
       <h2 className="text-[17px] font-semibold">Stock: <span className="tabular">{product.stock}</span> unidades</h2>
+      {places.data && (
+        <DataTable
+          caption="Stock por local"
+          rows={places.data.rows}
+          rowKey={(r) => r.variantId ?? "producto"}
+          columns={[
+            ...(hasVariants ? [{ header: "Variante", cell: (r: ProductStoreStock["rows"][number]) => r.label ?? "" }] : []),
+            ...places.data.stores.map((s, i) => ({ header: s.name, cell: (r: ProductStoreStock["rows"][number]) => r.quantities[i], align: "right" as const })),
+            { header: "Total", cell: (r: ProductStoreStock["rows"][number]) => r.total, align: "right" as const },
+          ]}
+        />
+      )}
+      <Field label="Local del ajuste">
+        {(p) => (
+          <Select {...p} value={storeId} onChange={(e) => setStoreId(e.target.value)}>
+            <option value="">Local principal</option>
+            {places.data?.stores.filter((s) => !s.isMain && s.active).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </Select>
+        )}
+      </Field>
       <form onSubmit={submit} className={`grid gap-3 md:items-end ${hasVariants ? "md:grid-cols-[1fr_160px_1fr_auto]" : "md:grid-cols-[160px_1fr_auto]"}`} noValidate>
         {hasVariants && (
           <Field label="Variante" error={errors.variantId}>
@@ -82,6 +108,7 @@ export function ProductStock({ product, variantId, onVariantChange }: { product:
               { header: "Fecha", cell: (m) => formatDate(m.createdAt), className: "whitespace-nowrap" },
               { header: "Origen", cell: (m) => `${SOURCE[m.source]}${m.orderNumber ? ` ${m.orderNumber}` : ""}${m.repairCode ? ` ${m.repairCode}` : ""}` },
               { header: "Variante", cell: (m) => m.variantLabel ?? "" },
+              { header: "Local", cell: (m) => m.storeName ?? "Principal" },
               { header: "Cantidad", cell: (m) => <span className={m.delta > 0 ? "text-success" : "text-danger"}>{m.delta > 0 ? `+${m.delta}` : m.delta}</span>, align: "right" },
               { header: "Antes → después", cell: (m) => `${m.stockBefore} → ${m.stockAfter}`, align: "right" },
               { header: "Motivo", cell: (m) => m.reason ?? "" },

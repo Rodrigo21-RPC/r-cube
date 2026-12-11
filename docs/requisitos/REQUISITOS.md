@@ -41,6 +41,9 @@ Tienda en línea de dispositivos electrónicos con un solo vendedor (R Cube), co
 | RN-14 | Los montos se guardan en céntimos enteros; la base imponible es el total dividido entre 1,18 redondeado al céntimo y el IGV es la diferencia entre el total y la base |
 | RN-15 | Una reparación solo cambia de estado por transiciones válidas; el costo del diagnóstico se descuenta del total si el cliente aprueba la cotización y es lo único que paga si la rechaza; no se entrega con saldo pendiente; la garantía de una reparación entregada es de 90 días |
 | RN-16 | La pasarela de prueba solo acepta las tarjetas de prueba publicadas; el resultado lo decide el nombre del titular (APRO, CONT, OTHE, FUND, SECU, EXPI, CALL); de la tarjeta solo se guardan la marca y los 4 últimos dígitos |
+| RN-17 | El stock total de un producto o variante es la suma de su stock por local; una venta en línea con despacho descuenta primero del local principal y, si no alcanza, de los demás; un retiro en tienda descuenta del local elegido |
+| RN-18 | Boleta: DNI obligatorio si el total supera S/ 700. Factura: RUC de 11 dígitos que empieza en 10 o 20 con dígito verificador válido. Cada local tiene sus series (`B001`, `F001`) con correlativo sin saltos |
+| RN-19 | No se vende en el punto de venta sin una caja abierta; la venta, el comprobante y el descuento de stock ocurren en una sola transacción |
 
 ## 4. Métodos de pago (todos simulados, sin dinero real)
 

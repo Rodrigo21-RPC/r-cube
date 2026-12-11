@@ -100,6 +100,7 @@ export async function runSeed(db: Db, passwords: { admin: string; customer: stri
     product, brand, category, delivery_zone, store_settings, session, account, verification,
     repair_event, repair_part, repair, store, rate_limit, "user" RESTART IDENTITY CASCADE`);
   await db.execute(sql`UPDATE correlative SET last_value = 0 WHERE name IN ('repair', 'operation')`);
+  await db.execute(sql`DELETE FROM correlative WHERE name LIKE 'doc:%'`);
 
   await db.insert(s.category).values(CATEGORIES.map((c, i) => ({ ...c, sortOrder: i + 1 })));
   await db.insert(s.brand).values(BRANDS.map((name) => ({ id: `brand-${slugify(name)}`, name, slug: slugify(name) })));
@@ -284,9 +285,9 @@ export async function runSeed(db: Db, passwords: { admin: string; customer: stri
 }
 
 const STORES = [
-  { id: "local-lince", name: "R Cube Lince", address: "Av. Arequipa 2450", district: "Lince", hours: "Lunes a sábado de 10:00 a 19:00", phone: "987000111", isMain: true, sortOrder: 1 },
-  { id: "local-miraflores", name: "R Cube Miraflores", address: "Av. José Larco 345", district: "Miraflores", hours: "Lunes a sábado de 10:00 a 20:00", phone: "987000222", isMain: false, sortOrder: 2 },
-  { id: "local-san-miguel", name: "R Cube San Miguel", address: "Av. La Marina 2000", district: "San Miguel", hours: "Todos los días de 11:00 a 20:00", phone: "987000333", isMain: false, sortOrder: 3 },
+  { id: "local-lince", name: "R Cube Lince", address: "Av. Arequipa 2450", district: "Lince", hours: "Lunes a sábado de 10:00 a 19:00", phone: "987000111", isMain: true, sortOrder: 1, seriesNumber: 1 },
+  { id: "local-miraflores", name: "R Cube Miraflores", address: "Av. José Larco 345", district: "Miraflores", hours: "Lunes a sábado de 10:00 a 20:00", phone: "987000222", isMain: false, sortOrder: 2, seriesNumber: 2 },
+  { id: "local-san-miguel", name: "R Cube San Miguel", address: "Av. La Marina 2000", district: "San Miguel", hours: "Todos los días de 11:00 a 20:00", phone: "987000333", isMain: false, sortOrder: 3, seriesNumber: 3 },
 ];
 
 /**

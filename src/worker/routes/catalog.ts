@@ -9,6 +9,7 @@ import { normalizeSearch } from "@shared/search";
 import { variantLabel } from "@shared/variant";
 import type { Availability, CatalogPage, Facets, HomeData, PhotoCredits, ProductCard, ProductDetail, StoreContact } from "@shared/types";
 import { AppError, validationHook, type AppEnv } from "../middleware";
+import { activeStores, stockByStore } from "../services/store-stock";
 
 const { product, brand, category, productImage, productVariant, storeSettings } = schema;
 export const PAGE_SIZE = 12;
@@ -238,17 +239,26 @@ export const catalogRoutes = new Hono<AppEnv>()
       .from(productVariant)
       .where(and(eq(productVariant.productId, row.id), eq(productVariant.active, true)))
       .orderBy(asc(productVariant.priceCents), asc(productVariant.sku));
+    // En cuántos locales hay unidades, por variante y en total (HU-88).
+    const stores = await activeStores(db);
+    const withStock = async (variantId: string | null, total: number) => {
+      const at = await stockByStore(db, { productId: row.id, variantId }, total);
+      return stores.filter((s) => at(s.id) > 0).map((s) => s.id);
+    };
+    const perVariant = await Promise.all(variants.map(({ v }) => withStock(v.id, v.stock)));
+    const available = row.hasVariants ? new Set(perVariant.flat()).size : (await withStock(null, row.stock)).length;
     const body: ProductDetail = {
       ...toCard(row),
+      storesAvailable: available,
       tagline: row.tagline,
       highlights: row.highlights,
       description: row.description,
       specs: row.specs,
       category: { name: row.categoryName, slug: row.categorySlug },
       images: images.length ? images : [{ url: GENERIC_IMAGE, alt: row.name }],
-      variants: variants.map(({ v, imageUrl }) => ({
+      variants: variants.map(({ v, imageUrl }, i) => ({
         id: v.id, sku: v.sku, label: variantLabel(v), color: v.color, storage: v.storage, ram: v.ram, priceCents: v.priceCents,
-        stock: v.stock, availability: availabilityOf(v.stock), imageUrl,
+        stock: v.stock, availability: availabilityOf(v.stock), imageUrl, storesAvailable: perVariant[i]!.length,
       })),
     };
     return c.json(body);

@@ -9,6 +9,10 @@ Software, desarrollado con Spec-Driven Development y GitHub Spec Kit.
 - **Servicio técnico:** el cliente pide la reparación de su equipo, la consulta con su código (con o sin
   sesión), aprueba o rechaza la cotización, paga y recibe 90 días de garantía y avisos en cada cambio. El rol
   técnico entra al panel solo al módulo Reparaciones; los repuestos usados se descuentan del stock.
+- **Locales y punto de venta:** varios locales con su stock (el total del producto es la suma), cuentas de
+  cajero y técnico por local, caja con apertura y cierre en `/caja`, venta presencial con boleta o factura
+  en efectivo, tarjeta o Yape, impresión en 80 mm y A4 con código QR, reporte de ventas en el panel y recojo
+  en el local que elija el cliente.
 - **Panel de administración** en `/admin` (rol administrador): resumen de ventas, productos con
   fotos, categorías y marcas, stock con historial, pedidos con estados válidos, confirmación o rechazo
   de pagos, clientes, configuración de la tienda, exportación a CSV y registro de auditoría.
@@ -39,6 +43,7 @@ cp .env.example .env          # completar valores locales; copiar también a .de
 npm run db:migrate
 npm run db:seed               # borra y vuelve a crear los datos de demostración
 npm run db:seed:servicio      # solo agrega locales, técnico y reparaciones a una base con datos
+npm run db:seed:locales       # solo agrega un cajero por local, reparto de stock y ventas de ejemplo
 npm run dev                   # http://localhost:5173
 ```
 

@@ -166,3 +166,24 @@ Pantallas de referencia en `docs/diseno/006-pasarela-pago/`.
 | HU-74 | Como cliente quiero una verificación de seguridad antes de confirmar el pago | Después de enviar la tarjeta aparece una verificación con un código de 6 dígitos que la pantalla de prueba muestra; 3 intentos; «Cancelar» vuelve al pago sin cobrar | M |
 | HU-75 | Como cliente quiero pagar con Yape dentro de la misma pasarela | Celular de 9 dígitos y código de aprobación de 6 dígitos; el pedido queda en Pendiente de pago y se confirma en «Pagos por confirmar» (HU-36) | M |
 | HU-76 | Como cliente quiero un comprobante del pago | Número de operación, fecha y hora, medio (por ejemplo «Visa •••• 6176»), cuotas y monto; visible en la confirmación, en Mis pedidos y para el administrador en el detalle del pedido | A |
+
+---
+
+## Feature 007: Locales y punto de venta
+
+Pantallas de referencia en `docs/diseno/007-locales-pos/`.
+
+| ID | Historia | Criterios de aceptación | P |
+|---|---|---|---|
+| HU-77 | Como administrador quiero registrar los locales de R Cube | Nombre, dirección, distrito, horario, teléfono y estado activo; un local desactivado no vende ni aparece en la tienda; el local principal no se desactiva | A |
+| HU-78 | Como administrador quiero manejar el stock por local | Cada producto y variante tiene stock por local; el stock total es la suma; ajustes por local con historial | A |
+| HU-79 | Retirada | Transferir stock entre locales queda fuera de la versión mínima; el administrador ajusta cada local por separado | M |
+| HU-80 | Como administrador quiero crear las cuentas del personal | Roles Cajero y Técnico asignados a un local; el personal entra solo a sus módulos | A |
+| HU-81 | Como cajero quiero abrir mi caja antes de vender | Monto inicial en efectivo; sin caja abierta no se puede vender; una caja abierta por cajero | A |
+| HU-82 | Como cajero quiero registrar una venta presencial | Buscar por nombre o SKU; agregar al ticket; cantidad limitada al stock de su local; total con IGV incluido calculado por el servidor | A |
+| HU-83 | Como cajero quiero emitir boleta o factura | Boleta: DNI de 8 dígitos, obligatorio si el total supera S/ 700; factura: RUC de 11 dígitos que empieza en 10 o 20 con dígito verificador válido, razón social y dirección; serie por local (`B001`, `F001`) y correlativo sin saltos | A |
+| HU-84 | Como cajero quiero cobrar en efectivo, con tarjeta o con Yape | Efectivo con monto recibido y vuelto; tarjeta con terminal simulado; Yape con código de operación; la venta descuenta el stock del local en una sola transacción | A |
+| HU-85 | Como cajero quiero imprimir el comprobante | Formato ticket de 80 mm y A4: datos del emisor, cliente, productos, operación gravada, IGV 18 %, total en números y en letras y código QR; indica que es un documento de prueba sin validez tributaria | A |
+| HU-86 | Como cajero quiero cerrar mi caja | Resumen por medio de pago, efectivo esperado frente al contado y diferencia; el cierre queda registrado | M |
+| HU-87 | Como administrador quiero ver las ventas por local, cajero y día | Reporte filtrable que incluye ventas presenciales y en línea; exportación a CSV | M |
+| HU-88 | Como cliente quiero recoger mi compra en el local que elija | En el checkout, retiro en tienda con la lista de locales que tienen stock de todo el carrito; el detalle del producto indica en cuántos locales está disponible | A |

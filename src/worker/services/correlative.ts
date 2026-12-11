@@ -16,5 +16,15 @@ export async function nextNumber(tx: Tx, name: "order" | "repair" | "operation")
   return row.value;
 }
 
+/** Correlativo de una serie de comprobantes de caja: la fila nace con el primero y no deja huecos (HU-83). */
+export async function nextDocumentNumber(tx: Tx, series: string): Promise<number> {
+  const [row] = await tx
+    .insert(correlative)
+    .values({ name: `doc:${series}`, lastValue: 1 })
+    .onConflictDoUpdate({ target: correlative.name, set: { lastValue: sql`${correlative.lastValue} + 1` } })
+    .returning({ value: correlative.lastValue });
+  return row!.value;
+}
+
 /** Número de operación del comprobante: OP-000001 (HU-76). */
 export const operationNumber = async (tx: Tx) => `OP-${String(await nextNumber(tx, "operation")).padStart(6, "0")}`;

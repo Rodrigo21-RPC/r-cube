@@ -1,3 +1,5 @@
+import type { Me } from "@shared/types";
+import { apiFetch } from "@web/api";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,7 +35,9 @@ export default function Login() {
       await signIn(v.email, v.password);
       await mergeCartAfterSignIn();
       await saveFavoriteAfterSignIn(params.get("favorito"));
-      navigate(back, { replace: true });
+      // El cajero va directo a su caja (HU-80).
+      const me = await apiFetch<Me>("/account/me");
+      navigate(me.role === "cajero" && back === "/" ? "/caja" : back, { replace: true });
     } catch (e) {
       server.handle(e);
     }

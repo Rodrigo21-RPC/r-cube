@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
 import { schema, type Db } from "@db/client";
 import { couponDiscount } from "@shared/coupon";
 import type { CardBrand } from "@shared/gateway";
@@ -6,14 +6,15 @@ import { orderTotals } from "@shared/money";
 import { CANCELLABLE_BY_CUSTOMER, type OrderStatus } from "@shared/order-status";
 import type { OrderDetail, PaymentMethodCode } from "@shared/types";
 import { AppError } from "../middleware";
-import { applyStockChange, recordMovement, type Tx } from "./stock";
+import { applyStockChange, recordAllocations, type Tx } from "./stock";
+import { takeStock, type Allocation } from "./store-stock";
 import { couponAppError, couponProblem, redeemCoupon, releaseCoupon } from "./coupons";
 import { nextNumber, operationNumber } from "./correlative";
 import { notifyOrderStatus } from "./notifications";
 import { consumeIntent } from "./payment-intents";
 import { lockProduct, syncProductFromVariants } from "./variants";
 
-const { orders, orderItem, payment, orderEvent, product, productVariant, cartItem, deliveryZone, storeSettings, coupon } = schema;
+const { orders, orderItem, payment, orderEvent, product, productVariant, cartItem, deliveryZone, storeSettings, coupon, stockMovement } = schema;
 
 export type Actor = { type: "cliente" | "administrador" | "sistema"; userId: string | null };
 
@@ -30,7 +31,7 @@ export interface NewOrder {
     imageUrl: string;
   }[];
   delivery:
-    | { method: "pickup" }
+    | { method: "pickup"; store?: { id: string; name: string; address: string; district: string } | null }
     | { method: "delivery"; zoneId: string; shippingCents: number; name: string; phone: string; address: string; district: string; reference?: string };
   payment: {
     method: PaymentMethodCode;
@@ -52,7 +53,15 @@ export async function createOrder(db: Db, input: NewOrder): Promise<string> {
   return db.transaction(async (tx) => {
     const card = input.payment.card;
     if (card) await consumeIntent(tx, card.intentId);
-    const sold: { productId: string; variantId: string | null; quantity: number; after: number }[] = [];
+    const sold: { productId: string; variantId: string | null; quantity: number; after: number; allocations: Allocation[] }[] = [];
+    const pickup = input.delivery.method === "pickup" ? (input.delivery.store ?? null) : null;
+    // En un recojo todo sale del local elegido; un envío usa el principal y, si no alcanza, los demás (RN-17).
+    const allocate = async (l: NewOrder["lines"][number], after: number, shown: string) => {
+      const allocations = await takeStock(tx, l, l.quantity, after, { storeId: pickup?.id });
+      if (!allocations)
+        throw new AppError(409, "STOCK", `${pickup?.name ?? "El local"} ya no tiene suficiente de ${shown}. Elige otro local.`, undefined, { productId: l.productId, variantId: l.variantId });
+      return allocations;
+    };
     // Orden estable por producto: dos pedidos con los mismos productos nunca se bloquean entre sí.
     for (const l of [...input.lines].sort((a, b) => a.productId.localeCompare(b.productId) || (a.variantId ?? "").localeCompare(b.variantId ?? ""))) {
       const shown = l.variantLabel ? `${l.name} (${l.variantLabel})` : l.name;
@@ -76,7 +85,7 @@ export async function createOrder(db: Db, input: NewOrder): Promise<string> {
         if (row.priceCents !== l.unitPriceCents)
           throw new AppError(409, "PRICE_CHANGED", `El precio de ${shown} cambió. Revisa el nuevo total antes de pagar.`);
         await syncProductFromVariants(tx, l.productId);
-        sold.push({ productId: l.productId, variantId: l.variantId, quantity: l.quantity, after: row.after });
+        sold.push({ productId: l.productId, variantId: l.variantId, quantity: l.quantity, after: row.after, allocations: await allocate(l, row.after, shown) });
         continue;
       }
       const [row] = await tx
@@ -87,7 +96,7 @@ export async function createOrder(db: Db, input: NewOrder): Promise<string> {
       if (!row) throw new AppError(409, "STOCK", `Ya no hay stock suficiente de ${l.name}. Revisa tu carrito.`, undefined, { productId: l.productId });
       if (row.priceCents !== l.unitPriceCents)
         throw new AppError(409, "PRICE_CHANGED", `El precio de ${l.name} cambió. Revisa el nuevo total antes de pagar.`);
-      sold.push({ productId: l.productId, variantId: null, quantity: l.quantity, after: row.after });
+      sold.push({ productId: l.productId, variantId: null, quantity: l.quantity, after: row.after, allocations: await allocate({ ...l, variantId: null }, row.after, l.name) });
     }
     const shipping = input.delivery.method === "delivery" ? input.delivery.shippingCents : 0;
     // Canje del cupón en la misma transacción: el UPDATE condicional decide quién se queda con el último uso (RN-02).
@@ -115,10 +124,11 @@ export async function createOrder(db: Db, input: NewOrder): Promise<string> {
       status,
       deliveryMethod: d.method,
       deliveryZoneId: d.method === "delivery" ? d.zoneId : null,
-      shipName: d.method === "delivery" ? d.name : null,
+      shipName: d.method === "delivery" ? d.name : (pickup?.name ?? null),
       shipPhone: d.method === "delivery" ? d.phone : null,
-      shipAddress: d.method === "delivery" ? d.address : null,
-      shipDistrict: d.method === "delivery" ? d.district : null,
+      shipAddress: d.method === "delivery" ? d.address : (pickup?.address ?? null),
+      shipDistrict: d.method === "delivery" ? d.district : (pickup?.district ?? null),
+      pickupStoreId: pickup?.id ?? null,
       shipReference: d.method === "delivery" ? d.reference || null : null,
       ...totals,
       couponId: input.coupon?.id ?? null,
@@ -162,16 +172,12 @@ export async function createOrder(db: Db, input: NewOrder): Promise<string> {
     });
     // Historial de stock de la venta (FR-013); el stock ya se descontó arriba.
     for (const s of sold) {
-      await recordMovement(tx, {
-        productId: s.productId,
-        variantId: s.variantId,
-        delta: -s.quantity,
-        before: s.after + s.quantity,
-        after: s.after,
-        source: "venta",
-        orderId: id,
-        actor: { type: "cliente", userId: input.userId },
-      });
+      await recordAllocations(
+        tx,
+        { productId: s.productId, variantId: s.variantId, delta: -s.quantity, source: "venta", orderId: id, actor: { type: "cliente", userId: input.userId } },
+        s.after + s.quantity,
+        s.allocations,
+      );
     }
     await tx.delete(cartItem).where(eq(cartItem.userId, input.userId));
     return number;
@@ -203,8 +209,24 @@ export async function cancelOrder(
       .from(orderItem)
       .where(eq(orderItem.orderId, orderId))
       .orderBy(asc(orderItem.productId), asc(orderItem.variantId));
+    // Lo que salió de un local que no es el principal vuelve a ese local (HU-78); el resto, al principal.
+    const taken = (
+      await tx
+        .select({ productId: stockMovement.productId, variantId: stockMovement.variantId, delta: stockMovement.delta, storeId: stockMovement.storeId })
+        .from(stockMovement)
+        .where(and(eq(stockMovement.orderId, orderId), eq(stockMovement.source, "venta"), isNotNull(stockMovement.storeId)))
+    ).map((m) => ({ ...m, left: -m.delta }));
     for (const l of lines) {
-      await applyStockChange(tx, { productId: l.productId, variantId: l.variantId, delta: l.quantity, source: "cancelacion", orderId, actor });
+      const change = { productId: l.productId, variantId: l.variantId, source: "cancelacion" as const, orderId, actor };
+      let rest = l.quantity;
+      for (const t of taken.filter((m) => m.productId === l.productId && m.variantId === l.variantId)) {
+        const back = Math.min(t.left, rest);
+        if (back === 0) continue;
+        await applyStockChange(tx, { ...change, delta: back, storeId: t.storeId });
+        t.left -= back;
+        rest -= back;
+      }
+      if (rest > 0) await applyStockChange(tx, { ...change, delta: rest });
     }
     await tx.insert(orderEvent).values({
       id: crypto.randomUUID(),
@@ -252,7 +274,8 @@ export async function loadOrderDetail(db: Db, number: string, userId?: string): 
       ord.deliveryMethod === "delivery"
         ? { name: ord.shipName ?? "", phone: ord.shipPhone ?? "", address: ord.shipAddress ?? "", district: ord.shipDistrict ?? "", reference: ord.shipReference ?? "" }
         : null,
-    pickupAddress: ord.deliveryMethod === "pickup" ? (settings?.pickupAddress ?? null) : null,
+    pickupAddress:
+      ord.deliveryMethod !== "pickup" ? null : ord.shipAddress ? `${ord.shipName}, ${ord.shipAddress}, ${ord.shipDistrict}` : (settings?.pickupAddress ?? null),
     items: items.map((i) => ({
       productId: i.productId,
       name: i.productName,

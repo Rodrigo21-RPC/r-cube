@@ -37,10 +37,14 @@ export interface VariantDto {
   stock: number;
   availability: Availability;
   imageUrl: string | null;
+  /** Locales con unidades (HU-88). */
+  storesAvailable: number;
 }
 
 export interface ProductDetail extends ProductCard {
   variants: VariantDto[];
+  /** Locales activos con unidades de este producto o de alguna variante (HU-88). */
+  storesAvailable: number;
   /** Frase corta y llamativa (HU-56); cadena vacía si no tiene. */
   tagline: string;
   /** De 0 a 5 destacados breves en texto plano (HU-56). */
@@ -123,6 +127,8 @@ export interface CheckoutOptions {
   zones: { id: string; name: string; costCents: number }[];
   methods: PaymentMethodCode[];
   pickupAddress: string;
+  /** Locales que tienen todo el carrito (HU-88). */
+  pickupStores: { id: string; name: string; address: string; district: string; hours: string }[];
   yape: { number: string; qrUrl: string };
   plin: { number: string };
   bank: { name: string; holder: string; account: string; cci: string };
@@ -244,7 +250,7 @@ export interface Me {
   name: string;
   email: string;
   phone: string;
-  role: "cliente" | "tecnico" | "administrador";
+  role: "cliente" | "tecnico" | "cajero" | "administrador";
   address: { line: string; district: string; reference: string };
 }
 

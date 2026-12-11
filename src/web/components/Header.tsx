@@ -34,6 +34,11 @@ export function Header({ themeToggle }: { themeToggle?: React.ReactNode }) {
               Panel
             </Link>
           )}
+          {me?.role === "cajero" && (
+            <Link to="/caja" className="inline-flex h-11 items-center rounded-full px-3 text-sm font-medium text-accent hover:bg-surface">
+              Caja
+            </Link>
+          )}
           <Link
             to={me ? "/cuenta" : "/ingresar"}
             className="inline-flex h-11 items-center gap-2 rounded-full px-3 hover:bg-surface"
