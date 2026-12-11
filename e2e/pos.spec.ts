@@ -94,7 +94,7 @@ test.describe("HU-77 a HU-88: locales y punto de venta", () => {
     await dialog.getByRole("button", { name: "Guardar local" }).click();
     await expect(admin.getByRole("cell", { name, exact: true })).toBeVisible();
 
-    await admin.goto("/admin/productos");
+    await admin.goto(`/admin/productos?q=${encodeURIComponent(NAME)}`);
     await admin.getByRole("link", { name: NAME, exact: true }).click();
     await admin.getByLabel("Local del ajuste").selectOption({ label: name });
     await admin.getByLabel("Cantidad (+ entra, − sale)").fill("3");
