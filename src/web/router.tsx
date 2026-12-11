@@ -26,6 +26,8 @@ const RepairLookup = page(() => import("./pages/RepairLookup"));
 const MyRepairs = page(() => import("./pages/MyRepairs"));
 const RepairDetail = page(() => import("./pages/RepairDetail"));
 const NotFound = page(() => import("./pages/NotFound"));
+const PosPage = page(() => import("./pos/PosPage"));
+const SaleReceipt = page(() => import("./pos/SaleReceipt"));
 
 export const router = createBrowserRouter([
   adminRoute,
@@ -52,6 +54,8 @@ export const router = createBrowserRouter([
       { path: "/servicio-tecnico/consulta", element: <RepairLookup /> },
       { path: "/reparaciones", element: <MyRepairs /> },
       { path: "/reparaciones/:code", element: <RepairDetail /> },
+      { path: "/caja", element: <PosPage /> },
+      { path: "/caja/ventas/:id", element: <SaleReceipt /> },
       { path: "*", element: <NotFound /> },
     ],
   },

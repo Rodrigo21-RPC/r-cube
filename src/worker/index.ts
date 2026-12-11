@@ -15,6 +15,7 @@ import { notificationRoutes } from "./routes/notifications";
 import { adminRoutes } from "./routes/admin";
 import { workshopRoutes } from "./routes/workshop";
 import { repairRoutes } from "./routes/repairs";
+import { posRoutes } from "./routes/pos";
 import { mediaRoutes } from "./routes/media";
 import { paymentGatewayRoutes } from "./routes/payments";
 import { expirePendingOrders } from "./cron";
@@ -44,6 +45,7 @@ app
   .route("/admin", adminRoutes)
   .route("/workshop", workshopRoutes)
   .route("/repairs", repairRoutes)
+  .route("/pos", posRoutes)
   .route("/media", mediaRoutes);
 
 export default {

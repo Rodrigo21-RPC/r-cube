@@ -1,9 +1,7 @@
 import { Suspense, useState, type FormEvent } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { Toaster } from "sonner";
-import {
-  BarChart3, ClipboardList, CreditCard, FolderTree, History, LogOut, Menu, MessageSquare, Package, Settings, ShieldAlert, Ticket, Users, Wrench, X,
-} from "lucide-react";
+import { BarChart3, ClipboardList, CreditCard, FolderTree, History, LogOut, Menu, MessageSquare, Package, Settings, ShieldAlert, Ticket, Users, Wrench, X, Banknote, IdCard, Receipt, Store } from "lucide-react";
 import { ApiError } from "@web/api";
 import { signIn, signOut, useSession } from "@web/auth";
 import { ThemeToggle } from "@web/theme/ThemeToggle";
@@ -19,6 +17,10 @@ const NAV = [
   { to: "/admin/pedidos", label: "Pedidos", icon: ClipboardList },
   { to: "/admin/pagos", label: "Pagos por confirmar", icon: CreditCard },
   { to: "/admin/reparaciones", label: "Reparaciones", icon: Wrench },
+  { to: "/admin/ventas", label: "Ventas", icon: Receipt },
+  { to: "/caja", label: "Caja", icon: Banknote },
+  { to: "/admin/locales", label: "Locales", icon: Store },
+  { to: "/admin/personal", label: "Personal", icon: IdCard },
   { to: "/admin/clientes", label: "Clientes", icon: Users },
   { to: "/admin/resenas", label: "Reseñas", icon: MessageSquare },
   { to: "/admin/cupones", label: "Cupones", icon: Ticket },

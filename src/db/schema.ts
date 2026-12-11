@@ -31,7 +31,9 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
-  role: text("role", { enum: ["cliente", "tecnico", "administrador"] }).notNull().default("cliente"),
+  role: text("role", { enum: ["cliente", "tecnico", "cajero", "administrador"] }).notNull().default("cliente"),
+  /** Local del cajero o del técnico (HU-80). */
+  storeId: text("store_id").references((): AnyPgColumn => store.id),
   phone: text("phone"),
   addressLine: text("address_line"),
   district: text("district"),
@@ -308,6 +310,8 @@ export const orders = pgTable(
     taxableBaseCents: integer("taxable_base_cents").notNull(),
     igvCents: integer("igv_cents").notNull(),
     paymentMethod: text("payment_method", { enum: PAYMENT_METHODS }).notNull(),
+    /** Local elegido en un recojo (HU-88). */
+    pickupStoreId: text("pickup_store_id").references((): AnyPgColumn => store.id),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -393,8 +397,10 @@ export const stockMovement = pgTable(
     orderId: text("order_id").references(() => orders.id),
     repairId: text("repair_id").references((): AnyPgColumn => repair.id),
     reason: text("reason"),
-    actorType: text("actor_type", { enum: ["cliente", "tecnico", "administrador", "sistema"] }).notNull(),
+    actorType: text("actor_type", { enum: ["cliente", "tecnico", "cajero", "administrador", "sistema"] }).notNull(),
     actorUserId: text("actor_user_id").references(() => user.id),
+    /** Local afectado (HU-78); vacío equivale al principal. */
+    storeId: text("store_id").references((): AnyPgColumn => store.id),
     createdAt: createdAt(),
   },
   (t) => [
@@ -424,6 +430,9 @@ export const AUDIT_ACTIONS = [
   "cupon",
   "resena_oculta",
   "resena_visible",
+  "local",
+  "personal",
+  "caja",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -583,9 +592,103 @@ export const store = pgTable(
     active: boolean("active").notNull().default(true),
     isMain: boolean("is_main").notNull().default(false),
     sortOrder: integer("sort_order").notNull().default(0),
+    /** Define las series `B00n` y `F00n` del local (HU-83). */
+    seriesNumber: integer("series_number").notNull(),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("store_main_uq").on(t.isMain).where(sql`${t.isMain}`)],
+  (t) => [
+    uniqueIndex("store_main_uq").on(t.isMain).where(sql`${t.isMain}`),
+    uniqueIndex("store_series_uq").on(t.seriesNumber),
+    check("store_series_positive", sql`${t.seriesNumber} > 0`),
+  ],
+);
+
+// ---------------------------------------------------------------- Locales y punto de venta (007)
+
+/**
+ * Unidades en los locales que no son el principal (HU-78). El principal es el total del producto o
+ * variante menos estas filas, así la suma de los locales siempre cuadra (research 007).
+ */
+export const storeStock = pgTable(
+  "store_stock",
+  {
+    id: text("id").primaryKey(),
+    storeId: text("store_id").notNull().references(() => store.id, { onDelete: "cascade" }),
+    productId: text("product_id").notNull().references(() => product.id, { onDelete: "cascade" }),
+    variantId: text("variant_id").references(() => productVariant.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [
+    check("store_stock_non_negative", sql`${t.quantity} >= 0`),
+    uniqueIndex("store_stock_product_uq").on(t.storeId, t.productId).where(sql`${t.variantId} is null`),
+    uniqueIndex("store_stock_variant_uq").on(t.storeId, t.variantId).where(sql`${t.variantId} is not null`),
+    index("store_stock_item_idx").on(t.productId, t.variantId),
+  ],
+);
+
+export const cashSession = pgTable(
+  "cash_session",
+  {
+    id: text("id").primaryKey(),
+    storeId: text("store_id").notNull().references(() => store.id),
+    userId: text("user_id").notNull().references(() => user.id),
+    openingCents: integer("opening_cents").notNull(),
+    openedAt: timestamp("opened_at", { withTimezone: true }).notNull().defaultNow(),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    countedCents: integer("counted_cents"),
+    expectedCents: integer("expected_cents"),
+    differenceCents: integer("difference_cents"),
+  },
+  (t) => [
+    check("cash_session_opening_non_negative", sql`${t.openingCents} >= 0`),
+    uniqueIndex("cash_session_open_uq").on(t.userId).where(sql`${t.closedAt} is null`),
+  ],
+);
+
+export const sale = pgTable(
+  "sale",
+  {
+    id: text("id").primaryKey(),
+    /** Identificador del ticket que genera la caja: un envío repetido no vende dos veces (FR-016). */
+    requestId: text("request_id").notNull().unique(),
+    sessionId: text("session_id").notNull().references(() => cashSession.id),
+    storeId: text("store_id").notNull().references(() => store.id),
+    userId: text("user_id").notNull().references(() => user.id),
+    totalCents: integer("total_cents").notNull(),
+    paymentMethod: text("payment_method", { enum: ["cash", "card", "yape"] }).notNull(),
+    receivedCents: integer("received_cents"),
+    changeCents: integer("change_cents"),
+    reference: text("reference"),
+    docType: text("doc_type", { enum: ["boleta", "factura"] }).notNull(),
+    series: text("series").notNull(),
+    number: integer("number").notNull(),
+    customerDocument: text("customer_document").notNull().default(""),
+    customerName: text("customer_name").notNull().default(""),
+    customerAddress: text("customer_address").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("sale_document_uq").on(t.series, t.number),
+    index("sale_session_idx").on(t.sessionId),
+    index("sale_store_created_idx").on(t.storeId, t.createdAt.desc()),
+  ],
+);
+
+export const saleItem = pgTable(
+  "sale_item",
+  {
+    id: text("id").primaryKey(),
+    saleId: text("sale_id").notNull().references(() => sale.id, { onDelete: "cascade" }),
+    productId: text("product_id").notNull().references(() => product.id),
+    variantId: text("variant_id").references(() => productVariant.id),
+    name: text("name").notNull(),
+    variantLabel: text("variant_label"),
+    /** Solo las variantes tienen SKU. */
+    sku: text("sku"),
+    unitPriceCents: integer("unit_price_cents").notNull(),
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [check("sale_item_quantity_positive", sql`${t.quantity} > 0`), index("sale_item_sale_idx").on(t.saleId)],
 );
 
 /** Correlativos sin saltos: la fila queda bloqueada hasta el commit (principio VII, research R3). */

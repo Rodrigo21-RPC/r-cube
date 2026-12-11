@@ -191,17 +191,17 @@ export async function moveRepair(
       set = { deliveredAt, warrantyUntil: row.approved ? warrantyUntil(deliveredAt) : null };
     }
     await transition(tx, row, input.to, actor, { note: input.note, set });
-    if (input.to === "repairing") await consumeParts(tx, row.id, actor);
+    if (input.to === "repairing") await consumeParts(tx, row.id, actor, row.storeId);
     await notifyRepairStatus(tx, row, input.to);
   });
 }
 
 /** Descuenta los repuestos al empezar la reparación; si falta alguno, no cambia nada (HU-64, FR-012). */
-async function consumeParts(tx: Tx, repairId: string, actor: StaffActor) {
+async function consumeParts(tx: Tx, repairId: string, actor: StaffActor, preferStoreId: string) {
   const parts = await tx.select().from(repairPart).where(eq(repairPart.repairId, repairId));
   for (const part of parts) {
     try {
-      await applyStockChange(tx, { productId: part.productId, delta: -part.quantity, source: "reparacion", repairId, actor });
+      await applyStockChange(tx, { productId: part.productId, delta: -part.quantity, source: "reparacion", repairId, actor, preferStoreId });
     } catch (e) {
       if (e instanceof AppError && e.code === "NEGATIVE_STOCK")
         throw new AppError(409, "NEGATIVE_STOCK", `No hay stock suficiente de ${part.productName} para empezar la reparación.`);

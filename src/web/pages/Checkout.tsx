@@ -61,6 +61,8 @@ function CheckoutForm({
   navigate: ReturnType<typeof useNavigate>;
 }) {
   const [method, setMethod] = useState<"pickup" | "delivery">("delivery");
+  // Local de recojo: el primero que tiene todo el carrito (el principal va primero) (HU-88).
+  const [storeId, setStoreId] = useState(o.pickupStores[0]?.id);
   const [addr, setAddr] = useState({ ...o.address, zoneId: o.zones[0]?.id ?? "" });
   // Dirección guardada elegida (la predeterminada viene elegida) o «otra» para escribirla a mano (HU-48).
   const [addressChoice, setAddressChoice] = useState(o.addresses.find((a) => a.isDefault)?.id ?? "otra");
@@ -91,6 +93,7 @@ function CheckoutForm({
         if (addr.district.trim().length < 2) e["delivery.district"] = "Escribe el distrito.";
       }
     }
+    if (method === "pickup" && o.pickupStores.length === 0) e["delivery.storeId"] = "Ningún local tiene todo tu carrito; elige delivery.";
     if (!pay) e["payment.method"] = "Elige un método de pago.";
     if (pay === "yape_plin" && !/^\d{6,12}$/.test(operationCode.trim()))
       e["payment.operationCode"] = "El código de operación tiene de 6 a 12 dígitos.";
@@ -100,7 +103,7 @@ function CheckoutForm({
   /** Crea el pedido; los errores los resuelve `fail`, también los que vengan de la pasarela. */
   async function place(payment: GatewayPayment | { method: PaymentMethodCode; operationCode?: string }) {
     const delivery =
-      method === "pickup" ? { method } : manual ? { method, ...addr } : { method, zoneId: addr.zoneId, addressId: addressChoice };
+      method === "pickup" ? { method, storeId } : manual ? { method, ...addr } : { method, zoneId: addr.zoneId, addressId: addressChoice };
     const res = await apiFetch<{ order: OrderDetail; whatsappUrl?: string }>("/checkout/orders", {
       method: "POST",
       json: { delivery, payment, expectedTotalCents: totals.totalCents, ...(quote.coupon ? { couponCode: quote.coupon.code } : {}) },
@@ -193,7 +196,24 @@ function CheckoutForm({
                 ))}
               </div>
               {method === "pickup" ? (
-                <p className="text-[15px] text-muted">Recoges en: {o.pickupAddress}</p>
+                o.pickupStores.length === 0 ? (
+                  <p role="alert" className="text-[15px] text-danger">
+                    Ningún local tiene todo tu carrito. Elige delivery o ajusta las cantidades.
+                  </p>
+                ) : (
+                  <fieldset className="flex flex-col gap-2">
+                    <legend className="mb-1 text-sm font-medium">Local de recojo</legend>
+                    {o.pickupStores.map((s) => (
+                      <label key={s.id} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3 ${storeId === s.id ? "border-accent" : "border-border"}`}>
+                        <input type="radio" name="local" className="mt-1 size-4 accent-[var(--accent)]" checked={storeId === s.id} onChange={() => setStoreId(s.id)} />
+                        <span>
+                          <span className="block font-medium">{s.name}</span>
+                          <span className="block text-sm text-muted">{s.address}, {s.district} · {s.hours}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                )
               ) : (
                 <div className="flex flex-col gap-4">
                 {o.addresses.length > 0 && (

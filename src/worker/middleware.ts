@@ -8,7 +8,7 @@ export interface SessionUser {
   id: string;
   name: string;
   email: string;
-  role: "cliente" | "tecnico" | "administrador";
+  role: "cliente" | "tecnico" | "cajero" | "administrador";
 }
 
 export type AppEnv = {

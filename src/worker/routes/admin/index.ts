@@ -12,6 +12,9 @@ import { auditRoutes } from "./audit";
 import { variantRoutes } from "./variants";
 import { reviewAdminRoutes } from "./reviews";
 import { couponAdminRoutes } from "./coupons";
+import { storeRoutes } from "./stores";
+import { staffRoutes } from "./staff";
+import { salesRoutes } from "./sales";
 
 /** Sub-router del panel: un único requireAdmin protege todas las rutas /api/admin/* (HU-26, FR-002). */
 export const adminRoutes = new Hono<AppEnv>().use(requireAdmin).route("/", summaryRoutes)
@@ -26,4 +29,7 @@ export const adminRoutes = new Hono<AppEnv>().use(requireAdmin).route("/", summa
   .route("/", auditRoutes)
   .route("/", variantRoutes)
   .route("/", reviewAdminRoutes)
-  .route("/", couponAdminRoutes);
+  .route("/", couponAdminRoutes)
+  .route("/", storeRoutes)
+  .route("/", staffRoutes)
+  .route("/", salesRoutes);

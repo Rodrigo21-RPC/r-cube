@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
-import { and, asc, eq } from "drizzle-orm";
-import { schema } from "@db/client";
+import { and, asc, eq, sql } from "drizzle-orm";
+import { schema, type Db } from "@db/client";
 import { holderResult } from "@shared/gateway";
 import { orderTotals } from "@shared/money";
 import { PAYMENT_LABEL, type CheckoutOptions } from "@shared/types";
@@ -11,10 +11,27 @@ import { AppError, requireCustomer, validationHook, type AppEnv } from "../middl
 import { quoteCart } from "../services/pricing";
 import { verifyIntent } from "../services/payment-intents";
 import { createOrder, loadOrderDetail } from "../services/orders";
+import { storesWithAll } from "../services/store-stock";
 import { findAddress, listAddresses } from "../services/addresses";
 import { couponAppError, findCoupon } from "../services/coupons";
 
-const { storeSettings, deliveryZone, cartItem, user } = schema;
+const { storeSettings, deliveryZone, cartItem, user, product, productVariant, store } = schema;
+
+/** Locales activos que tienen todo el carrito del cliente (HU-88). */
+async function pickupStoresFor(db: Db, userId: string) {
+  const lines = await db
+    .select({
+      productId: cartItem.productId,
+      variantId: cartItem.variantId,
+      quantity: cartItem.quantity,
+      total: sql<number>`coalesce(${productVariant.stock}, ${product.stock})`,
+    })
+    .from(cartItem)
+    .innerJoin(product, eq(product.id, cartItem.productId))
+    .leftJoin(productVariant, eq(productVariant.id, cartItem.variantId))
+    .where(eq(cartItem.userId, userId));
+  return storesWithAll(db, lines);
+}
 
 const phone = z.string().trim().regex(/^9\d{8}$/, "Escribe un celular de 9 dígitos que empiece con 9.");
 /** Datos de entrega escritos a mano («Otra dirección»); con `addressId` se usan los de la dirección guardada. */
@@ -26,7 +43,8 @@ const manualDelivery = z.object({
   reference: z.string().trim().max(160).optional(),
 });
 const deliverySchema = z.discriminatedUnion("method", [
-  z.object({ method: z.literal("pickup") }),
+  // Sin local indicado se recoge en el principal (HU-88).
+  z.object({ method: z.literal("pickup"), storeId: z.string().min(1).max(100).optional() }),
   z.object({
     method: z.literal("delivery"),
     zoneId: z.string().min(1, "Elige una zona de delivery."),
@@ -72,12 +90,14 @@ export const checkoutRoutes = new Hono<AppEnv>()
       db.select().from(user).where(eq(user.id, c.get("user")!.id)),
       listAddresses(db, c.get("user")!.id),
     ]);
+    const pickupStores = await pickupStoresFor(db, c.get("user")!.id);
     const def = addresses.find((a) => a.isDefault);
     if (!s) throw new AppError(503, "NOT_CONFIGURED", "La tienda aún no está configurada.");
     const body: CheckoutOptions = {
       zones,
       methods: s.enabledMethods,
       pickupAddress: s.pickupAddress,
+      pickupStores: pickupStores.map(({ id, name, address, district, hours }) => ({ id, name, address, district, hours })),
       yape: { number: s.yapeNumber, qrUrl: s.yapeQrUrl },
       plin: { number: s.plinNumber },
       bank: { name: s.bankName, holder: s.bankHolder, account: s.bankAccount, cci: s.bankCci },
@@ -108,9 +128,15 @@ export const checkoutRoutes = new Hono<AppEnv>()
     if (problem) throw new AppError(409, "STOCK", problem.message, undefined, { productId: problem.productId, variantId: problem.variantId ?? null });
 
     // Entrega: una dirección guardada del cliente (sus datos se congelan en el pedido) o la escrita a mano (HU-48).
-    let delivery: { method: "pickup" } | { method: "delivery"; zoneId: string; name: string; phone: string; address: string; district: string; reference?: string };
+    let delivery:
+      | { method: "pickup"; store: { id: string; name: string; address: string; district: string } | null }
+      | { method: "delivery"; zoneId: string; name: string; phone: string; address: string; district: string; reference?: string };
     if (body.delivery.method === "pickup") {
-      delivery = { method: "pickup" };
+      const chosen = body.delivery.storeId;
+      const [place] = await db.select().from(store).where(chosen ? eq(store.id, chosen) : eq(store.isMain, true));
+      if (chosen && !place?.active)
+        throw new AppError(400, "VALIDATION", "Ese local ya no está disponible; elige otro.", { "delivery.storeId": "Elige otro local." });
+      delivery = { method: "pickup", store: place ?? null };
     } else if (body.delivery.addressId) {
       const saved = await findAddress(db, userId, body.delivery.addressId);
       if (!saved)

@@ -57,6 +57,13 @@
       "when": 1797000057351,
       "tag": "0007_pasarela_pago",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797001703006,
+      "tag": "0008_locales_pos",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ShoppingCart } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Store } from "lucide-react";
 import type { ProductDetail } from "@shared/types";
 import { apiFetch, ApiError } from "@web/api";
 import { useTitle } from "@web/hooks/useTitle";
@@ -86,6 +86,12 @@ function ProductPage({ slug }: { slug: string }) {
           </div>
           {hasVariants && <VariantPicker variants={p.variants} choice={choice} onChange={pick} invalid={missing} />}
           <Availability availability={selected?.availability ?? p.availability} stock={selected?.stock ?? p.stock} />
+          {(selected?.storesAvailable ?? p.storesAvailable) > 0 && (
+            <p className="flex items-center gap-2 text-sm text-muted">
+              <Store aria-hidden className="size-4" />
+              {(selected?.storesAvailable ?? p.storesAvailable) === 1 ? "Disponible en 1 local" : `Disponible en ${selected?.storesAvailable ?? p.storesAvailable} locales`}
+            </p>
+          )}
           {missing && !selected && (
             <p role="alert" className="text-sm font-medium text-danger">Elige color, almacenamiento o RAM</p>
           )}
