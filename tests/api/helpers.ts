@@ -46,7 +46,6 @@ export async function resetDb() {
       notification, review, favorite, address, coupon, product_variant,
       repair_event, repair_part, repair, store, product, brand, category, delivery_zone, store_settings, session, account, verification,
       rate_limit, "user" RESTART IDENTITY CASCADE`);
-    await db.execute(sql`ALTER SEQUENCE order_number_seq RESTART WITH 1`);
     await db.execute(sql`UPDATE correlative SET last_value = 0`);
     await db.insert(schema.store).values({
       id: ids.store, name: "R Cube Miraflores", address: "Av. Ejemplo 123", district: "Miraflores",

@@ -7,6 +7,7 @@ import type { OrderDetail, PaymentMethodCode } from "@shared/types";
 import { AppError } from "../middleware";
 import { applyStockChange, recordMovement, type Tx } from "./stock";
 import { couponAppError, couponProblem, redeemCoupon, releaseCoupon } from "./coupons";
+import { nextNumber } from "./correlative";
 import { notifyOrderStatus } from "./notifications";
 import { lockProduct, syncProductFromVariants } from "./variants";
 
@@ -92,7 +93,7 @@ export async function createOrder(db: Db, input: NewOrder): Promise<string> {
     }
     const totals = orderTotals(input.lines, shipping, discount);
     const status: OrderStatus = input.payment.status === "approved" ? "paid" : "pending_payment";
-    const [{ seq } = { seq: 0 }] = (await tx.execute(sql`select nextval('order_number_seq')::int as seq`)) as unknown as { seq: number }[];
+    const seq = await nextNumber(tx, "order");
     const id = crypto.randomUUID();
     const number = `RC-${String(seq).padStart(6, "0")}`;
     const d = input.delivery;

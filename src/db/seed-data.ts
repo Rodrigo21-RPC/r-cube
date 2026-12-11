@@ -278,7 +278,7 @@ export async function runSeed(db: Db, passwords: { admin: string; customer: stri
   ];
   await db.insert(s.favorite).values(favs.flatMap(([user, names]) => names.map((n) => ({ userId: `user-cliente-${user}`, productId: byName(n).id }))));
   if (notifications.length) await db.insert(s.notification).values(notifications);
-  await db.execute(sql`SELECT setval('order_number_seq', ${ORDERS.length})`);
+  await db.execute(sql`UPDATE correlative SET last_value = ${ORDERS.length} WHERE name = 'order'`);
   await seedStockHistory(db);
   await seedWorkshop(db, passwords.staff ?? passwords.admin);
 }

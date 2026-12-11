@@ -95,3 +95,4 @@ Cambios que no alteran el alcance, según la vía de mantenimiento de la constit
 | 2026-12-10 | `mantenimiento/fotos-y-tema-circular` | HU-25 | El cambio de tema se anima con un círculo desde el botón y respeta la preferencia de reducir movimiento |
 | 2026-12-10 | `mantenimiento/fotos-y-tema-circular` | RNF-10, principio VIII | Configuración de producción en el repositorio (`wrangler.production.jsonc`, `npm run deploy`) y puente de Pages en `infra/pages-proxy/` |
 | 2026-12-10 | `mantenimiento/fotos-y-tema-circular` | Gobierno, principios XII y XIII | Constitución 1.2.0 y planes de las features 001 a 004 ampliados por encima de las 200 líneas |
+| 2026-12-10 | `mantenimiento/correlativo-pedidos` | RN-03, principio VII | Los números de pedido salen del mismo correlativo que las reparaciones: un pedido que falla a medias ya no deja un hueco en la numeración (migración `0006_correlativo_pedidos`) |

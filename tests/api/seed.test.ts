@@ -24,6 +24,7 @@ async function counts() {
       low: await one(sql`select count(*) n from product where active and stock between 1 and 5`),
       offers: await one(sql`select count(*) n from product where active and compare_at_cents > price_cents`),
       categoryNames: ((await db.execute(sql`select name from category order by sort_order`)) as unknown as { name: string }[]).map((r) => r.name),
+      orderCounter: await one(sql`select coalesce(max(last_value), 0) n from correlative where name = 'order'`),
       lastNumber: ((await db.execute(sql`select max(number) n from orders`)) as unknown as { n: string }[])[0]!.n,
     };
   });
@@ -44,6 +45,7 @@ describe("FR-035, FR-036: datos de demostración", () => {
     expect(first.zones).toBe(3);
     expect(first.methods).toBe(4);
     expect(first.lastNumber).toBe("RC-000008");
+    expect(first.orderCounter).toBe(8);
 
     await withDb((db) => runSeed(db, passwords));
     expect(await counts()).toEqual(first);
