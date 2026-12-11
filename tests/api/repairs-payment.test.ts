@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { warrantyUntil } from "@shared/repair";
-import { api, cardPayment, resetDb, rowsOf, signInTechnician, signUp, withDb } from "./helpers";
+import { api, cardPayment, ids, resetDb, rowsOf, signInTechnician, signUp, withDb } from "./helpers";
 import { decide, errorCode, move, newRepair, quote, repairRow, toDiagnosing } from "./repair-flow";
+import { request } from "./repair-request";
 
 const confirm = (cookie: string, code: string, body: { intentId: string; code: string }) =>
   api(`/repairs/${code}/pay`, { method: "POST", cookie, json: { intentId: body.intentId, code: body.code } });
@@ -64,6 +65,30 @@ describe("HU-67: pagar la reparación", () => {
       expect(((await res.json()) as { error: { fields: Record<string, string> } }).error.fields[field]).toBeDefined();
     }
     expect((await repairRow(code)).paid_at).toBeNull();
+  });
+
+  it("HU-74: la verificación de un pedido o de otra reparación no sirve para pagar esta, ni al revés", async () => {
+    const { code, owner } = await ready();
+    const other = (await (await api("/repairs", { method: "POST", cookie: owner, json: request })).json()) as { code: string };
+    await toDiagnosing(technician, other.code);
+    await quote(technician, other.code);
+    await decide(owner, other.code, true);
+    await move(technician, other.code, "approved", "repairing");
+    await move(technician, other.code, "repairing", "ready");
+
+    for (const target of [{}, { repairCode: other.code }])
+      expect(await errorCode(await confirm(owner, code, await cardPayment(owner, target)))).toBe("VERIFICATION_FAILED");
+
+    await api(`/cart/items/${ids.p10}`, { method: "PUT", cookie: owner, json: { quantity: 1 } });
+    const forRepair = await cardPayment(owner, { repairCode: code });
+    const order = await api("/checkout/orders", {
+      method: "POST",
+      cookie: owner,
+      json: { delivery: { method: "pickup" }, payment: forRepair, expectedTotalCents: 499900 },
+    });
+    expect(await errorCode(order)).toBe("VERIFICATION_FAILED");
+    expect((await repairRow(code)).paid_at).toBeNull();
+    expect((await confirm(owner, code, forRepair)).status).toBe(200);
   });
 
   it("HU-67: solo se paga cuando está lista, una vez, y solo el dueño", async () => {
