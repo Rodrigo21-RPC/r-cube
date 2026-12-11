@@ -3,6 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { and, asc, count, desc, eq, ilike, inArray, sql, type SQL } from "drizzle-orm";
 import { schema, type Db } from "@db/client";
+import { duplicatedLabel } from "@shared/spec-templates";
 import { formatPEN } from "@shared/money";
 import { buildSearchText, normalizeSearch } from "@shared/search";
 import { slugify } from "@shared/slug";
@@ -28,6 +29,11 @@ const productBody = z
     specs: z
       .array(z.object({ label: z.string().trim().min(1).max(60), value: z.string().trim().min(1).max(120) }))
       .max(30)
+      .superRefine((specs, ctx) => {
+        // HU-91: dos datos con el mismo nombre se pisarían en la ficha por secciones.
+        const repeated = duplicatedLabel(specs);
+        if (repeated) ctx.addIssue({ code: "custom", message: `El dato «${repeated}» está repetido.` });
+      })
       .default([]),
     priceCents: z.number().int().positive("El precio debe ser mayor que 0.").max(100_000_000),
     compareAtCents: z.number().int().positive().nullable().default(null),

@@ -5,6 +5,7 @@ import { ArrowLeft, ShoppingCart, Store } from "lucide-react";
 import type { ProductDetail } from "@shared/types";
 import { apiFetch, ApiError } from "@web/api";
 import { useTitle } from "@web/hooks/useTitle";
+import { SpecSheet } from "@web/components/SpecSheet";
 import { Price } from "@web/components/Price";
 import { PriceRange } from "@web/components/PriceRange";
 import { VariantPicker, variantFor, type VariantChoice } from "@web/components/VariantPicker";
@@ -116,21 +117,7 @@ function ProductPage({ slug }: { slug: string }) {
             className="w-full md:w-auto"
           />
           <p className="leading-relaxed text-muted">{p.description}</p>
-          {p.specs.length > 0 && (
-            <div className="overflow-hidden rounded-[18px] bg-surface">
-              <h2 className="px-5 pt-4 text-[17px] font-semibold">Especificaciones</h2>
-              <table className="mt-2 w-full text-[15px]">
-                <tbody>
-                  {p.specs.map((s) => (
-                    <tr key={s.label} className="border-t border-border">
-                      <th scope="row" className="px-5 py-3 text-left font-normal text-muted">{s.label}</th>
-                      <td className="px-5 py-3 text-right font-medium">{s.value}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <SpecSheet categorySlug={p.category.slug} specs={p.specs} />
         </section>
       </div>
       <Reviews slug={p.slug} />

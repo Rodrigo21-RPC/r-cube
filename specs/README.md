@@ -9,6 +9,7 @@
 | 005 Servicio técnico | HU-61 a HU-69 | Cerrada: fusionada en `main` |
 | 006 Pasarela de pago de prueba | HU-70 a HU-76 | Cerrada: fusionada en `main` |
 | 007 Locales y punto de venta | HU-77 a HU-88 (HU-79 retirada) | Cerrada: fusionada en `main` |
+| 008 Catálogo y presentación | HU-89 a HU-91 | Cerrada: fusionada en `main` |
 
 ## Feature 001
 
@@ -111,6 +112,14 @@
 - Desviación de pruebas primero: las reglas compartidas se probaron antes de escribirlas; las pruebas de API
   se escribieron después del código del servidor.
 - Excepción a la puerta 6 de la constitución, igual que en la 006.
+
+## Feature 008
+
+- Artefactos: `specs/008-catalogo/` (spec, plan, research, data-model, contrato, quickstart y tasks).
+- Categorías Smartwatches, Audio, Monitores y PC de escritorio con 12 productos de demostración (HU-89), ficha
+  técnica por secciones según la categoría (HU-90) y su carga con plantilla en el panel (HU-91).
+- Decisiones de diseño: las plantillas viven en `src/shared/spec-templates.ts` y los datos siguen como pares de
+  nombre y valor, sin migración. `npm run db:seed:catalogo` agrega el surtido a una base con datos.
 
 ## Mantenimiento
 

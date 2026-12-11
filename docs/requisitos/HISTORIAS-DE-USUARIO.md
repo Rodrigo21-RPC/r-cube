@@ -187,3 +187,13 @@ Pantallas de referencia en `docs/diseno/007-locales-pos/`.
 | HU-86 | Como cajero quiero cerrar mi caja | Resumen por medio de pago, efectivo esperado frente al contado y diferencia; el cierre queda registrado | M |
 | HU-87 | Como administrador quiero ver las ventas por local, cajero y día | Reporte filtrable que incluye ventas presenciales y en línea; exportación a CSV | M |
 | HU-88 | Como cliente quiero recoger mi compra en el local que elija | En el checkout, retiro en tienda con la lista de locales que tienen stock de todo el carrito; el detalle del producto indica en cuántos locales está disponible | A |
+
+---
+
+## Feature 008: Catálogo y presentación profesional
+
+| ID | Historia | Criterios de aceptación | P |
+|---|---|---|---|
+| HU-89 | Como visitante quiero encontrar más tipos de dispositivos electrónicos | Categorías nuevas Smartwatches, Audio, Monitores y PC de escritorio, además de Celulares, Laptops, Tablets y Accesorios; se ven en la portada y en el filtro del catálogo; al menos 3 productos de demostración en cada categoría nueva | A |
+| HU-90 | Como visitante quiero ver la ficha técnica de un producto ordenada por secciones | Los datos se agrupan según la plantilla de su categoría (en celulares: Pantalla, Rendimiento, Cámaras, Batería, Conectividad y General); las secciones sin datos no se muestran; un dato que la plantilla no contempla aparece en «Otras características» | A |
+| HU-91 | Como administrador quiero cargar la ficha técnica con la plantilla de la categoría | El formulario del producto muestra los campos de la plantilla de su categoría agrupados por sección y permite agregar datos propios; al guardar, la tienda muestra la ficha; el servidor rechaza datos repetidos; el cambio queda en la auditoría | A |
