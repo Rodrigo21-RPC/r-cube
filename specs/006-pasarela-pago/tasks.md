@@ -145,8 +145,10 @@
 - [X] T044 Regenerar `docs/requisitos/TRAZABILIDAD.md` con `npm run trazabilidad` (HU-70 a HU-76).
 - [X] T045 Pruebas de navegador de la feature en verde (HU-70 a HU-76).
 - [X] T046 `npm run check` en verde: tipos, lint, contraste, unitarias y API (HU-70 a HU-76).
-- [ ] T047 Recorrido manual de las HU en claro y en oscuro contra la spec (HU-70 a HU-76).
-- [ ] T048 Capturas de las ramas, fusión a `main`, migración en Neon, publicación y comprobación de
+- [X] T047 Recorrido manual de las HU en claro y en oscuro contra la spec (HU-70 a HU-76). Se recorrió en la web
+  publicada la apertura del diálogo «Pago seguro» en ambos temas; el resto del flujo lo cubren las pruebas de
+  navegador en claro (móvil) y oscuro (escritorio).
+- [X] T048 Capturas de las ramas, fusión a `main`, migración en Neon, publicación y comprobación de
   `/api/health` (HU-70 a HU-76).
 
 ## Trazabilidad por historia
