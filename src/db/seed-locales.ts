@@ -10,7 +10,7 @@ import { createDb } from "./client";
 import * as s from "./schema";
 
 const url = process.env.DATABASE_URL;
-const staff = process.env.SEED_STAFF_PASSWORD ?? process.env.SEED_ADMIN_PASSWORD;
+const staff = process.env.SEED_STAFF_PASSWORD;
 if (!url || !staff) {
   console.error("Faltan DATABASE_URL o SEED_STAFF_PASSWORD (ver .env.example).");
   process.exit(1);
