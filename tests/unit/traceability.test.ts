@@ -40,10 +40,10 @@ describe("RNF-08, RNF-09, SC-009: trazabilidad de las historias de usuario", () 
   const stories = readStories();
   const titles = testTitles();
 
-  it("RNF-08: el archivo de historias se lee completo (HU-01 a HU-76, con HU-19 retirada)", () => {
-    expect(stories).toHaveLength(76);
-    expect(stories.map((s) => s.id)).toEqual(Array.from({ length: 76 }, (_, i) => `HU-${String(i + 1).padStart(2, "0")}`));
-    expect(stories.filter((s) => s.retired).map((s) => s.id)).toEqual(["HU-19"]);
+  it("RNF-08: el archivo de historias se lee completo (HU-01 a HU-88, con HU-19 y HU-79 retiradas)", () => {
+    expect(stories).toHaveLength(88);
+    expect(stories.map((s) => s.id)).toEqual(Array.from({ length: 88 }, (_, i) => `HU-${String(i + 1).padStart(2, "0")}`));
+    expect(stories.filter((s) => s.retired).map((s) => s.id)).toEqual(["HU-19", "HU-79"]);
   });
 
   it("RNF-09, SC-009: cada historia vigente aparece en el título de al menos una prueba de tests/ o e2e/", () => {
