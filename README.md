@@ -44,6 +44,7 @@ npm run db:migrate
 npm run db:seed               # borra y vuelve a crear los datos de demostración
 npm run db:seed:servicio      # solo agrega locales, técnico y reparaciones a una base con datos
 npm run db:seed:locales       # solo agrega un cajero por local, reparto de stock y ventas de ejemplo
+npm run db:seed:catalogo      # solo agrega categorías y productos nuevos a una base con datos
 npm run dev                   # http://localhost:5173
 ```
 

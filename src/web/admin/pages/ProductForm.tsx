@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
@@ -7,6 +7,7 @@ import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { Link } from "react-router";
 import type { AdminProduct, TaxonomyItem } from "@shared/admin-types";
 import { HIGHLIGHT_MAX, HIGHLIGHTS_MAX, TAGLINE_MAX } from "@shared/highlights";
+import { joinSpecs, splitSpecs } from "@shared/spec-templates";
 import { apiFetch, queryClient } from "@web/api";
 import { useServerErrors } from "@web/hooks/useServerErrors";
 import { useTitle } from "@web/hooks/useTitle";
@@ -14,6 +15,7 @@ import { ErrorState, LoadingBlock } from "@web/components/States";
 import { Button } from "@web/components/ui/button";
 import { Field, Input, Select } from "@web/components/ui/form";
 import { Card } from "@web/components/ui/misc";
+import { SpecFields } from "../components/SpecFields";
 import { ProductImages } from "./ProductImages";
 import { ProductStock } from "./ProductStock";
 import { ProductVariants } from "./ProductVariants";
@@ -37,9 +39,17 @@ const fromCents = (c: number | null) => (c == null ? "" : (c / 100).toFixed(2));
 
 function ProductEditor({ product, categories, brands }: { product: AdminProduct | null; categories: TaxonomyItem[]; brands: TaxonomyItem[] }) {
   const navigate = useNavigate();
+  const slugOf = (id: string) => categories.find((c) => c.id === id)?.slug ?? "";
+  // Ficha técnica (HU-91): los campos de la plantilla viven en `sheet`; `specs` guarda solo los datos libres.
+  const [initial] = useState(() => {
+    const slug = slugOf(product?.categoryId ?? categories[0]?.id ?? "");
+    return { slug, ...splitSpecs(slug, product?.specs ?? []) };
+  });
+  const [slug, setSlug] = useState(initial.slug);
+  const [sheet, setSheet] = useState(initial.sheet);
   const form = useForm<FormValues>({
     defaultValues: product
-      ? { name: product.name, brandId: product.brandId, categoryId: product.categoryId, description: product.description, specs: product.specs,
+      ? { name: product.name, brandId: product.brandId, categoryId: product.categoryId, description: product.description, specs: initial.extras,
           tagline: product.tagline, highlights: product.highlights.map((text) => ({ text })),
           price: fromCents(product.priceCents), compareAt: fromCents(product.compareAtCents), stock: String(product.stock), active: product.active }
       : { name: "", brandId: brands[0]?.id ?? "", categoryId: categories[0]?.id ?? "", description: "", specs: [], tagline: "", highlights: [], price: "", compareAt: "", stock: "0", active: true },
@@ -56,7 +66,7 @@ function ProductEditor({ product, categories, brands }: { product: AdminProduct 
     server.setMessage(null);
     const body = {
       name: v.name, brandId: v.brandId, categoryId: v.categoryId, description: v.description,
-      specs: v.specs.filter((s) => s.label.trim() && s.value.trim()),
+      specs: joinSpecs(slug, sheet, v.specs),
       priceCents: toCents(v.price), compareAtCents: v.compareAt.trim() ? toCents(v.compareAt) : null,
       stock: Number(v.stock || 0), active: v.active,
       // La frase y los destacados se envían siempre: quitarlos desde aquí los vacía (HU-57).
@@ -81,6 +91,15 @@ function ProductEditor({ product, categories, brands }: { product: AdminProduct 
     }
   }
 
+  /** Al cambiar de categoría se reparten de nuevo los valores, sin perder ninguno (HU-91). */
+  function changeCategory(id: string) {
+    const nextSlug = slugOf(id);
+    const next = splitSpecs(nextSlug, [...joinSpecs(slug, sheet, []), ...form.getValues("specs")]);
+    setSlug(nextSlug);
+    setSheet(next.sheet);
+    specs.replace(next.extras);
+  }
+
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
       {server.message && <p role="alert" className="rounded-2xl bg-danger/10 p-3 text-sm text-danger">{server.message}</p>}
@@ -90,7 +109,7 @@ function ProductEditor({ product, categories, brands }: { product: AdminProduct 
           {(p) => <Select {...p} {...form.register("brandId")}>{brands.map((b) => <option key={b.id} value={b.id}>{b.name}{b.active ? "" : " (inactiva)"}</option>)}</Select>}
         </Field>
         <Field label="Categoría" error={errors.categoryId?.message}>
-          {(p) => <Select {...p} {...form.register("categoryId")}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}{c.active ? "" : " (inactiva)"}</option>)}</Select>}
+          {(p) => <Select {...p} {...form.register("categoryId", { onChange: (e: ChangeEvent<HTMLSelectElement>) => changeCategory(e.target.value) })}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}{c.active ? "" : " (inactiva)"}</option>)}</Select>}
         </Field>
         <Field label="Precio (S/, con IGV)" hint={product?.hasVariants ? "Con variantes, se calcula con el precio «desde» de las activas" : undefined} error={errors.price?.message}>
           {(p) => <Input {...p} inputMode="decimal" readOnly={product?.hasVariants} aria-readonly={product?.hasVariants} className={product?.hasVariants ? "cursor-not-allowed border-dashed" : undefined} {...form.register("price", { required: "Escribe el precio." })} />}
@@ -173,7 +192,11 @@ function ProductEditor({ product, categories, brands }: { product: AdminProduct 
         </Button>
       </Card>
       <Card className="flex flex-col gap-3">
-        <h2 className="text-[17px] font-semibold">Especificaciones</h2>
+        <h2 className="text-[17px] font-semibold">Ficha técnica</h2>
+        {(errors.specs?.root?.message ?? errors.specs?.message) && (
+          <p role="alert" className="text-sm text-danger">{errors.specs?.root?.message ?? errors.specs?.message}</p>
+        )}
+        <SpecFields categorySlug={slug} sheet={sheet} onChange={(label, value) => setSheet((s) => ({ ...s, [label]: value }))}>
         {specs.fields.map((f, i) => (
           <div key={f.id} className="flex items-end gap-2">
             <Field label={`Nombre ${i + 1}`}>{(p) => <Input {...p} {...form.register(`specs.${i}.label`)} />}</Field>
@@ -184,6 +207,7 @@ function ProductEditor({ product, categories, brands }: { product: AdminProduct 
         <Button type="button" variant="secondary" size="sm" className="w-fit" onClick={() => specs.append({ label: "", value: "" })}>
           <Plus aria-hidden className="size-4" /> Agregar especificación
         </Button>
+        </SpecFields>
       </Card>
       <div className="flex gap-2">
         <Button type="submit" disabled={isSubmitting}>{isSubmitting ? "Guardando…" : product ? "Guardar cambios" : "Crear producto"}</Button>

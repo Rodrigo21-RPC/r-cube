@@ -23,6 +23,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file-if-exists=.env src/db/seed.ts",
+    "db:seed:catalogo": "tsx --env-file-if-exists=.env src/db/seed-catalog.ts",
     "db:seed:servicio": "tsx --env-file-if-exists=.env src/db/seed-workshop.ts",
     "db:seed:locales": "tsx --tsconfig tsconfig.worker.json --env-file-if-exists=.env src/db/seed-locales.ts",
     "fotos:buscar": "tsx scripts/fotos/buscar.ts",

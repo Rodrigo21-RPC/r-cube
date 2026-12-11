@@ -22,8 +22,8 @@ const plain = (t: string) =>
 const numbersOf = (t: string) => plain(t).match(/\d+(?:\.\d+)?/g) ?? [];
 
 describe("HU-56, FR-029: frase y destacados de los productos de demostración", () => {
-  it("HU-56: hay 37 productos activos y cada uno tiene su entrada en el manifiesto", () => {
-    expect(active).toHaveLength(37);
+  it("HU-56: hay 49 productos activos y cada uno tiene su entrada en el manifiesto", () => {
+    expect(active).toHaveLength(49);
     for (const { slug } of active) expect(GALLERY[slug], slug).toBeDefined();
   });
 
