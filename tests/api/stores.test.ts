@@ -4,6 +4,7 @@ import type { ProductStoreStock, StoreRow } from "@shared/pos";
 import type { CheckoutOptions } from "@shared/types";
 import { api, ids, resetDb, rowsOf, signIn, signInAdmin, signInTechnician, signUp } from "./helpers";
 import { createStore, createStaff, errorCode, moveStock } from "./pos-flow";
+import { decide, move, newRepair, quote, toDiagnosing } from "./repair-flow";
 
 let admin: string;
 
@@ -83,6 +84,35 @@ describe("HU-78: stock por local", () => {
     const { order } = (await res.json()) as { order: { number: string } };
     expect((await api(`/orders/${order.number}/cancel`, { method: "POST", cookie: customer.cookie, json: { reason: "no_lo_necesito" } })).status).toBe(200);
     expect(await byStore(ids.p3)).toEqual({ [ids.store]: 3, [second.id]: 4 });
+  });
+
+  it("HU-78: la devolución a un local desactivado vuelve al principal", async () => {
+    const second = await createStore(admin, "R Cube Lince");
+    await moveStock(admin, ids.p3, second.id, 2);
+    const { res, customer } = await buy(ids.p3, 5, delivery);
+    const { order } = (await res.json()) as { order: { number: string } };
+    const off = await api(`/admin/stores/${second.id}`, {
+      method: "PATCH",
+      cookie: admin,
+      json: { name: second.name, address: second.address, district: second.district, hours: second.hours, phone: second.phone, active: false },
+    });
+    expect(off.status).toBe(200);
+    await api(`/orders/${order.number}/cancel`, { method: "POST", cookie: customer.cookie, json: { reason: "no_lo_necesito" } });
+    expect(await stockOf(ids.p3)).toBe(5);
+    expect(await byStore(ids.p3)).toEqual({ [ids.store]: 5, [second.id]: 0 });
+    expect((await moveStock(admin, ids.p3, second.id, 1)).status).toBe(404);
+  });
+
+  it("HU-78: el repuesto de una reparación sale primero de su local", async () => {
+    const second = await createStore(admin, "R Cube Lince");
+    await moveStock(admin, ids.p10, second.id, 2);
+    const technician = (await signInTechnician()).cookie;
+    const { code, customer } = await newRepair({ storeId: second.id });
+    await toDiagnosing(technician, code);
+    expect((await quote(technician, code, { parts: [{ productId: ids.p10, quantity: 3 }] })).status).toBe(200);
+    expect((await decide(customer.cookie, code, true)).status).toBe(200);
+    expect((await move(technician, code, "approved", "repairing")).status).toBe(200);
+    expect(await byStore(ids.p10)).toEqual({ [ids.store]: 9, [second.id]: 0 });
   });
 });
 

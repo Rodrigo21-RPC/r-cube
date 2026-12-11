@@ -72,6 +72,14 @@ pedidos impagos con más de 24 horas (RN-12).
    La migración `0006_correlativo_pedidos` pasa la numeración de pedidos al correlativo y elimina la
    secuencia que usaba la versión anterior; la `0007_pasarela_pago` agrega las verificaciones de pago y los
    datos del comprobante. En ambos casos, `npm run db:migrate` y enseguida `npm run deploy`.
+   La migración `0008_locales_pos` agrega el stock por local, la caja y las ventas presenciales, y numera la
+   serie de cada local existente (el principal queda con la 1). Después de publicar se agregan solo los datos
+   de demostración de la feature (cajeros, reparto de stock y tres ventas); repetirlo no duplica:
+   ```
+   npm run db:migrate
+   npm run deploy
+   npm run db:seed:locales
+   ```
 6. **Fotos de la galería.** Las fotos de demostración están en `public/img/productos/galeria/` (formato WebP,
    unos 10 MB en total) y viajan con el build como archivos estáticos del Worker: no hace falta subirlas a
    R2. R2 sigue guardando solo las fotos que sube el administrador. Mantener visible el enlace «Créditos de
@@ -108,9 +116,11 @@ pedidos impagos con más de 24 horas (RN-12).
 | Panel → Pedidos → un pedido → «Escribir por WhatsApp» | Abre `wa.me/51<celular>` con el saludo y el número de pedido |
 | Pie de página → «Servicio técnico» → consultar `RS-000001` con el DNI `70112233` | Estado Entregada y línea de tiempo, sin nombres |
 | Entrar a `<URL>/admin` con `tecnico@rcube.pe` | Solo el módulo «Reparaciones» |
+| Entrar con `caja.lince@rcube.pe` | Lleva a `/caja`; al abrir la caja se puede vender y ver la boleta con su QR |
 | `GET <URL>/api/catalog/contact` | `{"name":"R Cube","whatsappNumber":"…"}` con el número de la configuración |
 
-Cuentas de demostración: `admin@rcube.pe` (administrador), `tecnico@rcube.pe` (técnico) y `mateo@demo.pe`, `lucia@demo.pe`,
+Cuentas de demostración: `admin@rcube.pe` (administrador), `tecnico@rcube.pe` (técnico),
+`caja.lince@rcube.pe`, `caja.miraflores@rcube.pe` y `caja.sanmiguel@rcube.pe` (cajeros) y `mateo@demo.pe`, `lucia@demo.pe`,
 `diego@demo.pe`, `valeria@demo.pe`, `andres@demo.pe` (clientes), con las contraseñas de `.env`.
 
 ## 5. Producción actual

@@ -92,7 +92,7 @@ test.describe("HU-77 a HU-88: locales y punto de venta", () => {
     await dialog.getByLabel("Horario").fill("Todos los días");
     await dialog.getByLabel("Teléfono (9 dígitos)").fill("987000444");
     await dialog.getByRole("button", { name: "Guardar local" }).click();
-    await expect(admin.getByRole("cell", { name })).toBeVisible();
+    await expect(admin.getByRole("cell", { name, exact: true })).toBeVisible();
 
     await admin.goto("/admin/productos");
     await admin.getByRole("link", { name: NAME, exact: true }).click();

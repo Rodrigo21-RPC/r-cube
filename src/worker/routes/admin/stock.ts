@@ -99,10 +99,10 @@ export const stockRoutes = new Hono<AppEnv>()
         what = `${p.name} (${variantLabel(v)})`;
       }
       const [place] = await tx
-        .select({ id: store.id, name: store.name, isMain: store.isMain })
+        .select({ id: store.id, name: store.name, isMain: store.isMain, active: store.active })
         .from(store)
         .where(storeId ? eq(store.id, storeId) : eq(store.isMain, true));
-      if (storeId && !place) throw new AppError(404, "NOT_FOUND", "El local no existe.");
+      if (storeId && !place?.active) throw new AppError(404, "NOT_FOUND", "El local no existe o está desactivado.");
       const { before, after } = await applyStockChange(tx, { productId: id, variantId, delta, source: "ajuste", reason, actor: { type: "administrador", userId: adminId }, storeId: place?.id });
       if (place && !place.isMain) what = `${what} en ${place.name}`;
       await audit(tx, adminId, {

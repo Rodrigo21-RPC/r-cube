@@ -81,10 +81,10 @@ export default function SaleReceipt() {
           <tbody>
             {s.items.map((i, n) => (
               <tr key={n} className="align-top">
-                <td>{i.quantity}</td>
+                <td className="align-top">{i.quantity}</td>
                 <td>{i.name}{i.variantLabel ? ` (${i.variantLabel})` : ""}</td>
-                <td className="tabular text-right">{formatPEN(i.unitPriceCents)}</td>
-                <td className="tabular text-right">{formatPEN(i.lineTotalCents)}</td>
+                <td className="tabular whitespace-nowrap pl-2 text-right align-top">{formatPEN(i.unitPriceCents)}</td>
+                <td className="tabular whitespace-nowrap pl-2 text-right align-top">{formatPEN(i.lineTotalCents)}</td>
               </tr>
             ))}
           </tbody>

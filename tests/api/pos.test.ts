@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import type { CashCloseDto, CashSessionDto, PosProduct, SaleDto, SalesReport } from "@shared/pos";
-import { api, ids, resetDb, rowsOf, signInAdmin } from "./helpers";
+import { api, ids, iphoneVariants, placeOrder, resetDb, rowsOf, signInAdmin, signUp } from "./helpers";
 import { createStaff, createStore, errorCode, moveStock } from "./pos-flow";
 
 let admin: string;
@@ -46,6 +46,14 @@ describe("HU-81: apertura de caja", () => {
     const res = await open(cashier, { openingCents: 0, storeId: second.id });
     expect(((await res.json()) as { session: CashSessionDto }).session.storeId).toBe(ids.store);
   });
+
+  it("HU-81: la caja abierta no cambia de local si cambia el local del cajero", async () => {
+    await open(cashier);
+    const second = await createStore(admin, "R Cube Lince");
+    await rowsOf(sql`update "user" set store_id = ${second.id} where role = 'cajero'`);
+    const dto = (await (await sell(cashier, await ticket())).json()) as SaleDto;
+    expect(dto.number).toBe("B001-00000001");
+  });
 });
 
 describe("HU-82 a HU-84: venta presencial", () => {
@@ -59,6 +67,19 @@ describe("HU-82 a HU-84: venta presencial", () => {
     const [{ name } = { name: "" }] = await rowsOf(sql`select name from product where id = ${ids.p10}`);
     const found = (await search(cashier, name as string)).find((p) => p.productId === ids.p10)!;
     expect(found.stock).toBe(10);
+  });
+
+  it("HU-82: busca una variante por su SKU", async () => {
+    await iphoneVariants();
+    const found = await search(cashier, "IP15-256-AZ");
+    expect(found.map((p) => [p.sku, p.stock, p.priceCents])).toEqual([["IP15-256-AZ", 1, 519900]]);
+  });
+
+  it("HU-83, HU-84: una venta sin stock no consume número y la caja no vende lo que ya salió en línea", async () => {
+    const customer = await signUp();
+    expect((await placeOrder(customer.cookie, [{ productId: ids.p3, quantity: 3 }])).res.status).toBe(201);
+    expect(await errorCode(await sell(cashier, await ticket({}, ids.p3)))).toBe("STOCK");
+    expect(((await (await sell(cashier, await ticket())).json()) as SaleDto).number).toBe("B001-00000001");
   });
 
   it("HU-82, HU-84: descuenta el local, calcula el vuelto y deja historial", async () => {
@@ -157,5 +178,23 @@ describe("HU-87: reporte de ventas", () => {
     const csv = await (await api("/admin/sales.csv", { cookie: admin })).text();
     expect(csv).toContain("B001-00000001");
     expect((await api("/admin/sales", { cookie: cashier })).status).toBe(403);
+  });
+
+  it("HU-87: excluye pedidos pendientes y cancelados, filtra por la fecha de Lima y el CSV no lleva fórmulas", async () => {
+    await open(cashier);
+    await sell(cashier, await ticket());
+    const customer = await signUp();
+    const pending = await placeOrder(customer.cookie, [{ productId: ids.p3 }]);
+    expect(pending.res.status).toBe(201);
+    const report = async (query: string) => (await (await api(`/admin/sales${query}`, { cookie: admin })).json()) as SalesReport;
+    expect((await report("?channel=online")).items).toEqual([]);
+    await rowsOf(sql`update orders set status = 'cancelled'`);
+    expect((await report("?channel=online")).items).toEqual([]);
+    // Las 03:00 UTC del 2 de enero todavía son 1 de enero en Lima.
+    await rowsOf(sql`update sale set created_at = '2026-01-02T03:00:00Z'`);
+    expect((await report("?from=2026-01-01&to=2026-01-01")).items).toHaveLength(1);
+    expect((await report("?from=2026-01-02&to=2026-01-02")).items).toEqual([]);
+    await rowsOf(sql`update "user" set name = '=1+1' where role = 'cajero'`);
+    expect(await (await api("/admin/sales.csv", { cookie: admin })).text()).toContain("'=1+1");
   });
 });

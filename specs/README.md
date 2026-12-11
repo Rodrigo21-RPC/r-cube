@@ -8,6 +8,7 @@
 | 004 Galería y destacados | HU-54 a HU-60 | Cerrada: fusionada en `main` |
 | 005 Servicio técnico | HU-61 a HU-69 | Cerrada: fusionada en `main` |
 | 006 Pasarela de pago de prueba | HU-70 a HU-76 | Cerrada: fusionada en `main` |
+| 007 Locales y punto de venta | HU-77 a HU-88 (HU-79 retirada) | Cerrada: fusionada en `main` |
 
 ## Feature 001
 
@@ -96,6 +97,20 @@
 - Excepción a la puerta 6 de la constitución, decidida por el responsable: antes de fusionar se ejecutaron las
   pruebas de navegador de la feature; la batería completa corre al integrar las features pendientes y en cada
   subida a `main`.
+
+## Feature 007
+
+- Artefactos: `specs/007-locales-pos/` (spec con clarificaciones, plan, research, data-model, contrato,
+  quickstart, lista de requisitos y tasks).
+- Locales administrables (HU-77), stock por local (HU-78), cuentas del personal (HU-80), caja (HU-81, HU-87),
+  venta presencial con boleta o factura (HU-82 a HU-85), comprobante en 80 mm y A4 con QR (HU-86) y recojo en
+  el local elegido (HU-88). Las transferencias entre locales (HU-79) quedan fuera de esta versión.
+- Decisiones de diseño: el producto conserva el stock total y la tabla `store_stock` guarda solo los locales
+  que no son el principal; cada local tiene su serie de comprobantes; la venta es idempotente por solicitud.
+- Pruebas: `tests/unit/pos.test.ts`, `tests/api/pos.test.ts`, `tests/api/stores.test.ts` y `e2e/pos.spec.ts`.
+- Desviación de pruebas primero: las reglas compartidas se probaron antes de escribirlas; las pruebas de API
+  se escribieron después del código del servidor.
+- Excepción a la puerta 6 de la constitución, igual que en la 006.
 
 ## Mantenimiento
 

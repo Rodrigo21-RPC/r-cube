@@ -5,9 +5,9 @@ No se edita a mano: se vuelve a generar después de cada feature o mantenimiento
 
 ## Resumen
 
-- Historias activas: 75 (más 1 retirada).
-- Historias con al menos una tarea: 75.
-- Historias con al menos una prueba automática: 75.
+- Historias activas: 87 (más 1 retirada).
+- Historias con al menos una tarea: 87.
+- Historias con al menos una prueba automática: 87.
 - Historias sin prueba automática: ninguna.
 
 ## Historias de usuario
@@ -90,6 +90,18 @@ No se edita a mano: se vuelve a generar después de cada feature o mantenimiento
 | HU-74 | 006 | M | 14 de 16 | `tests/api/gateway.test.ts`, `tests/api/repairs-payment.test.ts` | `e2e/pasarela.spec.ts` |
 | HU-75 | 006 | M | 8 de 10 | `tests/api/gateway.test.ts` | `e2e/pasarela.spec.ts` |
 | HU-76 | 006 | A | 16 de 18 | `tests/api/gateway.test.ts`, `tests/api/repairs-payment.test.ts`, `tests/unit/gateway.test.ts` | `e2e/pasarela.spec.ts`, `e2e/reparaciones.spec.ts` |
+| HU-77 | 007 | A | 11 de 13 | `tests/api/stores.test.ts` | `e2e/pos.spec.ts` |
+| HU-78 | 007 | A | 12 de 14 | `tests/api/stores.test.ts` | `e2e/pos.spec.ts` |
+| HU-79 | 007 | M | 4 de 6 | Ninguna | `e2e/pos.spec.ts` |
+| HU-80 | 007 | A | 10 de 12 | `tests/api/stores.test.ts` | `e2e/pos.spec.ts` |
+| HU-81 | 007 | A | 10 de 12 | `tests/api/pos.test.ts` | `e2e/pos.spec.ts` |
+| HU-82 | 007 | A | 11 de 13 | `tests/api/pos.test.ts` | `e2e/pos.spec.ts` |
+| HU-83 | 007 | A | 12 de 14 | `tests/api/pos.test.ts`, `tests/unit/pos.test.ts` | `e2e/pos.spec.ts` |
+| HU-84 | 007 | A | 11 de 13 | `tests/api/pos.test.ts`, `tests/unit/pos.test.ts` | `e2e/pos.spec.ts` |
+| HU-85 | 007 | A | 10 de 12 | `tests/api/pos.test.ts`, `tests/unit/pos.test.ts` | `e2e/pos.spec.ts` |
+| HU-86 | 007 | M | 8 de 10 | `tests/api/pos.test.ts` | `e2e/pos.spec.ts` |
+| HU-87 | 007 | M | 8 de 10 | `tests/api/pos.test.ts` | `e2e/pos.spec.ts` |
+| HU-88 | 007 | A | 10 de 12 | `tests/api/stores.test.ts` | `e2e/pos.spec.ts` |
 
 ## Requisitos no funcionales
 
