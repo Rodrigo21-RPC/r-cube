@@ -155,7 +155,7 @@
 - [X] T042 `specs/README.md`, `README.md` y `DESPLIEGUE.md` (HU-77 a HU-88).
 - [X] T043 Regenerar `docs/requisitos/TRAZABILIDAD.md` (HU-77 a HU-88).
 - [X] T044 Pruebas de navegador de la feature en verde (HU-77 a HU-88).
-- [ ] T045 `npm run check` en verde (HU-77 a HU-88).
+- [X] T045 `npm run check` en verde (HU-77 a HU-88).
 - [X] T046 Recorrido manual en claro y en oscuro contra la spec (HU-77 a HU-88).
 - [ ] T047 Capturas de las ramas, fusión a `main`, migración en Neon, publicación, datos de demostración
   y comprobación de una venta (HU-77 a HU-88).
