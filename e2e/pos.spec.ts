@@ -94,8 +94,8 @@ test.describe("HU-77 a HU-88: locales y punto de venta", () => {
     await dialog.getByRole("button", { name: "Guardar local" }).click();
     await expect(admin.getByRole("cell", { name, exact: true })).toBeVisible();
 
-    await admin.goto("/admin/productos");
-    await admin.getByRole("link", { name: NAME, exact: true }).click();
+    // Se entra directo a la ficha: con el catálogo lleno, el producto no está en la primera página de la lista.
+    await admin.goto(`/admin/productos/prod-${SLUG}`);
     await admin.getByLabel("Local del ajuste").selectOption({ label: name });
     await admin.getByLabel("Cantidad (+ entra, − sale)").fill("3");
     await admin.getByLabel("Motivo").fill("Reposición e2e");
