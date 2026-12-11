@@ -142,8 +142,8 @@ datos nuevos usan los nombres de campo de las plantillas.
 
 - [x] T032 [P] Actualizar `specs/README.md` con la feature 008 y `README.md` con las categorías
 - [x] T033 Ejecutar `npm run trazabilidad` y revisar que HU-89 a HU-91 tengan prueba
-- [ ] T034 Ejecutar `npm run check` en verde
-- [ ] T035 Ejecutar `npm run test:e2e` en un puerto propio y en verde
+- [X] T034 Ejecutar `npm run check` en verde
+- [X] T035 Ejecutar `npm run test:e2e` en un puerto propio y en verde
 - [ ] T036 Recorrer `quickstart.md` en claro y oscuro
 - [x] T037 Revisar el diff (sin secretos y sin el cambio local de `wrangler.jsonc`), commit y push de la rama
 
